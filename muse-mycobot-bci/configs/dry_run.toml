@@ -1,0 +1,14 @@
+[replay]
+sample_rate_hz = 256
+timeout_s = 5.0
+
+[decoder]
+# Demonstration-only threshold chosen for tests/fixtures/synthetic_eeg.csv.
+score_threshold = 0.35
+
+[gate]
+freshness_timeout_s = 2.5
+cooldown_s = 3.0
+
+[dry_run]
+demo_pose = "DEMO_POSE"
