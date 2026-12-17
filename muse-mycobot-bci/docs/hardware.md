@@ -1,8 +1,10 @@
 # Hardware integration and safety
 
 Both hardware integrations are pending hardware verification. The default
-package does not install BrainFlow or pymycobot, and the adapters deliberately
-raise a clear error if called.
+package does not install BrainFlow or pymycobot. The Muse 2 adapter
+deliberately raises a clear error if called. The myCobot adapter loads
+pymycobot only when `--robot mycobot` is given (install with
+`pip install -e ".[robot]"`) and has not yet been run on a robot.
 
 ## Muse 2
 

@@ -12,3 +12,49 @@ cooldown_s = 3.0
 
 [dry_run]
 demo_pose = "DEMO_POSE"
+
+[two_key]
+# Study condition: "none" (A), "neural" (B) or "clench" (C). --condition overrides it.
+condition = "clench"
+confirm_window_s = 3.0     # [T] in the abstract: time allowed for key 2 after key 1
+
+[clench]
+# Jaw-clench detector on TP9/TP10. Ratios compare band power with the baseline.
+window_samples = 64        # 250 ms analysis window
+hop_samples = 26           # about 100 ms between evaluations
+band_hz = [25, 100]
+mains_hz = 50              # 50 in Vietnam and Europe, 60 in the US
+power_ratio_threshold = 8.0
+release_ratio = 3.0
+min_hops = 2               # consecutive hops above threshold to count a clench
+warmup_s = 2.0             # baseline learned at session start: keep the jaw relaxed
+
+[live]
+# Random-number EEG source and simulated wearer used by `muse-mycobot live`.
+chunk_size = 16            # samples per chunk pushed by the source thread
+alpha_probability = 0.2    # chance that a given second contains a 10 Hz rhythm
+confirm_probability = 0.8  # chance the simulated wearer confirms a selection
+spontaneous_clench_probability = 0.05  # unprompted clenches (talking, chewing)
+read_timeout_s = 0.5       # how long the loop waits for data before checking the gate
+
+[robot]
+# Demonstration values. Verify every limit and pose by hand, without EEG
+# control, on your own robot before using backend "mycobot".
+port = "/dev/ttyAMA0"
+baudrate = 1000000
+speed = 20                 # percent, sent to send_angles
+max_speed = 30             # the verifier rejects anything faster
+max_step_deg = 60          # largest change of any joint in one step
+step_timeout_s = 8.0
+joint_min_deg = [-90, -90, -90, -90, -90, -90]
+joint_max_deg = [90, 90, 90, 90, 90, 90]
+
+[robot.poses]
+home = [0, 0, 0, 0, 0, 0]
+ready = [0, -20, -30, 45, 0, 0]
+wave_left = [25, -20, -30, 45, 0, 0]
+wave_right = [-25, -20, -30, 45, 0, 0]
+
+[sequence]
+# The chain run when the gate accepts a request (and by `muse-mycobot sequence`).
+demo = ["ready", "wave_left", "wave_right", "wave_left", "ready", "home"]
