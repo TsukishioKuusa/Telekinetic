@@ -1,0 +1,8 @@
+muselsl @ https://github.com/alexandrebarachant/muse-lsl/archive/e8e0e9662165b06f5fa1de3380bde7ce8c8feee2.zip
+bitstring==4.3.1
+bleak==3.1.0
+pylsl==1.20.1
+numpy==2.5.5
+scipy==1.18.1
+pyqtgraph==0.14.0
+PyQt6==6.12.1
