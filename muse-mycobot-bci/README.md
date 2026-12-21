@@ -37,7 +37,7 @@ muse-mycobot live --config configs/dry_run.toml --seconds 20 --arm-demo --robot 
 muse-mycobot sequence --config configs/dry_run.toml --robot dry-run
 ```
 
-### Two-key gate (Abstract 2)
+### Two-key gate
 
 `live` runs the two-key gate in `control/two_key.py`. Key 1 is the alpha
 decoder's accepted request, which selects the pose chain. Key 2 depends on
