@@ -99,11 +99,18 @@ def main():
         if args.measure:
             subprocess.Popen([sys.executable,'-u',str(Path(__file__).with_name('compare_eeg.py')),
                                'Muse'+device['address']])
+        last_keep_alive = pylsl.local_clock()
         while child.poll() is None:
             backends.sleep(.2)
             if pylsl.local_clock()-muse.last_timestamp>10:
                 print('Không có gói EEG trong 10 giây.',flush=True)
                 break
+            # Like MuseLSL's own recorder: without 'k' the headband can stop streaming.
+            if pylsl.local_clock()-last_keep_alive>10:
+                last_keep_alive = pylsl.local_clock()
+                muse.keep_alive()
+        if child.poll() is None:
+            child.terminate()  # close the graph window once the stream is gone
         print('Missing channel packets:',muse.lost,'late:',muse.stale,'duplicates:',muse.duplicates,'resync:',muse.resync)
     finally:
         try: muse.stop()
