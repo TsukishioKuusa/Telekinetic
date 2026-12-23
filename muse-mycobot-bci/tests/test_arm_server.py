@@ -191,3 +191,109 @@ def test_config_mistakes_are_caught(tmp_path, config):
 
 def test_server_parses_on_the_pi_python():
     ast.parse((PI / "arm_server.py").read_text(encoding="utf-8"), feature_version=(3, 8))
+
+
+class FaultyArm(FakeArm):
+    """Raises the server's ArmError, as a garbled serial link would."""
+
+    def __init__(self, fail_move=False, fail_reads=0, fail_stops=0):
+        super().__init__()
+        self.fail_move, self.fail_reads, self.fail_stops = fail_move, fail_reads, fail_stops
+
+    def angles(self):
+        if self.fail_reads:
+            self.fail_reads -= 1
+            raise arm_server.ArmError("get_angles failed: returned no data")
+        return super().angles()
+
+    def move(self, target, speed):
+        if self.fail_move:
+            raise arm_server.ArmError("send_angles failed: returned no data")
+        super().move(target, speed)
+
+    def stop(self):
+        self.stops += 1
+        if self.fail_stops:
+            self.fail_stops -= 1
+            raise arm_server.ArmError("stop failed: returned no data")
+
+
+def faulty_runner(config, **failures):
+    arm = FaultyArm(**failures)
+    return arm, arm_server.SequenceRunner(arm, config, log=lambda _: None, retry_wait_s=0)
+
+
+def test_failed_move_stops_the_arm_and_refuses_further_motion(config):
+    arm, runner = faulty_runner(config, fail_move=True)
+    assert runner.start(1, "demo") == {"seq": 1, "status": "stopped", "reason": "arm_error"}
+    assert arm.stops == 1 and runner.fault
+    assert runner.start(2, "demo")["reason"] == "arm_fault"
+
+
+def test_arm_that_stops_answering_mid_sequence_is_stopped(config):
+    arm, runner = faulty_runner(config)
+    arm.stuck = True
+    runner.start(1, "demo")
+    arm.fail_reads = 3
+    replies = [runner.update() for _ in range(3)]
+    assert replies[:2] == [None, None]
+    assert replies[2] == {"seq": 1, "status": "stopped", "reason": "arm_error"}
+    assert runner.fault == "arm stopped answering"
+
+
+def test_a_single_failed_read_is_tolerated(config):
+    arm, runner = faulty_runner(config)
+    runner.start(1, "demo")
+    arm.fail_reads = 1
+    assert drive(runner)[-1] == {"seq": 1, "status": "done", "reason": "ok"}
+    assert runner.fault is None
+
+
+def test_stop_is_retried_and_a_failed_stop_is_reported_not_raised(config):
+    arm, runner = faulty_runner(config, fail_stops=2)
+    assert runner.stop("stop_command") is None and arm.stops == 3 and runner.fault is None
+
+    arm, runner = faulty_runner(config, fail_stops=99)
+    arm.stuck = True
+    runner.start(1, "demo")
+    assert runner.stop("link_lost") == {"seq": 1, "status": "stop_failed",
+                                        "reason": "cut_the_power"}
+    assert runner.fault == "stop_failed" and arm.stops == arm_server.STOP_ATTEMPTS
+
+
+def test_server_survives_a_faulty_arm_and_reports_the_fault(config):
+    arm = FaultyArm(fail_move=True, fail_stops=99)
+    instance = arm_server.Server(
+        arm_server.SequenceRunner(arm, config, log=lambda _: None, retry_wait_s=0),
+        "127.0.0.1", 0, log=lambda _: None)
+    try:
+        assert instance.handle(b'{"seq": 1, "command": "demo"}')["status"] == "stop_failed"
+        assert instance.handle(b'{"seq": 2, "command": "demo"}')["reason"] == "arm_fault"
+        assert instance.handle(b'{"command": "stop"}')["status"] == "stop_failed"
+    finally:
+        instance.close()  # must not raise either
+
+
+def test_driver_errors_become_arm_errors():
+    class Driver:
+        def get_angles(self):
+            raise OSError("device reports readiness to read but returned no data")
+
+    arm = object.__new__(arm_server.MyCobotArm)
+    arm._arm = Driver()
+    with pytest.raises(arm_server.ArmError, match="get_angles failed"):
+        arm.angles()
+
+
+def test_port_holders_names_the_other_program(monkeypatch):
+    calls = []
+
+    def run(command, **_):
+        calls.append(command[0])
+        found = "" if command[0] == "fuser" else " 1917"  # only sudo sees other users
+        return type("Result", (), {"stdout": found})()
+
+    monkeypatch.setattr(arm_server.subprocess, "run", run)
+    holders = arm_server.port_holders("/dev/null")
+    assert calls == ["fuser", "sudo"]
+    assert [pid for pid, _ in holders] == [1917]

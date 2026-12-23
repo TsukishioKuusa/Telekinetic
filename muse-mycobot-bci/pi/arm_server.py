@@ -8,14 +8,50 @@ import argparse
 import inspect
 import json
 import math
+import os
+import re
 import select
 import signal
 import socket
+import subprocess
 import time
 from pathlib import Path
 
 N_JOINTS = 6
 MAX_LINE_BYTES = 4096
+MAX_READ_FAILURES = 3  # failed angle reads in a row while moving before giving up
+STOP_ATTEMPTS = 3
+
+
+class ArmError(Exception):
+    """The serial link to the arm failed."""
+
+
+def port_holders(port):
+    """Return (pid, command) for each other process that has the serial port open.
+
+    Best effort, using fuser: without root it only sees this user's processes,
+    so it also tries ``sudo -n``, which never asks for a password.
+    """
+    path = os.path.realpath(port)
+    for command in (["fuser", path], ["sudo", "-n", "fuser", path]):
+        try:
+            found = subprocess.run(command, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                                   universal_newlines=True, timeout=5).stdout
+        except (OSError, subprocess.SubprocessError):
+            continue
+        pids = sorted({int(p) for p in re.findall(r"\d+", found)} - {os.getpid()})
+        if pids:
+            holders = []
+            for pid in pids:
+                try:
+                    with open("/proc/{}/cmdline".format(pid), "rb") as stream:
+                        cmdline = stream.read().replace(b"\0", b" ").decode("utf-8", "replace")
+                except OSError:
+                    cmdline = "?"
+                holders.append((pid, cmdline.strip()))
+            return holders
+    return []
 
 
 def is_number(value):
@@ -97,17 +133,23 @@ class MyCobotArm:
         self._options = {"_async": True} if "_async" in parameters else {}
         time.sleep(0.5)
 
+    def _call(self, name, *args, **options):
+        try:
+            return getattr(self._arm, name)(*args, **options)
+        except Exception as exc:  # pyserial and pymycobot raise many kinds
+            raise ArmError("{} failed: {}".format(name, exc))
+
     def angles(self):
-        values = self._arm.get_angles()
+        values = self._call("get_angles")
         if not isinstance(values, list) or len(values) != N_JOINTS:
             return None  # the driver returns -1 or [] when a read fails
         return [float(v) for v in values]
 
     def move(self, target, speed):
-        self._arm.send_angles(list(target), speed, **self._options)
+        self._call("send_angles", list(target), speed, **self._options)
 
     def stop(self):
-        self._arm.stop()
+        self._call("stop")
 
 
 def reply(seq, status, reason):
@@ -115,31 +157,51 @@ def reply(seq, status, reason):
 
 
 class SequenceRunner:
-    """Move through a sequence one pose at a time, checking each step first."""
+    """Move through a sequence one pose at a time, checking each step first.
 
-    def __init__(self, arm, config, clock=time.monotonic):
+    A serial error never crashes the server: the runner stops the arm, retrying
+    the stop a few times, and then refuses all motion until the server is
+    restarted (``fault``).
+    """
+
+    def __init__(self, arm, config, clock=time.monotonic, log=print, retry_wait_s=0.1):
         self.arm = arm
         self.config = config
         self.clock = clock
+        self.log = log
+        self.retry_wait_s = retry_wait_s
         self.seq = None  # command being run
+        self.fault = None  # why motion is refused until a restart
         self._steps = []
         self._target = None
         self._deadline = 0.0
+        self._read_failures = 0
 
     @property
     def busy(self):
         return self.seq is not None
 
     def start(self, seq, name):
+        if self.fault:
+            return reply(seq, "rejected", "arm_fault")
         self.seq = seq
         self._steps = list(self.config["sequences"][name])
         return self._next_step()
+
+    def _read(self):
+        try:
+            angles = self.arm.angles()
+        except ArmError as exc:
+            self.log("arm read failed: {}".format(exc))
+            angles = None
+        self._read_failures = 0 if angles is not None else self._read_failures + 1
+        return angles
 
     def _next_step(self):
         if not self._steps:
             seq, self.seq = self.seq, None
             return reply(seq, "done", "ok")
-        current = self.arm.angles()
+        current = self._read()
         if current is None:
             return self.stop("cannot_read_angles", "rejected")
         target = [float(a) for a in self.config["poses"][self._steps.pop(0)]]
@@ -147,13 +209,18 @@ class SequenceRunner:
             return self.stop("step_too_large", "rejected")
         self._target = target
         self._deadline = self.clock() + self.config["step_timeout_s"]
-        self.arm.move(target, self.config["speed"])
+        try:
+            self.arm.move(target, self.config["speed"])
+        except ArmError as exc:
+            return self._fail(str(exc))
         return None
 
     def update(self):
         if not self.busy:
             return None
-        current = self.arm.angles()
+        current = self._read()
+        if self._read_failures >= MAX_READ_FAILURES:
+            return self._fail("arm stopped answering")
         tolerance = self.config["reach_tolerance_deg"]
         if current is not None and all(abs(c - t) <= tolerance
                                        for c, t in zip(current, self._target)):
@@ -162,11 +229,32 @@ class SequenceRunner:
             return self.stop("step_timeout")
         return None
 
+    def _fail(self, why):
+        self.fault = why
+        self.log("ARM FAULT: {}. Motion is refused until the server restarts.".format(why))
+        return self.stop("arm_error")
+
+    def _halt(self):
+        for attempt in range(1, STOP_ATTEMPTS + 1):
+            try:
+                self.arm.stop()
+                return True
+            except ArmError as exc:
+                self.log("stop attempt {} failed: {}".format(attempt, exc))
+                time.sleep(self.retry_wait_s)
+        self.fault = "stop_failed"
+        self.log("COULD NOT STOP THE ARM: cut its power now.")
+        return False
+
     def stop(self, reason, status="stopped"):
-        """Stop the arm whether or not a sequence runs; report the one that ran."""
+        """Stop the arm whether or not a sequence runs; report the one that ran.
+
+        Also reports, with no sequence number, a stop that failed.
+        """
         seq, self.seq = self.seq, None
         self._steps = []
-        self.arm.stop()
+        if not self._halt():
+            return reply(seq, "stop_failed", "cut_the_power")
         return reply(seq, status, reason) if seq is not None else None
 
 
@@ -273,6 +361,8 @@ class Server:
         self.last_seq = seq
         if not isinstance(command, str) or command not in self.runner.config["sequences"]:
             return reply(seq, "rejected", "unknown_command")
+        if self.runner.fault:
+            return reply(seq, "rejected", "arm_fault")
         if self.runner.busy:
             return reply(seq, "rejected", "busy")
         self.log("running {} (seq {})".format(command, seq))
@@ -299,6 +389,8 @@ def main():
                         help="address to listen on: the Pi's Tailscale IP for remote senders")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--config", default=str(Path(__file__).with_name("arm_config.json")))
+    parser.add_argument("--allow-shared-port", action="store_true",
+                        help="start even if another program has the serial port open")
     args = parser.parse_args()
 
     def interrupt(*_):
@@ -313,14 +405,24 @@ def main():
 
     config = load_config(args.config)
     if args.robot == "mycobot":
+        holders = port_holders(config["port"])
+        if holders and not args.allow_shared_port:
+            raise SystemExit(
+                "{} is already open in:\n{}\nTwo programs on one serial port garble each "
+                "other's replies. Stop that program first, or pass --allow-shared-port.".format(
+                    config["port"],
+                    "\n".join("  pid {}: {}".format(pid, cmd) for pid, cmd in holders)))
         arm = MyCobotArm(config["port"], config["baudrate"])
-        angles = arm.angles()
+        try:
+            angles = arm.angles()
+        except ArmError as exc:
+            raise SystemExit("cannot talk to the arm: {}".format(exc))
         if angles is None:
             raise SystemExit("cannot read the arm's angles: check port and baudrate")
         log("current angles: {}".format(angles))
     else:
         arm = DryRunArm(log=log)
-    server = Server(SequenceRunner(arm, config), args.host, args.port, log=log)
+    server = Server(SequenceRunner(arm, config, log=log), args.host, args.port, log=log)
     log("{} arm, listening on {}:{}, sequences: {}. Ctrl+C to stop".format(
         args.robot, server.address[0], server.address[1], ", ".join(config["sequences"])))
     try:

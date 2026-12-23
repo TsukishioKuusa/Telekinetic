@@ -28,6 +28,13 @@ Keep someone next to the arm, ready to cut its power.
 - A lost connection, or `link_timeout_s` seconds without any message, stops the
   arm. So does Ctrl+C, `kill`, or closing the SSH window.
 - Commands that arrive while a sequence runs are refused, never queued.
+- With `--robot mycobot` the server refuses to start while another program has
+  the serial port open (two programs garble each other's replies), and names
+  that program. It needs `sudo` without a password to see other users'
+  programs; `--allow-shared-port` skips the check.
+- A serial error never crashes the server: it stops the arm (retrying the stop
+  three times) and then refuses all motion, replying `arm_fault`, until it is
+  restarted. If even the stop fails it replies `stop_failed`: cut the power.
 
 ## Messages
 
@@ -40,7 +47,7 @@ One TCP connection on port 8765, one JSON object per line:
 | `{"command": "ping"}` | keep the connection alive; send one every second |
 
 Replies look like `{"seq": 1, "status": "started", "reason": "ok"}`, with
-`status` one of `started`, `done`, `rejected` or `stopped`.
+`status` one of `started`, `done`, `rejected`, `stopped` or `stop_failed`.
 
 ## Change the movements
 
