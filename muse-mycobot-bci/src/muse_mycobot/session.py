@@ -53,7 +53,9 @@ def run_session(
 
     def handle(key_events: list[KeyEvent]) -> None:
         for event in key_events:
-            events.write("key", f"  -> {event.stage} {event.reason}",
+            # A beep on SELECTED tells a wearer with closed eyes to give key 2 now.
+            bell = "\a" if event.stage == "SELECTED" else ""
+            events.write("key", f"{bell}  -> {event.stage} {event.reason}",
                          stage=event.stage, reason=event.reason)
             if event.stage == "SELECTED":
                 counts["selections"] += 1
