@@ -16,8 +16,9 @@ class AlignedMuse(Muse):
     def start(self):
         self.expected = self.anchor = None
         self.blocks = {}
-        self.lost = np.zeros(4, int)
-        self.duplicates = self.stale = self.resync = 0
+        if not hasattr(self, 'lost'):  # counters survive reconnections
+            self.lost = np.zeros(4, int)
+            self.duplicates = self.stale = self.resync = self.reconnects = 0
         super().start()
 
     def _handle_eeg(self, handle, packet):
@@ -65,6 +66,61 @@ class AlignedMuse(Muse):
             self.expected = (self.expected+1) % 65536
             delta -= 1
 
+LINK_TIMEOUT_S = 3  # like MuseLSL's own stream: 3 s without data means the link is gone
+
+
+def link_up(muse):
+    client = getattr(getattr(muse, 'device', None), '_client', None)
+    return client is not None and client.is_connected
+
+
+def quietly(action):
+    try:
+        action()
+    except Exception:
+        pass  # the Bluetooth link is already gone
+
+
+def reconnect(muse):
+    """Connect to the same headband again and resume streaming."""
+    quietly(muse.disconnect)
+    try:
+        if not muse.connect(retries=1):
+            return False
+        muse.start()
+    except Exception as exc:
+        print('Kết nối lại thất bại:', exc, flush=True)
+        return False
+    muse.last_timestamp = pylsl.local_clock()
+    muse.reconnects += 1
+    return True
+
+
+def supervise(muse, running):
+    """Keep the headband streaming while running() is true, reconnecting after drops.
+
+    Bluetooth links to the Muse drop now and then. The outlet stays open, so the
+    graph and any other reader keep going; the interruption shows as a gap in
+    the time stamps.
+    """
+    last_keep_alive = pylsl.local_clock()
+    while running():
+        backends.sleep(.2)
+        now = pylsl.local_clock()
+        if not link_up(muse) or now - muse.last_timestamp > LINK_TIMEOUT_S:
+            print('Mất kết nối Bluetooth với vòng, đang kết nối lại...', flush=True)
+            while running() and not reconnect(muse):
+                backends.sleep(2)
+            if running():
+                print('Đã kết nối lại, tiếp tục phát EEG.', flush=True)
+            last_keep_alive = pylsl.local_clock()
+            continue
+        # Like MuseLSL's own recorder: without 'k' the headband can stop streaming.
+        if now - last_keep_alive > 10:
+            last_keep_alive = now
+            quietly(muse.keep_alive)  # a failure is caught on the next pass
+
+
 def main():
     parser = argparse.ArgumentParser(description="Muse 2 EEG and signal quality")
     parser.add_argument("--name", help="Exact BLE device name if multiple headsets are nearby")
@@ -91,6 +147,7 @@ def main():
     outlet = build_outlet(desc, device['address'])
     if not muse.connect(retries=1):
         raise SystemExit("Không kết nối được Muse.")
+    child = None
     try:
         muse.start()
         print('Streaming EEG', flush=True)
@@ -99,22 +156,14 @@ def main():
         if args.measure:
             subprocess.Popen([sys.executable,'-u',str(Path(__file__).with_name('compare_eeg.py')),
                                'Muse'+device['address']])
-        last_keep_alive = pylsl.local_clock()
-        while child.poll() is None:
-            backends.sleep(.2)
-            if pylsl.local_clock()-muse.last_timestamp>10:
-                print('Không có gói EEG trong 10 giây.',flush=True)
-                break
-            # Like MuseLSL's own recorder: without 'k' the headband can stop streaming.
-            if pylsl.local_clock()-last_keep_alive>10:
-                last_keep_alive = pylsl.local_clock()
-                muse.keep_alive()
-        if child.poll() is None:
-            child.terminate()  # close the graph window once the stream is gone
-        print('Missing channel packets:',muse.lost,'late:',muse.stale,'duplicates:',muse.duplicates,'resync:',muse.resync)
+        supervise(muse, lambda: child.poll() is None)
+        print('Missing channel packets:',muse.lost,'late:',muse.stale,'duplicates:',muse.duplicates,
+              'resync:',muse.resync,'reconnects:',muse.reconnects)
     finally:
-        try: muse.stop()
-        finally: muse.disconnect()
+        if child is not None and child.poll() is None:
+            child.terminate()
+        quietly(muse.stop)
+        quietly(muse.disconnect)
 
 if __name__=='__main__':
     main()

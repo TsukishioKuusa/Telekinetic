@@ -12,3 +12,26 @@ cooldown_s = 3.0
 
 [dry_run]
 demo_pose = "DEMO_POSE"
+
+[two_key]
+# Study condition: "none" (A), "neural" (B) or "clench" (C). --condition overrides it.
+condition = "clench"
+confirm_window_s = 3.0     # T: time allowed for key 2 after key 1
+command = "demo"           # sequence in pi/arm_config.json run when both keys agree
+
+[clench]
+# Jaw-clench detector on TP9/TP10; ratios compare 25-100 Hz power with the baseline.
+window_samples = 64        # 250 ms
+hop_samples = 32           # 125 ms between checks
+mains_hz = 50              # 50 in Vietnam and Europe, 60 in the US
+on_ratio = 8.0
+off_ratio = 3.0
+min_hops = 2
+warmup_s = 3.0             # baseline learned at the start: keep the jaw relaxed
+
+[lsl]
+resolve_timeout_s = 10.0
+read_timeout_s = 0.2
+
+[pi]
+port = 8765

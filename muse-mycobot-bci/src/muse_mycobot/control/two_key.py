@@ -1,0 +1,120 @@
+"""Two-key gate (Abstract 2): a neural selection must be confirmed within T.
+
+Key 1 is a request accepted by ``MotionGate``. Key 2 depends on the condition:
+
+* ``none``   (A): no key 2; an accepted request runs the command at once.
+* ``neural`` (B): the wearer returns to idle, then produces the neural state
+  again. Repeating eyes-closed alpha stands in for a distinct second state.
+* ``clench`` (C): a jaw clench that starts after the selection.
+
+Key 2 must come within ``confirm_window_s`` of the selecting window. Every
+window still passes through ``MotionGate`` first, so a signal fault, stale data
+or a stream timeout stops the arm and clears a pending selection.
+"""
+
+from dataclasses import dataclass
+from enum import StrEnum
+
+from muse_mycobot.control.gate import Decision, MotionGate
+from muse_mycobot.types import DecoderResult, Intent, SignalQuality
+
+
+class Condition(StrEnum):
+    NONE = "none"
+    NEURAL = "neural"
+    CLENCH = "clench"
+
+
+@dataclass(frozen=True)
+class KeyEvent:
+    stage: str  # RUN, STOP, SELECTED, EXPIRED, IGNORED
+    reason: str
+
+
+class TwoKeyGate:
+    def __init__(self, gate: MotionGate, condition: Condition, confirm_window_s: float = 3.0):
+        if not confirm_window_s > 0:
+            raise ValueError("confirm_window_s must be positive")
+        self.gate = gate
+        self.condition = Condition(condition)
+        self.confirm_window_s = confirm_window_s
+        self.selected_at: float | None = None  # data time of the selecting window
+        self._seen_idle = False
+        self.last_decision = None  # MotionGate's verdict on the latest window
+
+    @property
+    def deadline(self) -> float | None:
+        return None if self.selected_at is None else self.selected_at + self.confirm_window_s
+
+    def _clear(self) -> None:
+        self.selected_at = None
+        self._seen_idle = False
+
+    def _stops(self, results) -> list[KeyEvent]:
+        stops = [KeyEvent("STOP", r.reason) for r in results if r.decision == Decision.STOP]
+        if stops:
+            self._clear()
+        return stops
+
+    def _expire(self, now: float) -> list[KeyEvent]:
+        if self.selected_at is not None and now > self.deadline:
+            self._clear()
+            return [KeyEvent("EXPIRED", "no_confirmation_in_time")]
+        return []
+
+    def check(self, now: float) -> list[KeyEvent]:
+        """Call often: handles stream timeouts and expired selections."""
+        return self._stops(self.gate.check_timeout(now)) + self._expire(now)
+
+    def manual_stop(self) -> list[KeyEvent]:
+        self._clear()
+        return self._stops(self.gate.manual_stop()) or [KeyEvent("STOP", "manual_stop")]
+
+    def on_window(self, decoded: DecoderResult, now: float) -> list[KeyEvent]:
+        events = self._expire(now)
+        results = self.gate.process(decoded, now)
+        self.last_decision = results[0] if results else None
+        stops = self._stops(results)
+        if stops:
+            return events + stops
+        result = results[0]
+        if self.selected_at is not None:
+            if self.condition == Condition.NEURAL:
+                events += self._neural_key2(decoded, result)
+            return events
+        if result.decision != Decision.ACCEPTED:
+            return events
+        if self.condition == Condition.NONE:
+            return events + [KeyEvent("RUN", "condition_a_direct")]
+        self.selected_at = decoded.window_timestamp_s
+        return events + [KeyEvent("SELECTED", f"waiting_for_{self.condition.value}")]
+
+    def _neural_key2(self, decoded: DecoderResult, result) -> list[KeyEvent]:
+        if decoded.intent == Intent.NO_COMMAND:
+            self._seen_idle = True
+            return []
+        # The selection started the gate's cooldown, so a confirming window
+        # that only the cooldown blocked still counts as the second state.
+        if (
+            self._seen_idle
+            and decoded.intent == Intent.REQUEST_DEMO_POSE
+            and decoded.signal_quality == SignalQuality.VALID
+            and (result.decision == Decision.ACCEPTED or result.reason == "cooldown")
+        ):
+            self._clear()
+            return [KeyEvent("RUN", "condition_b_second_state")]
+        return []
+
+    def on_clench(self, onset_s: float, now: float) -> list[KeyEvent]:
+        if self.condition != Condition.CLENCH:
+            return []
+        events = self._expire(now)
+        if self.selected_at is None:
+            return events + [KeyEvent("IGNORED", "clench_without_selection")]
+        if onset_s <= self.selected_at:
+            return events + [KeyEvent("IGNORED", "clench_before_selection")]
+        if onset_s > self.deadline:
+            self._clear()
+            return events + [KeyEvent("EXPIRED", "clench_too_late")]
+        self._clear()
+        return events + [KeyEvent("RUN", "condition_c_jaw_clench")]

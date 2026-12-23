@@ -1,0 +1,111 @@
+"""Jaw-clench detector for key 2 of condition C.
+
+Clenching the jaw produces a burst of muscle activity (EMG) that dominates the
+EEG at high frequencies, strongest on TP9 and TP10 behind the ears. Every
+``hop_samples`` the detector takes the last ``window_samples`` of those two
+channels and computes the mean spectral power from 25 to 100 Hz, skipping the
+mains frequency and its harmonics. A clench starts when that power stays at
+least ``on_ratio`` times the baseline for ``min_hops`` hops in a row; it has to
+fall below ``off_ratio`` times the baseline before another clench can count.
+
+The baseline is the median of the first ``warmup_s`` seconds, when the jaw must
+be relaxed, and afterwards follows quiet periods only. Windows with missing
+samples are skipped.
+"""
+
+import numpy as np
+
+from muse_mycobot.acquisition.replay import CHANNELS
+from muse_mycobot.acquisition.stream import SampleChunk
+
+
+class ClenchDetector:
+    def __init__(
+        self,
+        sample_rate_hz: int = 256,
+        window_samples: int = 64,
+        hop_samples: int = 32,
+        band_hz: tuple[float, float] = (25.0, 100.0),
+        mains_hz: float = 50.0,
+        on_ratio: float = 8.0,
+        off_ratio: float = 3.0,
+        min_hops: int = 2,
+        warmup_s: float = 3.0,
+        baseline_rate: float = 0.02,
+        channels: tuple[str, ...] = ("TP9", "TP10"),
+    ):
+        if window_samples <= 0 or hop_samples <= 0 or min_hops <= 0:
+            raise ValueError("window_samples, hop_samples and min_hops must be positive")
+        if not 1 < off_ratio < on_ratio:
+            raise ValueError("need 1 < off_ratio < on_ratio")
+        if not 0 < band_hz[0] < band_hz[1] <= sample_rate_hz / 2:
+            raise ValueError("band_hz must be increasing and at most half the sample rate")
+        freqs = np.fft.rfftfreq(window_samples, d=1.0 / sample_rate_hz)
+        harmonic = np.abs(freqs - mains_hz * np.round(freqs / mains_hz))
+        self._bins = (freqs >= band_hz[0]) & (freqs <= band_hz[1]) & (
+            (harmonic > 2.0) | (freqs < mains_hz - 2.0))
+        if not self._bins.any():
+            raise ValueError("no frequency bins left in band_hz")
+        self._rows = [CHANNELS.index(name) for name in channels]
+        self._taper = np.hanning(window_samples)
+        self.window_samples = window_samples
+        self.hop_samples = hop_samples
+        self.on_ratio = on_ratio
+        self.off_ratio = off_ratio
+        self.min_hops = min_hops
+        self.warmup_hops = max(1, round(warmup_s * sample_rate_hz / hop_samples))
+        self.baseline_rate = baseline_rate
+        self._times = np.empty(0)
+        self._samples = np.empty((len(self._rows), 0))
+        self._warmup: list[float] = []
+        self.baseline: float | None = None
+        self._above = 0
+        self._active = False
+
+    def _power(self, segment: np.ndarray) -> float:
+        centered = segment - segment.mean(axis=1, keepdims=True)
+        spectrum = np.abs(np.fft.rfft(centered * self._taper, axis=1)) ** 2
+        return float(spectrum[:, self._bins].mean())
+
+    def _step(self, power: float) -> bool:
+        """Update with one hop's power; return True when a clench starts."""
+        if self.baseline is None:
+            self._warmup.append(power)
+            if len(self._warmup) >= self.warmup_hops:
+                self.baseline = float(np.median(self._warmup))
+            return False
+        ratio = power / max(self.baseline, 1e-12)
+        if self._active:
+            if ratio < self.off_ratio:
+                self._active = False
+            return False
+        if ratio >= self.on_ratio:
+            self._above += 1
+            if self._above >= self.min_hops:
+                self._active = True
+                self._above = 0
+                return True
+            return False
+        self._above = 0
+        if ratio < self.off_ratio:  # learn only from quiet periods
+            self.baseline += self.baseline_rate * (power - self.baseline)
+        return False
+
+    def push(self, chunk: SampleChunk) -> list[float]:
+        """Add samples; return the times at which clenches were detected."""
+        self._times = np.concatenate([self._times, chunk.times_s])
+        self._samples = np.concatenate([self._samples, chunk.samples_uv[self._rows]], axis=1)
+        onsets = []
+        start = 0
+        while start + self.window_samples <= len(self._times):
+            end = start + self.window_samples
+            segment = self._samples[:, start:end]
+            if np.isfinite(segment).all():
+                if self._step(self._power(segment)):
+                    onsets.append(float(self._times[end - 1]))
+            else:
+                self._above = 0
+            start += self.hop_samples
+        self._times = self._times[start:]
+        self._samples = self._samples[:, start:]
+        return onsets
