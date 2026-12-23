@@ -48,5 +48,5 @@ def test_run_drives_the_dry_run_arm_from_a_stream(capsys, tmp_path):
     assert run(args, source=FakeSource(times, samples), link=link) == 0
     assert link.sent == ["demo"]
     output = capsys.readouterr().out
-    assert "condition=clench (C)" in output and "condition_c_jaw_clench" in output
+    assert "condition=clench (C)" in output and "condition_c_jaw_clench" in output and "only if you meant" in output
     assert "pylsl" not in sys.modules and "pymycobot" not in sys.modules
