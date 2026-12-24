@@ -6,6 +6,7 @@ from pathlib import Path
 from muse_mycobot.acquisition.replay import ReplayError, read_windows
 from muse_mycobot.acquisition.stream import LSLSource
 from muse_mycobot.calibration import calibrate
+from muse_mycobot.recording import record
 from muse_mycobot.control.arm_api_link import ArmApiLink
 from muse_mycobot.control.dry_run import DryRunLogger
 from muse_mycobot.control.gate import MotionGate
@@ -134,6 +135,18 @@ def run_calibration(args, source=None) -> int:
     return 0
 
 
+def run_record(args, source=None) -> int:
+    """Guided raw recording for offline work; never moves the arm."""
+    config = load_config(args.config)
+    source = source or build_source(config, args.lsl_source)
+    try:
+        record(source, Path(args.output))
+    except KeyboardInterrupt:
+        print("recording stopped early")
+        return 1
+    return 0
+
+
 def run_face(args, source=None) -> int:
     """Show eyes open/closed and jaw clenches live; never moves the arm."""
     config = load_config(args.config)
@@ -211,6 +224,12 @@ def build_parser() -> argparse.ArgumentParser:
     calibrate_parser.add_argument("--output", default="data/calibration")
     calibrate_parser.add_argument("--lsl-source")
 
+    record_parser = commands.add_parser(
+        "record", help="guided raw EEG recording: blinks, eyes closed, clenches (no arm)")
+    record_parser.add_argument("--config", required=True)
+    record_parser.add_argument("--output", default="data/raw")
+    record_parser.add_argument("--lsl-source")
+
     face_parser = commands.add_parser(
         "face", help="show eyes open/closed and jaw clenches live (no arm)")
     face_parser.add_argument("--config", required=True)
@@ -239,6 +258,8 @@ def main(argv: list[str] | None = None) -> int:
             return run_calibration(args)
         if args.command == "face":
             return run_face(args)
+        if args.command == "record":
+            return run_record(args)
         return replay(args.config, args.input, args.arm_demo)
     except (OSError, KeyError, ValueError, RuntimeError, ReplayError) as exc:
         parser.error(str(exc))

@@ -1,0 +1,141 @@
+CÁC LỆNH HAY DÙNG - Telekinetic (Muse 2 -> myCobot 280 Pi)
+=========================================================
+Chạy trên Mac, trong Terminal. Mỗi chương trình nên chạy trong một cửa sổ Terminal riêng.
+Dừng chương trình nào thì bấm Ctrl+C trong cửa sổ đó.
+
+
+1. MỞ LUỒNG SÓNG NÃO (phải luôn mở)
+---------------------------------------------
+Trước khi chạy: bật Muse 2, tắt app Muse trên điện thoại.
+Không cần ghép đôi trong Cài đặt Bluetooth của Mac.
+
+cd /Users/haviet/pythonftu/Telekinetic/muse-eeg
+.venv/bin/python start_lsl.py
+
+Đo 30 giây và lưu báo cáo chất lượng tín hiệu:
+.venv/bin/python start_lsl.py --measure
+
+Kiểm thử không cần đeo vòng:
+.venv/bin/python smoke_test.py
+
+Phải thấy cả 4 kênh báo "Ổn định" rồi mới làm các bước sau.
+
+
+2. VÀO THƯ MỤC ĐIỀU KHIỂN (Cửa sổ 2)
+------------------------------------
+cd /Users/haviet/pythonftu/Telekinetic/muse-mycobot-bci
+source .venv/bin/activate
+
+Từ đây có thể gõ thẳng lệnh muse-mycobot.
+
+
+3. HỌC NGƯỠNG ALPHA CỦA MỘT NGƯỜI (khoảng 1,5 phút, làm theo tiếng bíp)
+-----------------------------------------------------------------------
+muse-mycobot calibrate --config configs/dry_run.toml
+
+Kết quả được lưu ở data/calibration/calibration-<ngày-giờ>.json.
+Nếu có WARNING thì đừng dùng ngưỡng đó, đo lại.
+
+Lưu ngưỡng riêng cho từng người (chương trình face đọc ngưỡng từ thư mục này):
+muse-mycobot calibrate --config configs/dry_run.toml --output data/calibration/<ten>
+
+
+4. NHẬN DIỆN MẮT VÀ NGHIẾN RĂNG
+-----------------------------------------------------
+muse-mycobot face --config configs/dry_run.toml
+muse-mycobot face --config configs/dry_run.toml --verbose            # in thêm điểm alpha mỗi giây
+muse-mycobot face --config configs/dry_run.toml --confirm 1          # đổi trạng thái mắt nhanh hơn
+muse-mycobot face --config configs/dry_run.toml --threshold 0.414    # tự nhập ngưỡng
+muse-mycobot face --config configs/dry_run.toml --calibration data/calibration/<ten>
+
+
+5. ĐIỀU KHIỂN TAY BẰNG HAI KHÓA (nhắm mắt, rồi cắn hàm để xác nhận)
+------------------------------------------------------------------
+Chế độ TẬP (không có --arm): đủ hai khóa và tiếng bíp, nhưng không gửi lệnh tới tay:
+muse-mycobot run --config configs/dry_run.toml --condition clench --threshold 0.414
+
+Thử, chưa nối robot:
+muse-mycobot run --config configs/dry_run.toml --condition clench --threshold 0.414 --arm
+
+Điều khiển tay thật qua API của Minh (CÁCH NÊN DÙNG):
+Chế độ TẬP, có nối API nhưng không gửi lệnh cử động:
+muse-mycobot run --config configs/dry_run.toml --condition clench --threshold 0.414 --robot arm-api
+TAY CỬ ĐỘNG THẬT, phải có người đứng cạnh tay, sẵn sàng ngắt điện:
+muse-mycobot run --config configs/dry_run.toml --condition clench --threshold 0.414 --robot arm-api --arm
+(Chuỗi "demo" = nâng tay 20 mm rồi hạ lại; sửa trong [arm_api.sequences] của configs/dry_run.toml)
+
+Cách cũ, qua arm_server.py của mình (KHÔNG chạy cùng lúc với API của Minh, vì tranh cổng serial):
+muse-mycobot run --config configs/dry_run.toml --condition clench --threshold 0.414 --arm --robot pi --pi-host 100.64.0.130
+
+Mỗi phiên ghi nhật ký vào thư mục logs/.
+Màn hình ghi "NHẮM MẮT" / "mở mắt" cho mỗi giây; khi đủ hai khóa ở chế độ tập sẽ hiện
+"PRACTICE: both keys OK, would run demo".
+
+
+6. CHẠY LẠI DỮ LIỆU MẪU VÀ KIỂM THỬ (không cần vòng, không cần robot)
+--------------------------------------------------------------------
+muse-mycobot replay --config configs/dry_run.toml --input tests/fixtures/synthetic_eeg.csv
+muse-mycobot replay --config configs/dry_run.toml --input tests/fixtures/synthetic_eeg.csv --arm-demo
+python -m pytest -q
+
+
+7. ROBOT myCobot QUA SSH (Tailscale)
+-----------------------------------
+Đăng nhập vào robot:
+ssh mycobot
+
+Chép server lên robot (chạy trên Mac, trong thư mục muse-mycobot-bci):
+scp pi/arm_server.py pi/arm_config.json pi/README.md mycobot:~/arm/
+
+Chạy server trên robot (gõ sau khi đã ssh mycobot):
+cd ~/arm
+python3 arm_server.py --host 100.64.0.130                    # chạy thử, chỉ in ra các bước di chuyển
+python3 arm_server.py --host 100.64.0.130 --robot mycobot    # TAY CỬ ĐỘNG THẬT, phải có người đứng cạnh
+
+Nếu server báo cổng serial đang bận vì chương trình khác đang dùng:
+đừng tắt chương trình của người khác, hãy hỏi người đó trước.
+
+
+8. API ĐIỀU KHIỂN TAY CỦA MINH (đang chạy sẵn trên Pi)
+------------------------------------------------------
+Địa chỉ: http://100.64.0.130:8081/api  (cam_server.py chuyển tiếp vào arm_api.py ở 127.0.0.1:8082)
+
+Xem trạng thái tay (chỉ đọc, an toàn):
+curl -s http://100.64.0.130:8081/api/state
+
+DỪNG TAY NGAY (dùng khi khẩn cấp):
+curl -s -X POST -d '{"op":"stop"}' http://100.64.0.130:8081/api/cmd
+
+Các lệnh API nhận (POST /api/cmd, mỗi lần một lệnh, TAY CỬ ĐỘNG THẬT):
+{"op":"jog","dx":0,"dy":0,"dz":10}     dịch tay, mỗi trục tối đa 30 mm
+{"op":"joint","j":1,"delta":5}         xoay 1 khớp, tối đa 15 độ
+{"op":"goto","x":180,"y":0,"z":60}     tới điểm cách tay tối đa 150 mm
+{"op":"gripper","state":"open"}        mở hoặc đóng ("close") tay kẹp
+{"op":"home"}  dựng thẳng      {"op":"rest"}  gập về tư thế nghỉ
+Nếu đang bận, API trả về 409 busy.
+
+Kiểm tra API có đang chạy không (trên Pi):
+ssh mycobot 'pgrep -af "arm_api|cam_server"'
+
+File của Minh nằm ở /home/minh/arm (phải dùng sudo mới vào được).
+Bản copy để đọc và sửa: /home/hviet/arm
+Sửa trên bản copy, ĐỪNG sửa file đang chạy trong /home/minh/arm.
+Không được làm hỏng tay, nếu không thẻ SD sẽ bị cài lại.
+
+
+THỨ TỰ CHẠY MỘT BUỔI DEMO
+-------------------------
+1) Cửa sổ 1: start_lsl.py, chờ 4 kênh báo "Ổn định"
+2) Cửa sổ 2: muse-mycobot calibrate ...  (lấy ngưỡng)
+3) Cửa sổ 3: curl -s http://100.64.0.130:8081/api/state   (tay phải báo "busy": false)
+4) Cửa sổ 2: muse-mycobot run ... --robot arm-api           (chạy thử, chưa cử động)
+5) Có người đứng cạnh tay, thêm --arm để tay cử động thật
+
+9. GHI SÓNG GỐC CÓ HƯỚNG DẪN (khoảng 3,5 phút, không điều khiển tay)
+   Cần cửa sổ 1 (start_lsl.py) đang chạy, 4 kênh "Ổn định".
+   muse-mycobot record --config configs/dry_run.toml
+   Làm theo chữ trên màn hình và tiếng bíp: ngồi yên 30 giây -> chớp 2 cái x8
+   -> chớp 3 cái x8 -> nhắm mắt 15 giây -> nghiến 1 cái x6 -> nghiến giữ 2 giây x4.
+   Kết quả: data/raw/raw-<ngày-giờ>.csv (sóng gốc, µV) và raw-<ngày-giờ>-cues.json (thời điểm từng lệnh).
+   Ctrl+C dừng giữa chừng thì phần đã ghi vẫn được giữ.
+
