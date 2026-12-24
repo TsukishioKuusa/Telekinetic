@@ -35,3 +35,11 @@ read_timeout_s = 0.2
 
 [pi]
 port = 8765
+
+[arm_api]
+# Minh's arm API (arm_api.py behind cam_server.py). It plans and checks each motion.
+url = "http://100.64.0.130:8081/api"
+
+[arm_api.sequences]
+# Small, reversible test motion: lift the hand 20 mm, then lower it back.
+demo = [{ op = "jog", dx = 0, dy = 0, dz = -20 }, { op = "jog", dx = 0, dy = 0, dz = 20 }]

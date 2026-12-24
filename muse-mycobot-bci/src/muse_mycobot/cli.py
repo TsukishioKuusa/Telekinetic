@@ -6,12 +6,14 @@ from pathlib import Path
 from muse_mycobot.acquisition.replay import ReplayError, read_windows
 from muse_mycobot.acquisition.stream import LSLSource
 from muse_mycobot.calibration import calibrate
+from muse_mycobot.control.arm_api_link import ArmApiLink
 from muse_mycobot.control.dry_run import DryRunLogger
 from muse_mycobot.control.gate import MotionGate
 from muse_mycobot.control.robot_link import DryRunLink, PiLink
 from muse_mycobot.control.two_key import Condition, TwoKeyGate
 from muse_mycobot.decoding.clench import ClenchDetector
 from muse_mycobot.decoding.decoder import AlphaDecoder
+from muse_mycobot.face import FaceStateTracker, latest_calibration_threshold, watch_face
 from muse_mycobot.session import EventLog, default_log_path, run_session
 
 
@@ -77,8 +79,9 @@ def replay(config_path: str, input_path: str, arm_demo: bool) -> int:
 
 def run(args, source=None, link=None) -> int:
     """Live two-key control from the muse-eeg LSL stream."""
-    if args.robot == "pi" and args.threshold is None:
-        raise ValueError("--robot pi needs your --threshold: run `muse-mycobot calibrate` first")
+    if args.robot != "dry-run" and args.threshold is None:
+        raise ValueError(f"--robot {args.robot} needs your --threshold: "
+                         "run `muse-mycobot calibrate` first")
     if args.robot == "pi" and not args.pi_host:
         raise ValueError("--robot pi needs --pi-host, the Pi's Tailscale IP")
     config = load_config(args.config)
@@ -87,25 +90,35 @@ def run(args, source=None, link=None) -> int:
     key_config = config["two_key"]
     condition = Condition(args.condition or key_config["condition"])
     gate = build_gate(config, threshold)
-    if args.arm:
-        gate.arm_demo()
+    # The gate is always armed so both keys can be practised; without --arm a
+    # confirmed command is printed and never sent (allow_motion below).
+    gate.arm_demo()
     two_key = TwoKeyGate(gate, condition, key_config["confirm_window_s"])
     detector = build_detector(config)
     source = source or build_source(config, args.lsl_source)
     if link is None:
-        port = args.pi_port or config["pi"]["port"]
-        link = PiLink(args.pi_host, port) if args.robot == "pi" else DryRunLink()
+        if args.robot == "pi":
+            link = PiLink(args.pi_host, args.pi_port or config["pi"]["port"])
+        elif args.robot == "arm-api":
+            api = config["arm_api"]
+            link = ArmApiLink(args.api_url or api["url"], api["sequences"])
+        else:
+            link = DryRunLink()
     path = None if args.no_log else Path(args.log or default_log_path(condition.value))
     events = EventLog(path)
     print(f"condition={condition.value} ({'ABC'[list(Condition).index(condition)]}) "
           f"T={key_config['confirm_window_s']:g}s threshold={threshold:.3f} "
-          f"robot={args.robot} armed={'yes' if args.arm else 'no (add --arm to allow motion)'}")
+          f"robot={args.robot} armed={'yes' if args.arm else 'no'}")
+    if not args.arm:
+        print("PRACTICE MODE: both keys and the beep work, but nothing is sent to the arm. "
+              "Add --arm to move it.")
     if path:
         print(f"event log: {path}")
     print("Keep the jaw relaxed for the first few seconds. Ctrl+C stops the arm.")
     run_session(source, two_key, AlphaDecoder(threshold), detector, link,
                 key_config["command"], args.seconds, events,
-                int(config["replay"]["sample_rate_hz"]), config["lsl"]["read_timeout_s"])
+                int(config["replay"]["sample_rate_hz"]), config["lsl"]["read_timeout_s"],
+                allow_motion=args.arm)
     return 0
 
 
@@ -118,6 +131,30 @@ def run_calibration(args, source=None) -> int:
     except KeyboardInterrupt:
         print("calibration cancelled")
         return 1
+    return 0
+
+
+def run_face(args, source=None) -> int:
+    """Show eyes open/closed and jaw clenches live; never moves the arm."""
+    config = load_config(args.config)
+    if args.threshold is not None:
+        threshold, origin = args.threshold, "--threshold"
+    else:
+        found = latest_calibration_threshold(Path(args.calibration))
+        if found is None:
+            raise ValueError("no calibration found: run `muse-mycobot calibrate` first "
+                             "or pass --threshold")
+        threshold, origin = found[0], str(found[1])
+    source = source or build_source(config, args.lsl_source)
+    print(f"ngưỡng alpha {threshold:.3f} (từ {origin}); mắt đổi trạng thái sau "
+          f"{args.confirm} giây liền nhau giống nhau")
+    print("Giữ hàm thả lỏng vài giây đầu. Ctrl+C để dừng. Chương trình này không điều khiển tay.")
+    log_path = Path(args.log) if args.log else None
+    if log_path:
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+    watch_face(source, FaceStateTracker(threshold, args.confirm), build_detector(config),
+               args.seconds, int(config["replay"]["sample_rate_hz"]),
+               config["lsl"]["read_timeout_s"], log_path=log_path, verbose=args.verbose)
     return 0
 
 
@@ -154,11 +191,13 @@ def build_parser() -> argparse.ArgumentParser:
                             help="none (A), neural (B) or clench (C); default from config")
     run_parser.add_argument("--threshold", type=threshold_value,
                             help="alpha threshold from `calibrate`")
-    run_parser.add_argument("--robot", choices=["dry-run", "pi"], default="dry-run")
+    run_parser.add_argument("--robot", choices=["dry-run", "pi", "arm-api"], default="dry-run",
+                            help="pi: our arm_server.py; arm-api: Minh's API on the Pi")
+    run_parser.add_argument("--api-url", help="arm API base URL; default from [arm_api]")
     run_parser.add_argument("--pi-host", help="the Pi's address, e.g. its Tailscale IP")
     run_parser.add_argument("--pi-port", type=int, help="default from [pi] in the config")
     run_parser.add_argument("--arm", action="store_true",
-                            help="allow motion; without it every request is blocked")
+                            help="allow motion; without it the session is practice only")
     run_parser.add_argument("--seconds", type=float, default=300.0)
     run_parser.add_argument("--lsl-source", help="LSL source_id, if several streams exist")
     run_parser.add_argument("--log", help="event log path; default logs/session-*.jsonl")
@@ -171,6 +210,22 @@ def build_parser() -> argparse.ArgumentParser:
                                   help="length of each eyes phase, at least 10")
     calibrate_parser.add_argument("--output", default="data/calibration")
     calibrate_parser.add_argument("--lsl-source")
+
+    face_parser = commands.add_parser(
+        "face", help="show eyes open/closed and jaw clenches live (no arm)")
+    face_parser.add_argument("--config", required=True)
+    face_parser.add_argument("--threshold", type=threshold_value,
+                             help="alpha threshold; default: the newest calibration file")
+    face_parser.add_argument("--calibration", default="data/calibration",
+                             help="folder of calibration files")
+    face_parser.add_argument("--confirm", type=int, choices=range(1, 6), default=2,
+                             metavar="N", help="seconds in a row before the eyes state "
+                             "changes (1-5, default 2)")
+    face_parser.add_argument("--seconds", type=float, default=600.0)
+    face_parser.add_argument("--verbose", action="store_true",
+                             help="also print the alpha score of every second")
+    face_parser.add_argument("--log", help="write events to this JSON-lines file")
+    face_parser.add_argument("--lsl-source")
     return parser
 
 
@@ -182,6 +237,8 @@ def main(argv: list[str] | None = None) -> int:
             return run(args)
         if args.command == "calibrate":
             return run_calibration(args)
+        if args.command == "face":
+            return run_face(args)
         return replay(args.config, args.input, args.arm_demo)
     except (OSError, KeyError, ValueError, RuntimeError, ReplayError) as exc:
         parser.error(str(exc))

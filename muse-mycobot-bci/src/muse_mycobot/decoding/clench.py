@@ -8,9 +8,11 @@ mains frequency and its harmonics. A clench starts when that power stays at
 least ``on_ratio`` times the baseline for ``min_hops`` hops in a row; it has to
 fall below ``off_ratio`` times the baseline before another clench can count.
 
-The baseline is the median of the first ``warmup_s`` seconds, when the jaw must
-be relaxed, and afterwards follows quiet periods only. Windows with missing
-samples are skipped.
+The baseline is a low percentile (25th) of the first ``warmup_s`` seconds, when
+the jaw must be relaxed, so the headband settling at the start cannot inflate it.
+Afterwards it follows quiet periods only, and it rises four times more slowly
+than it falls, so light jaw tension between clenches does not drag it up.
+Windows with missing samples are skipped.
 """
 
 import numpy as np
@@ -61,6 +63,7 @@ class ClenchDetector:
         self.baseline: float | None = None
         self._above = 0
         self._active = False
+        self.loud = False  # the last hop had muscle activity (clench or not yet relaxed)
 
     def _power(self, segment: np.ndarray) -> float:
         centered = segment - segment.mean(axis=1, keepdims=True)
@@ -72,9 +75,10 @@ class ClenchDetector:
         if self.baseline is None:
             self._warmup.append(power)
             if len(self._warmup) >= self.warmup_hops:
-                self.baseline = float(np.median(self._warmup))
+                self.baseline = float(np.percentile(self._warmup, 25))
             return False
         ratio = power / max(self.baseline, 1e-12)
+        self.loud = self._active or ratio >= self.off_ratio
         if self._active:
             if ratio < self.off_ratio:
                 self._active = False
@@ -87,8 +91,9 @@ class ClenchDetector:
                 return True
             return False
         self._above = 0
-        if ratio < self.off_ratio:  # learn only from quiet periods
-            self.baseline += self.baseline_rate * (power - self.baseline)
+        if ratio < self.off_ratio:  # learn only from quiet periods; rise slowly
+            rate = self.baseline_rate if power < self.baseline else self.baseline_rate / 4
+            self.baseline += rate * (power - self.baseline)
         return False
 
     def push(self, chunk: SampleChunk) -> list[float]:

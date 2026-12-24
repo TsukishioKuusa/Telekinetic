@@ -52,6 +52,21 @@ Each session writes a JSON-lines event log to `logs/` (windows, scores, clenches
 selections, runs, stops) for comparing the conditions. Start the Pi side as
 described in [pi/README.md](pi/README.md).
 
+## Facial states without the arm
+
+`muse-mycobot face` prints, live, whether the eyes are open or closed and every
+jaw clench together with the eyes state just before it: "MỞ MẮT rồi NGHIẾN
+RĂNG" or "NHẮM MẮT rồi NGHIẾN RĂNG". It never talks to the Pi.
+
+```sh
+muse-mycobot face --config configs/dry_run.toml            # threshold from the newest calibration
+muse-mycobot face --config configs/dry_run.toml --verbose  # also the alpha score of every second
+```
+
+The eyes state changes only after `--confirm` seconds in a row agree (default
+2). Seconds with jaw muscle noise are skipped for the eyes, since the noise
+hides alpha. `--log face.jsonl` keeps every second and event.
+
 ## Replay demo
 
 ```sh

@@ -31,3 +31,19 @@ def test_mains_hum_is_ignored():
     samples += 200 * np.sin(2 * np.pi * 50 * (times - T0))
     samples[:, 1500:] += 200 * np.sin(2 * np.pi * 100 * (times[1500:] - T0))
     assert detect(times, samples) == []
+
+
+def test_a_noisy_start_does_not_inflate_the_baseline():
+    detector = ClenchDetector(warmup_s=1.0, hop_samples=32)
+    warmup = [20.0] * 5 + [1.0] * 3  # the headband is still settling for most of it
+    for power in warmup:
+        detector._step(power)
+    assert detector.baseline < 2.0
+
+
+def test_light_tension_raises_the_baseline_slowly():
+    detector = ClenchDetector(warmup_s=0.125, hop_samples=32)
+    detector._step(1.0)
+    for _ in range(80):  # ten seconds at 2.5x: tense, but not a clench
+        detector._step(2.5)
+    assert detector.baseline < 1.8

@@ -23,7 +23,7 @@ class BrokenLink(DryRunLink):
 
 
 def session(condition, seconds=12, alpha=(), clench=(), armed=True, link=None, log=None,
-            damage=None):
+            damage=None, allow_motion=True):
     times, samples = make_stream(seconds, alpha=alpha, clench=clench)
     if damage:
         damage(samples)
@@ -35,7 +35,7 @@ def session(condition, seconds=12, alpha=(), clench=(), armed=True, link=None, l
     lines = []
     counts = run_session(source, TwoKeyGate(gate, Condition(condition), 3.0), AlphaDecoder(0.35),
                          ClenchDetector(), link, "demo", seconds + 2,
-                         EventLog(log, log=lines.append))
+                         EventLog(log, log=lines.append), allow_motion=allow_motion)
     assert source.started and source.stopped
     return link, counts, lines
 
@@ -79,3 +79,17 @@ def test_lost_samples_stop_the_arm_and_disarm(tmp_path):
 def test_losing_the_pi_ends_the_session():
     with pytest.raises(RuntimeError, match="lost the connection"):
         session("none", alpha=((5, 6),), link=BrokenLink())
+
+
+def test_practice_runs_both_keys_but_sends_nothing():
+    link, counts, lines = session("clench", alpha=((5, 6),), clench=(6.5,), allow_motion=False)
+    assert link.sent == []
+    assert counts["selections"] == 1 and counts["practice_runs"] == 1 and counts["runs"] == 0
+    assert any("PRACTICE" in line and "would run demo" in line for line in lines)
+
+
+def test_the_printout_names_the_eyes_state():
+    _, _, lines = session("clench", alpha=((5, 6),))
+    windows = [line for line in lines if line.startswith("t=")]
+    assert any("NHẮM MẮT" in line for line in windows)
+    assert any("mở mắt" in line for line in windows)

@@ -50,3 +50,14 @@ def test_run_drives_the_dry_run_arm_from_a_stream(capsys, tmp_path):
     output = capsys.readouterr().out
     assert "condition=clench (C)" in output and "condition_c_jaw_clench" in output and "only if you meant" in output
     assert "pylsl" not in sys.modules and "pymycobot" not in sys.modules
+
+
+def test_run_without_arm_is_practice_and_never_sends(capsys, tmp_path):
+    times, samples = make_stream(10, alpha=((5, 6),), clench=(6.5,))
+    args = build_parser().parse_args(
+        ["run", "--config", str(CONFIG), "--seconds", "12", "--log", str(tmp_path / "log.jsonl")])
+    link = DryRunLink()
+    assert run(args, source=FakeSource(times, samples), link=link) == 0
+    assert link.sent == []
+    output = capsys.readouterr().out
+    assert "PRACTICE MODE" in output and "SELECTED" in output and "would run demo" in output

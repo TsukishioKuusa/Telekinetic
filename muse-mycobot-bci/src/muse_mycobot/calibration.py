@@ -15,6 +15,7 @@ import numpy as np
 from muse_mycobot.acquisition.stream import WindowAssembler
 from muse_mycobot.decoding.signal import relative_alpha_power
 from muse_mycobot.types import SignalQuality
+from muse_mycobot.sound import beep
 
 PAUSE_S = 5
 CLENCH_CUES = 3
@@ -65,7 +66,10 @@ def calibrate(source, detector, sample_rate_hz: int, seconds: int, output_dir: P
                 start = float(chunk.times_s[0])
             elapsed = float(chunk.times_s[-1]) - start
             while cues and elapsed >= cues[0][0]:
-                log(cues.pop(0)[1])
+                text = cues.pop(0)[1]
+                if text.startswith("\a"):
+                    beep()
+                log(text)
             assembler.push(chunk)
             for window in assembler.pop_ready(source.clock()):
                 second = window.start_time_s - start
