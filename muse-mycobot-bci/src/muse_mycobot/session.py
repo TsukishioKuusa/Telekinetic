@@ -1,4 +1,4 @@
-"""The live loop: EEG stream -> decoder and clench detector -> two-key gate -> arm.
+"""The live loop: EEG stream -> decoder, clench and blink detectors -> two-key gate -> arm.
 
 Every window, clench and gate event is printed and written to a JSON-lines
 event log, so sessions in different conditions can be compared afterwards.
@@ -10,6 +10,7 @@ from pathlib import Path
 
 from muse_mycobot.acquisition.stream import WindowAssembler
 from muse_mycobot.control.two_key import KeyEvent, TwoKeyGate
+from muse_mycobot.decoding.blink import BlinkDetector
 from muse_mycobot.decoding.clench import ClenchDetector
 from muse_mycobot.decoding.decoder import AlphaDecoder
 from muse_mycobot.sound import beep
@@ -52,15 +53,17 @@ def run_session(
     sample_rate_hz: int = 256,
     read_timeout_s: float = 0.2,
     allow_motion: bool = True,
+    blinker: BlinkDetector | None = None,
 ) -> dict:
     """Run until ``seconds`` have passed; return counts of what happened.
 
     With ``allow_motion`` False (practice), both keys work as usual but a
-    confirmed command is only printed: nothing is sent to the arm.
+    confirmed command is only printed: nothing is sent to the arm. ``blinker``
+    feeds blinks to the gate, for combos.
     """
     assembler = WindowAssembler(sample_rate_hz)
     counts = {"windows": 0, "selections": 0, "runs": 0, "practice_runs": 0,
-              "clenches": 0, "stops": 0}
+              "clenches": 0, "blinks": 0, "stops": 0}
 
     def handle(key_events: list[KeyEvent]) -> None:
         for event in key_events:
@@ -69,10 +72,13 @@ def run_session(
                 beep()
                 text = (f"\a  -> SELECTED: key 1 detected. Give key 2 within "
                         f"{two_key.confirm_window_s:g}s only if you meant to run the command")
+            elif event.stage == "GESTURE":
+                text = f"  -> combo so far: {event.reason}"
             else:
                 text = f"  -> {event.stage} {event.reason}"
-            events.write("key", text,
-                         stage=event.stage, reason=event.reason)
+            run_command = event.command or command
+            events.write("key", text, stage=event.stage, reason=event.reason,
+                         **({"command": event.command} if event.command else {}))
             if event.stage == "SELECTED":
                 counts["selections"] += 1
             elif event.stage == "STOP":
@@ -82,15 +88,17 @@ def run_session(
                     events.write("info", "  gate disarmed: restart the session to arm it again")
             elif event.stage == "RUN" and not allow_motion:
                 counts["practice_runs"] += 1
-                events.write("robot", f"  PRACTICE: both keys OK, would run {command} "
+                events.write("robot", f"  PRACTICE: both keys OK, would run {run_command} "
                              "(not sent: add --arm to move the arm)",
-                             command=command, practice=True)
+                             command=run_command, practice=True)
             elif event.stage == "RUN":
-                if link.send(command):
+                if link.send(run_command):
                     counts["runs"] += 1
-                    events.write("robot", f"  sent {command} to the arm", command=command)
+                    events.write("robot", f"  sent {run_command} to the arm",
+                                 command=run_command)
                 else:
-                    events.write("robot", "  arm still busy: request ignored", command=command)
+                    events.write("robot", "  arm still busy: request ignored",
+                                 command=run_command)
 
     try:
         source.start()
@@ -124,6 +132,14 @@ def run_session(
                     events.write("clench", f"t={onset - start:7.2f}s jaw clench",
                                  onset=round(onset, 4))
                     handle(two_key.on_clench(onset, now))
+                ends, detector.offsets = detector.offsets, []
+                for released in ends:
+                    handle(two_key.on_clench_end(released, now))
+                for blink in blinker.push(chunk) if blinker else []:
+                    counts["blinks"] += 1
+                    events.write("blink", f"t={blink - start:7.2f}s blink",
+                                 onset=round(blink, 4))
+                    handle(two_key.on_blink(blink, now))
             handle(two_key.check(now))
             for reply in link.replies():
                 events.write("robot", f"  arm: {reply.get('status')} {reply.get('reason')}",

@@ -6,6 +6,8 @@ from pathlib import Path
 from muse_mycobot.acquisition.replay import ReplayError, read_windows
 from muse_mycobot.acquisition.stream import LSLSource
 from muse_mycobot.calibration import calibrate
+from muse_mycobot.control.combo import ComboTracker
+from muse_mycobot.decoding.blink import BlinkDetector
 from muse_mycobot.recording import record
 from muse_mycobot.control.arm_api_link import ArmApiLink
 from muse_mycobot.control.dry_run import DryRunLogger
@@ -94,32 +96,49 @@ def run(args, source=None, link=None) -> int:
     # The gate is always armed so both keys can be practised; without --arm a
     # confirmed command is printed and never sent (allow_motion below).
     gate.arm_demo()
-    two_key = TwoKeyGate(gate, condition, key_config["confirm_window_s"])
+    combo = config.get("combo", {})
+    commands = combo.get("commands", {})
+    two_key = TwoKeyGate(gate, condition, key_config["confirm_window_s"], commands,
+                         ComboTracker(**combo.get("tracker", {})),
+                         combo.get("max_s", 8.0))
     detector = build_detector(config)
+    blinker = (BlinkDetector(int(config["replay"]["sample_rate_hz"]), **combo.get("blink", {}))
+               if condition == Condition.COMBO else None)
     source = source or build_source(config, args.lsl_source)
     if link is None:
         if args.robot == "pi":
             link = PiLink(args.pi_host, args.pi_port or config["pi"]["port"])
         elif args.robot == "arm-api":
             api = config["arm_api"]
+            wanted = set(commands.values()) if condition == Condition.COMBO else {
+                key_config["command"]}
+            missing = sorted(wanted - set(api["sequences"]))
+            if missing:
+                raise ValueError(f"[arm_api.sequences] has no {', '.join(missing)}")
             link = ArmApiLink(args.api_url or api["url"], api["sequences"])
         else:
             link = DryRunLink()
     path = None if args.no_log else Path(args.log or default_log_path(condition.value))
     events = EventLog(path)
-    print(f"condition={condition.value} ({'ABC'[list(Condition).index(condition)]}) "
+    label = "ABC"[list(Condition).index(condition)] if condition != Condition.COMBO else "combo"
+    print(f"condition={condition.value} ({label}) "
           f"T={key_config['confirm_window_s']:g}s threshold={threshold:.3f} "
           f"robot={args.robot} armed={'yes' if args.arm else 'no'}")
     if not args.arm:
         print("PRACTICE MODE: both keys and the beep work, but nothing is sent to the arm. "
               "Add --arm to move it.")
+    if condition == Condition.COMBO:
+        print("COMBOS after the beep (B = quick blinks, C = clench, H = clench held "
+              f"{two_key.combo.hold_s:g}s+):")
+        for name, command in commands.items():
+            print(f"  {name:8s} -> {command}")
     if path:
         print(f"event log: {path}")
     print("Keep the jaw relaxed for the first few seconds. Ctrl+C stops the arm.")
     run_session(source, two_key, AlphaDecoder(threshold), detector, link,
                 key_config["command"], args.seconds, events,
                 int(config["replay"]["sample_rate_hz"]), config["lsl"]["read_timeout_s"],
-                allow_motion=args.arm)
+                allow_motion=args.arm, blinker=blinker)
     return 0
 
 

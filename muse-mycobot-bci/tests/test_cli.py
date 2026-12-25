@@ -61,3 +61,16 @@ def test_run_without_arm_is_practice_and_never_sends(capsys, tmp_path):
     assert link.sent == []
     output = capsys.readouterr().out
     assert "PRACTICE MODE" in output and "SELECTED" in output and "would run demo" in output
+
+
+def test_combo_condition_picks_the_command_from_the_gestures(capsys, tmp_path):
+    times, samples = make_stream(12, alpha=((5, 6),), clench=(6.5,))
+    args = build_parser().parse_args(
+        ["run", "--config", str(CONFIG), "--condition", "combo", "--arm", "--seconds", "12",
+         "--log", str(tmp_path / "log.jsonl")])
+    link = DryRunLink()
+    assert run(args, source=FakeSource(times, samples), link=link) == 0
+    assert link.sent == ["demo"]  # one clench: "C" -> demo
+    output = capsys.readouterr().out
+    assert "COMBOS after the beep" in output and "combo so far: C" in output
+    assert "RUN combo C" in output

@@ -12,7 +12,9 @@ The baseline is a low percentile (25th) of the first ``warmup_s`` seconds, when
 the jaw must be relaxed, so the headband settling at the start cannot inflate it.
 Afterwards it follows quiet periods only, and it rises four times more slowly
 than it falls, so light jaw tension between clenches does not drag it up.
-Windows with missing samples are skipped.
+Windows with missing samples are skipped. ``push`` returns clench starts; the
+times at which clenches ended (power back below ``off_ratio``) collect in
+``offsets`` for callers that need the clench's length.
 """
 
 import numpy as np
@@ -64,6 +66,8 @@ class ClenchDetector:
         self._above = 0
         self._active = False
         self.loud = False  # the last hop had muscle activity (clench or not yet relaxed)
+        self.offsets: list[float] = []  # clench end times; callers drain it
+        self._hop_time = 0.0
 
     def _power(self, segment: np.ndarray) -> float:
         centered = segment - segment.mean(axis=1, keepdims=True)
@@ -82,6 +86,7 @@ class ClenchDetector:
         if self._active:
             if ratio < self.off_ratio:
                 self._active = False
+                self.offsets.append(self._hop_time)
             return False
         if ratio >= self.on_ratio:
             self._above += 1
@@ -106,6 +111,7 @@ class ClenchDetector:
             end = start + self.window_samples
             segment = self._samples[:, start:end]
             if np.isfinite(segment).all():
+                self._hop_time = float(self._times[end - 1])
                 if self._step(self._power(segment)):
                     onsets.append(float(self._times[end - 1]))
             else:

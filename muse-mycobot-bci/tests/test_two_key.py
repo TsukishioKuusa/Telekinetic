@@ -68,4 +68,99 @@ def test_stream_timeout_stops():
 
 
 def test_condition_names_match_the_study():
-    assert [c.value for c in Condition] == ["none", "neural", "clench"]
+    assert [c.value for c in Condition] == ["none", "neural", "clench", "combo"]
+
+
+COMMANDS = {"C": "demo", "H": "wave", "B3": "grip", "B2 C": "nod"}
+
+
+def combo_gate():
+    motion = MotionGate(freshness_timeout_s=2.5, cooldown_s=3.0)
+    motion.arm_demo()
+    return TwoKeyGate(motion, Condition.COMBO, 3.0, COMMANDS)
+
+
+def tick(two_key, at):
+    """An eyes-open window, as the live stream sends every second."""
+    return two_key.on_window(DecoderResult(IDLE, 0.1, SignalQuality.VALID, at), at)
+
+
+def runs(events):
+    return [(e.stage, e.command) for e in events if e.stage in ("RUN", "IGNORED", "EXPIRED")]
+
+
+def test_combo_condition_needs_commands():
+    with pytest.raises(ValueError):
+        TwoKeyGate(MotionGate(2.5, 3.0), Condition.COMBO, 3.0)
+
+
+def test_combo_one_clench_runs_its_command_after_a_quiet_second():
+    two_key = combo_gate()
+    assert window(two_key, 1)[0][0] == "SELECTED"
+    two_key.on_clench(2.5, 2.6)
+    two_key.on_clench_end(3.0, 3.1)
+    assert runs(tick(two_key, 3.5)) == []  # not finished: maybe more is coming
+    assert runs(tick(two_key, 4.1)) == [("RUN", "demo")]
+
+
+def test_combo_held_clench_and_blink_groups():
+    held = combo_gate()
+    window(held, 1)
+    held.on_clench(2.0, 2.1)
+    tick(held, 3.0)
+    assert runs(tick(held, 4.0)) == []  # still held: wait for the release
+    held.on_clench_end(3.6, 3.7)
+    assert runs(tick(held, 4.7)) == [("RUN", "wave")]
+
+    blinks = combo_gate()
+    window(blinks, 1)
+    for t in (2.0, 2.3, 2.6):
+        blinks.on_blink(t, t)
+    assert runs(tick(blinks, 3.7)) == [("RUN", "grip")]
+
+
+def test_combo_sequence_and_blinks_caused_by_a_clench_are_dropped():
+    two_key = combo_gate()
+    window(two_key, 1)
+    events = two_key.on_blink(2.0, 2.0) + two_key.on_blink(2.3, 2.3) + tick(two_key, 3.0)
+    events += two_key.on_blink(3.3, 3.4)  # jaw artifact just before the clench
+    events += two_key.on_clench(3.5, 3.6)
+    events += two_key.on_blink(3.7, 3.8)  # artifact during it
+    events += two_key.on_clench_end(3.9, 4.0) + tick(two_key, 4.0) + tick(two_key, 5.0)
+    gestures = [e.reason for e in events if e.stage == "GESTURE"]
+    assert gestures == ["B2", "B2 C"]  # the lone blink before the clench was jaw
+    assert runs(events) == [("RUN", "nod")]
+
+
+def test_unknown_or_missing_combo_never_runs():
+    unknown = combo_gate()
+    window(unknown, 1)
+    unknown.on_blink(2.0, 2.0)
+    unknown.on_blink(2.3, 2.3)
+    assert runs(tick(unknown, 3.4)) == [("IGNORED", None)]  # B2 alone has no command
+
+    silent = combo_gate()
+    window(silent, 1)
+    silent.on_blink(2.0, 2.0)  # one natural blink is not a gesture
+    tick(silent, 2.5)
+    assert runs(tick(silent, 4.5)) == [("EXPIRED", None)]
+
+    natural = combo_gate()
+    window(natural, 1)
+    natural.on_blink(1.5, 1.5)  # natural blink, then the real combo
+    natural.on_clench(2.5, 2.5)
+    natural.on_clench_end(2.9, 3.0)
+    assert runs(tick(natural, 4.0)) == [("RUN", "demo")]
+
+    early = combo_gate()
+    early.on_blink(0.5, 0.5)  # before key 1: not part of any combo
+    assert early.on_clench(0.6, 0.6)[0].reason == "clench_without_selection"
+
+
+def test_combo_that_drags_on_expires():
+    two_key = combo_gate()
+    window(two_key, 1)
+    two_key.on_clench(2.0, 2.0)
+    for t in range(2, 9):
+        tick(two_key, t)
+    assert runs(tick(two_key, 9.5)) == [("EXPIRED", None)]  # held past max_s

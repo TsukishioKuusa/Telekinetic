@@ -6,8 +6,12 @@ Key 1 is a request accepted by ``MotionGate``. Key 2 depends on the condition:
 * ``neural`` (B): the wearer returns to idle, then produces the neural state
   again. Repeating eyes-closed alpha stands in for a distinct second state.
 * ``clench`` (C): a jaw clench that starts after the selection.
+* ``combo``: blinks and jaw clenches after the selection, read by
+  ``ComboTracker``; the combo names the command (see ``commands``). A combo
+  with no command is ignored, so nothing moves.
 
-Key 2 must come within ``confirm_window_s`` of the selecting window. Every
+Key 2 must come within ``confirm_window_s`` of the selecting window; a combo
+must start within it and end within ``combo_max_s``. Every
 window still passes through ``MotionGate`` first, so a signal fault, stale data
 or a stream timeout stops the arm and clears a pending selection.
 """
@@ -15,6 +19,7 @@ or a stream timeout stops the arm and clears a pending selection.
 from dataclasses import dataclass
 from enum import StrEnum
 
+from muse_mycobot.control.combo import ComboTracker
 from muse_mycobot.control.gate import Decision, MotionGate
 from muse_mycobot.types import DecoderResult, Intent, SignalQuality
 
@@ -23,18 +28,28 @@ class Condition(StrEnum):
     NONE = "none"
     NEURAL = "neural"
     CLENCH = "clench"
+    COMBO = "combo"
 
 
 @dataclass(frozen=True)
 class KeyEvent:
-    stage: str  # RUN, STOP, SELECTED, EXPIRED, IGNORED
+    stage: str  # RUN, STOP, SELECTED, EXPIRED, IGNORED, GESTURE
     reason: str
+    command: str | None = None  # for RUN: the command a combo chose
 
 
 class TwoKeyGate:
-    def __init__(self, gate: MotionGate, condition: Condition, confirm_window_s: float = 3.0):
+    def __init__(self, gate: MotionGate, condition: Condition, confirm_window_s: float = 3.0,
+                 commands: dict[str, str] | None = None, combo: ComboTracker | None = None,
+                 combo_max_s: float = 8.0):
         if not confirm_window_s > 0:
             raise ValueError("confirm_window_s must be positive")
+        if Condition(condition) == Condition.COMBO and not commands:
+            raise ValueError("condition combo needs commands: combo -> command")
+        self.commands = dict(commands or {})
+        self.combo = combo or ComboTracker()
+        self.combo_max_s = combo_max_s
+        self._combo_seen = ""
         self.gate = gate
         self.condition = Condition(condition)
         self.confirm_window_s = confirm_window_s
@@ -57,10 +72,35 @@ class TwoKeyGate:
         return stops
 
     def _expire(self, now: float) -> list[KeyEvent]:
-        if self.selected_at is not None and now > self.deadline:
+        if self.selected_at is None:
+            return []
+        if self.condition == Condition.COMBO:
+            return self._combo_progress(now)
+        if now > self.deadline:
             self._clear()
             return [KeyEvent("EXPIRED", "no_confirmation_in_time")]
         return []
+
+    def _combo_progress(self, now: float) -> list[KeyEvent]:
+        events = []
+        so_far = self.combo.so_far()
+        if so_far and so_far != self._combo_seen:
+            self._combo_seen = so_far
+            events.append(KeyEvent("GESTURE", so_far))
+        done = self.combo.finished(now)
+        if done is not None:
+            self._clear()
+            command = self.commands.get(done)
+            if command is None:
+                return events + [KeyEvent("IGNORED", f"combo {done} has no command")]
+            return events + [KeyEvent("RUN", f"combo {done}", command)]
+        if not self.combo.started and now > self.deadline:
+            self._clear()
+            return events + [KeyEvent("EXPIRED", "no_combo_in_time")]
+        if now > self.selected_at + self.combo_max_s:
+            self._clear()
+            return events + [KeyEvent("EXPIRED", "combo_too_long")]
+        return events
 
     def check(self, now: float) -> list[KeyEvent]:
         """Call often: handles stream timeouts and expired selections."""
@@ -87,6 +127,9 @@ class TwoKeyGate:
         if self.condition == Condition.NONE:
             return events + [KeyEvent("RUN", "condition_a_direct")]
         self.selected_at = decoded.window_timestamp_s
+        if self.condition == Condition.COMBO:
+            self.combo.start(now)
+            self._combo_seen = ""
         return events + [KeyEvent("SELECTED", f"waiting_for_{self.condition.value}")]
 
     def _neural_key2(self, decoded: DecoderResult, result) -> list[KeyEvent]:
@@ -105,7 +148,22 @@ class TwoKeyGate:
             return [KeyEvent("RUN", "condition_b_second_state")]
         return []
 
+    def on_blink(self, t: float, now: float) -> list[KeyEvent]:
+        if self.condition == Condition.COMBO and self.selected_at is not None:
+            self.combo.add_blink(t)
+        return self._expire(now)
+
+    def on_clench_end(self, t: float, now: float) -> list[KeyEvent]:
+        if self.condition == Condition.COMBO and self.selected_at is not None:
+            self.combo.end_clench(t)
+        return self._expire(now)
+
     def on_clench(self, onset_s: float, now: float) -> list[KeyEvent]:
+        if self.condition == Condition.COMBO:
+            if self.selected_at is None:
+                return [KeyEvent("IGNORED", "clench_without_selection")]
+            self.combo.add_clench(onset_s)
+            return self._expire(now)
         if self.condition != Condition.CLENCH:
             return []
         events = self._expire(now)
