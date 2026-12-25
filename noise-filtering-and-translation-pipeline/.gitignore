@@ -1,0 +1,8 @@
+.venv/
+.venv-tmp/
+__pycache__/
+.pytest_cache/
+logs/
+models/
+recordings/
+results/

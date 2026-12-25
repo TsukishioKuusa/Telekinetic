@@ -1,0 +1,40 @@
+# Default settings. Per-user thresholds learned by calibration override [jaw] and
+# [motion] values; they are stored in models/<subject>/model.json.
+
+[eeg]
+line_hz = 50.0            # mains frequency (Vietnam: 50 Hz)
+band_hz = [1.0, 40.0]
+hop_samples = 64          # one decision every 0.25 s; the window is 256 samples (1 s)
+
+[jaw]
+band_hz = [20.0, 100.0]
+rms_samples = 51          # 200 ms RMS window
+hop_samples = 26          # ~100 ms hop
+z_threshold = 5.0
+rms_min_uv = 12.0         # absolute floor, replaced by calibration
+sustain_hops = 2          # must stay high this many hops to count as a clench
+max_clench_s = 3.0        # longer than this is treated as noise, not a clench
+baseline_tau_s = 10.0
+
+[motion]
+window_s = 0.2
+gravity_tau_s = 1.0
+acc_threshold_g = 0.12    # ||a - g||
+gyro_threshold_dps = 25.0 # ||w - bias||
+jerk_threshold_gps = 4.0  # ||da/dt||, g per second
+hold_s = 1.0              # reject EEG windows that overlap a movement
+stale_s = 0.6             # no IMU data for this long => blocked
+
+[dialogue]
+average_windows = 12      # guess from the mean of the last 12 windows (about 4 s of EEG)
+ask_threshold = 0.6       # mean probability a task needs before the wearer is asked
+min_answer_s = 0.3        # a clench earlier than this after the question is ignored
+confirm_timeout_s = 4.0
+cooldown_s = 2.0          # pause after every answer or timeout
+
+# What the wearer thinks -> what the arm does. Any two or more of: left, right, math, music, memory.
+# Calibrate again after changing the tasks. How far each action moves is set on the Raspberry Pi
+# (ACTIONS in pi/arm_server.py), never here.
+[tasks]
+left = "TURN_LEFT"
+right = "TURN_RIGHT"
