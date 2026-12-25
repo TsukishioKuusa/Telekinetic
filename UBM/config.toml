@@ -34,6 +34,7 @@ cooldown_s = 2.0          # pause after every answer or timeout
 
 # Universal Brain in the offline comparison (run.cmd ubm). Live use never reads this section.
 [ubm]
+task = "alpha"            # alpha: eyes closed = select, else no-select; imagery: the [tasks] below
 size = "tiny"             # xtiny, tiny, small, base (weights: CC BY-NC 4.0, non-commercial)
 prep = "causal"           # causal: usable live; package: as pretrained, but looks ~16 s ahead
 context = "grow"          # grow: 1 s up to context_s inside one cue; strict: exactly 8 s

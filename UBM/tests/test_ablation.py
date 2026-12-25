@@ -9,7 +9,7 @@ import pytest
 from telekinetic import ablation, load_config
 from telekinetic import universal_brain as ub
 from telekinetic.decoders import DECODERS, merge
-from telekinetic.protocol import ablation_cues, extract_windows, save_recording, subset
+from telekinetic.protocol import ablation_cues, alpha_cues, extract_windows, save_recording, subset
 from telekinetic.simulate import make_recording
 from telekinetic.training import calibrate_gates
 
@@ -21,7 +21,7 @@ real = pytest.mark.skipif(importlib.util.find_spec("universal_brain") is None
 
 def settings(**changes):
     config = copy.deepcopy(CFG)
-    config["ubm"].update(changes)
+    config["ubm"].update(dict(task="imagery", **changes) if "task" not in changes else changes)
     return config
 
 
@@ -179,6 +179,44 @@ def test_whole_comparison(recording, tmp_path, monkeypatch, context):
     assert result["systems"]["UBM + LDA + cổng"]["balanced_accuracy"] > 0.5
     text = ablation.report(dict(sim=result, other=result), config)
     assert "MÔ PHỎNG" in text and "yawn" in text
+
+
+def test_alpha_cues_open_the_eyes_after_every_closed_cue():
+    cues = alpha_cues()
+    labels = [c[0] for c in cues]
+    assert all(labels[i + 1] == "open" for i, label in enumerate(labels) if label == "closed")
+    assert labels.count("closed") == labels.count("rest") == labels.count("open") == 10
+    assert all(labels.count(a) == 5 for a in ablation.IDLE)
+    assert 10 < sum(c[1] for c in cues) / 60 < 11.5
+
+
+def test_alpha_task_leaves_the_live_tasks_alone():
+    before = copy.deepcopy(CFG)
+    assert CFG["ubm"]["task"] == "alpha"
+    assert list(ablation.task_config(CFG)["tasks"]) == ["closed"]
+    assert CFG == before and "closed" not in CFG["tasks"]
+    assert ablation.task_config(settings()) == settings()
+    with pytest.raises(ValueError):
+        ablation.task_config(settings(task="other"))
+
+
+@pytest.mark.parametrize("context", ("grow", "strict"))
+def test_alpha_comparison(tmp_path, monkeypatch, context):
+    monkeypatch.setattr(ablation, "CACHE", tmp_path)
+    monkeypatch.setattr("telekinetic.decoders.TorchDecoder.max_steps", 40)
+    rec = make_recording(alpha_cues(repetitions=1), seed=3)
+    config = settings(task="alpha", context=context)
+    data = ablation.windows([rec], ablation.task_config(config))[0]
+    assert np.array_equal(data["y_label"] == 1, data["activity"] == "closed")
+    assert set(data["y_label"]) == {0, 1} and "open" not in data["activity"]
+    meta = rec.pop("meta")
+    path = save_recording(tmp_path / "a.npz", **rec, **meta)
+    result = ablation.run_participant("sim", [path], config, fake_loader)
+    assert result["folds"] == 2 and result["purged"] == 0
+    assert result["systems"]["UBM + LDA + cổng"]["balanced_accuracy"] > 0.8
+    assert "closed" not in result["systems"]["UBM + LDA + cổng"]["by_activity"]
+    text = ablation.report(dict(sim=result), ablation.task_config(config))
+    assert "Đoán mò = 0.50" in text and "nhắm mắt" in text
 
 
 @real

@@ -73,11 +73,16 @@ Báo cáo có hai phần:
 Thư mục này là bản sao của `noise-filtering-and-translation-pipeline`, thêm Universal Brain Model (UBM) của Meta làm một mô hình đoán ý nghĩ nữa. UBM **không** có trong `live`, không nối với cổng cắn hàm, cổng IMU hay tay máy.
 
 ```powershell
-.\run.cmd ablation --subject P01                  # ghi khoảng 9 phút: nhiệm vụ, nghỉ, nói, nhai, ngáp, lắc đầu, cắn hàm
+.\run.cmd ablation --subject P01                  # ghi khoảng 11 phút: nhắm mắt, nghỉ, nói, nhai, ngáp, lắc đầu, cắn hàm
 .\run.cmd ubm --subject P01                       # ngữ cảnh lớn dần trong từng lượt (mặc định)
 .\run.cmd ubm --subject P01 --context strict      # đúng 8 giây
 .\run.cmd ubm --public --workers 3                # 3 bản ghi công khai nhỏ, tải khoảng 15 MB
 ```
+
+Có hai nhiệm vụ, chọn bằng `[ubm] task` hoặc `--task`; mỗi nhiệm vụ cần bản ghi riêng:
+
+- `alpha` (mặc định, là Key 1 trong bài báo): **nhắm mắt = chọn**, mọi thứ khác = không chọn. Khi nhắm mắt thì chờ tiếng bíp rồi mở mắt đọc hướng dẫn tiếp theo; 3 giây mở mắt đó không được tính. Bật loa.
+- `imagery`: tưởng tượng nắm tay trái/phải như phần chạy trực tiếp (ghi khoảng 9 phút). `--public` luôn dùng nhiệm vụ này.
 
 Kết quả ở `results/ubm_*.md`: balanced accuracy, số lần hỏi sai mỗi phút nghỉ (tách theo hoạt động), độ trễ từ lúc có hướng dẫn. Embedding lưu ở `embeddings/`, xóa được để lấy lại dung lượng. Chỉnh trong `[ubm]` của `config.toml`. Cần Python 3.12 trở lên; trọng số (200 MB) tải ở lần chạy đầu và có giấy phép CC BY-NC 4.0 (phi thương mại).
 

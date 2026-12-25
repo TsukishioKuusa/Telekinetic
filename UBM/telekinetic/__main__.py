@@ -54,10 +54,12 @@ def parse(argv):
     add("compare", "so sánh pipeline với baseline trên dữ liệu của bạn")
     p = add("benchmark", "so sánh trên bộ dữ liệu Muse 2 công khai", subject=False)
     p.add_argument("--workers", type=int, default=3)
-    add("ablation", "ghi khoảng 9 phút cho so sánh ngoại tuyến: nhiệm vụ, nghỉ, nói, nhai, ngáp", headband=True)
+    p = add("ablation", "ghi khoảng 10 phút cho so sánh ngoại tuyến: nhiệm vụ, nghỉ, nói, nhai, ngáp", headband=True)
+    p.add_argument("--task", choices=("alpha", "imagery"), help="ghi đè [ubm] task")
     p = add("ubm", "so sánh Universal Brain với các mô hình khác, chỉ ngoại tuyến")
     p.add_argument("--input", nargs="+", metavar="NPZ", help="mỗi tệp .npz là một người, thay cho --subject")
     p.add_argument("--public", action="store_true", help="dùng 3 bản ghi công khai nhỏ (tải khoảng 15 MB)")
+    p.add_argument("--task", choices=("alpha", "imagery"), help="ghi đè [ubm] task")
     p.add_argument("--context", choices=("grow", "strict"), help="ghi đè [ubm] context")
     p.add_argument("--size", choices=("xtiny", "tiny", "small", "base"), help="ghi đè [ubm] size")
     p.add_argument("--workers", type=int, default=1)
@@ -110,8 +112,13 @@ def calibrate(args, config):
 
 def record_ablation(args, config):
     """Only records: this protocol is never used to train the live model."""
-    from .protocol import ablation_cues, save_recording
-    cues, path = ablation_cues(list(config["tasks"])), new_path(args.subject, "ablation")
+    from .protocol import ablation_cues, alpha_cues, save_recording
+    if (args.task or config["ubm"]["task"]) == "alpha":
+        cues, path = alpha_cues(), new_path(args.subject, "alpha")
+        # record() in live.py tells everyone to keep the eyes open; that file must stay unchanged.
+        print("LƯU Ý: ở lượt NHẮM MẮT hãy nhắm mắt, dù dòng dưới ghi 'Luôn mở mắt'. Nghe bíp thì mở mắt ra đọc.")
+    else:
+        cues, path = ablation_cues(list(config["tasks"])), new_path(args.subject, "ablation")
     if args.simulate:
         from .simulate import make_recording
         rec = make_recording(cues)
@@ -130,18 +137,27 @@ def record_ablation(args, config):
 def ubm(args, config):
     from pathlib import Path
     from .ablation import run
-    settings = {**config["ubm"], **{k: getattr(args, k) for k in ("context", "size") if getattr(args, k)}}
+    settings = {**config["ubm"], **{k: getattr(args, k) for k in ("task", "context", "size") if getattr(args, k)}}
+    if args.public and settings["task"] == "alpha":
+        if args.task:
+            raise ValueError("Bộ dữ liệu công khai không có lượt nhắm mắt; dùng --task imagery.")
+        settings["task"] = "imagery"
+        print("Bộ dữ liệu công khai không có lượt nhắm mắt: so sánh tưởng tượng vận động.")
+    alpha = settings["task"] == "alpha"
     if args.input or args.public:
         from .public_data import sample
         people = {Path(p).stem: [p] for p in args.input or sample()}
         name = "files" if args.input else "public"
     else:
         folder = RECORDINGS / args.subject
-        files = [p for kind in ("calibration", "ablation", "session?") for p in sorted(folder.glob(f"{kind}_*.npz"))
+        kinds = ("alpha",) if alpha else ("calibration", "ablation", "session?")
+        files = [p for kind in kinds for p in sorted(folder.glob(f"{kind}_*.npz"))
                  if "partial" not in p.stem]
         if not files:
-            raise RuntimeError(f"Chưa có bản ghi nào của '{args.subject}'. Chạy ablation hoặc calibrate trước.")
+            raise RuntimeError(f"Chưa có bản ghi nào của '{args.subject}' cho nhiệm vụ này. "
+                               f"Chạy: run.cmd ablation --subject {args.subject} --task {settings['task']}")
         people, name = {args.subject: files}, args.subject
+    name += "_alpha" if alpha else ""
     print(run(people, {**config, "ubm": settings}, f"{name}_{settings['size']}_{settings['context']}", args.workers))
 
 

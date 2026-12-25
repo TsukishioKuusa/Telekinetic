@@ -19,7 +19,7 @@ def _pink(rng, n, scale):
 
 # Alpha gain at TP9, AF7, AF8, TP10 for each invented mental state.
 STATES = dict(rest=(6, 3, 3, 6), left=(11, 4, 1, 0), right=(0, 1, 4, 11),
-              math=(0, 0, 0, 0), music=(11, 1, 1, 11), memory=(0, 6, 6, 0))
+              math=(0, 0, 0, 0), music=(11, 1, 1, 11), memory=(0, 6, 6, 0), closed=(18, 9, 9, 18))
 
 
 def _activity(eeg, imu, spans, rng):
@@ -85,6 +85,9 @@ def make_recording(cues=None, seed=0, start=100.0, react=0.6, lead=1.0, **meta):
         i = int(at * FS)
         pulse = np.hanning(77) * rng.uniform(90, 160)
         blink[i:i + 77] += pulse[:len(blink[i:i + 77])]
+    for label, a, b, _ in times:
+        if label == "closed":  # closed eyes do not blink
+            blink[int((a - start + react) * FS):int((b - start) * FS)] = 0
     eeg = np.empty((n, 4))
     for c, (b_gain, e_gain) in enumerate([(.1, 60), (1, 10), (1, 10), (.1, 60)]):
         emg = signal.sosfilt(emg_sos, rng.standard_normal(n))

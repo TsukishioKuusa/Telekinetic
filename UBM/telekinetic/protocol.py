@@ -16,9 +16,11 @@ TEXT = {
     "math": "TÍNH NHẨM: lấy 300 trừ dần cho 7",
     "music": "HÁT THẦM trong đầu một bài quen thuộc (môi để yên)",
     "memory": "NHỚ LẠI thật chi tiết một kỷ niệm vui",
+    "closed": "NHẮM MẮT, thả lỏng, để yên tới khi nghe tiếng bíp tiếp theo",
+    "open": "MỞ MẮT, ngồi yên chờ hướng dẫn tiếp theo",
     "jaw": "CẮN CHẶT HÀM 1 giây rồi thả 1 giây, lặp lại",
     "head": "CỬ ĐỘNG ĐẦU: quay, gật liên tục",
-    "talk": "NÓI CHUYỆN: kể to một câu chuyện bất kỳ, không tưởng tượng nắm tay",
+    "talk": "NÓI CHUYỆN: mở mắt, kể to một câu chuyện bất kỳ, không tưởng tượng nắm tay",
     "chew": "NHAI: nhai kẹo cao su hoặc nhai không đều đặn",
     "yawn": "NGÁP: ngáp thật hoặc giả vờ ngáp, lặp lại chậm",
 }
@@ -49,6 +51,21 @@ def ablation_cues(tasks, repetitions=5, seconds=15, seed=0):
         block.append(("jaw", 5, rep))
         rng.shuffle(block)
         cues += block
+    return cues
+
+
+def alpha_cues(repetitions=5, seconds=15, seed=0):
+    """Offline eyes-closed ablation, about 11 min. Eyes closed and rest come twice per repetition,
+    every idle activity once. The wearer cannot read a cue with closed eyes, so a short `open`
+    cue follows each time; it is never scored, and keeps leftover alpha out of the idle cues."""
+    rng, cues = random.Random(seed), []
+    for rep in range(repetitions):
+        block = [(label, seconds, rep) for label in ("closed", "closed", "rest", "rest",
+                                                     "head", "talk", "chew", "yawn")]
+        block.append(("jaw", 5, rep))
+        rng.shuffle(block)
+        for cue in block:
+            cues += [cue, ("open", 3, rep)] if cue[0] == "closed" else [cue]
     return cues
 
 

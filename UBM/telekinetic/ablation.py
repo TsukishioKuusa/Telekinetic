@@ -7,6 +7,10 @@ Every system gets the same windows, folds and question rule (fusion.Dialogue), s
 false questions compare directly. Nothing here is reachable from live.py, gates.py or arm.py:
 the Universal Brain heads are deliberately not in decoders.DECODERS, which live use reads.
 
+Task ([ubm] task):
+  alpha    Key 1 of the paper: eyes closed means select, everything else means no-select
+  imagery  the mental tasks of [tasks], as in the live pipeline
+
 Context of the encoder ([ubm] context in config.toml):
   grow    starts at 1 s after each cue and grows to context_s, never into the previous cue
   strict  exactly 8 s; windows with less history are dropped for EVERY system, and the
@@ -31,6 +35,7 @@ IDLE = ("jaw", "head", "talk", "chew", "yawn")  # idle activities: scored, never
 STRICT = 16                                     # patches in the 8 s windows of pretraining
 SWEEP = np.round(np.arange(0.35, 0.96, 0.05), 2)
 CACHE = ROOT / "embeddings"
+TASKS = dict(alpha="nhắm mắt = chọn, mọi thứ khác = không chọn", imagery="tưởng tượng vận động")
 
 
 class _Lda(LdaDecoder):
@@ -89,6 +94,14 @@ def systems(cfg):
 
 
 # ---- windows ---------------------------------------------------------------------------------
+
+def task_config(config):
+    """The config with the task list this comparison decodes. The live [tasks] stay as they are."""
+    task = config["ubm"]["task"]
+    if task not in TASKS:
+        raise ValueError(f"[ubm] task phải là một trong: {', '.join(TASKS)}.")
+    return {**config, "tasks": dict(closed="SELECT")} if task == "alpha" else config
+
 
 def check_settings(config):
     cfg = config["ubm"]
@@ -294,6 +307,7 @@ def score_system(data, probs, gated, config):
 
 def run_participant(name, paths, config, loader=ub.load_encoder):
     """Scores of every system on one participant's recordings, or None with too few blocks."""
+    config = task_config(config)
     cfg, (_, most) = config["ubm"], check_settings(config)
     TorchDecoder.threads = cfg["threads"]  # participants may run in parallel
     recs = [load_recording(p) for p in paths]
@@ -355,10 +369,13 @@ def report(results, config):
     text = ["# So sánh Universal Brain với các mô hình hiện có (chỉ ngoại tuyến)", ""]
     if synthetic:
         text += ["**CÓ DỮ LIỆU MÔ PHỎNG. Chỉ chứng minh phần mềm chạy đúng, không phải kết quả nghiên cứu.**", ""]
-    text += [f"Cài đặt: {', '.join(f'{k}={v}' for k, v in cfg.items())}. Đoán mò = {1 / (1 + len(config['tasks'])):.2f}.",
+    text += [f"Nhiệm vụ: {TASKS[cfg['task']]}.", "", f"Cài đặt: {', '.join(f'{k}={v}' for k, v in cfg.items())}. Đoán mò = {1 / (1 + len(config['tasks'])):.2f}.",
              "", "Hỏi sai = máy hỏi trong lúc nghỉ hoặc đang làm một hoạt động không phải ra lệnh. Mọi hệ thống dùng cùng "
              "cửa sổ, cùng cách chia và cùng luật hỏi. Cột cuối là số lần hỏi sai thấp nhất ở ngưỡng mà ít nhất "
              f"{cfg['match_hit_rate']:.0%} lượt được hỏi đúng; ngưỡng đó chọn trên chính dữ liệu kiểm tra nên chỉ để so sánh.", ""]
+    if cfg["task"] == "alpha":
+        text += ["Nhắm mắt cũng làm mất chớp mắt và đổi tín hiệu cơ quanh mắt. Nếu dòng đối chứng ngang các mô hình "
+                 "khác thì chưa thể kết luận mô hình đọc sóng alpha.", ""]
     if len(results) > 1:
         text += [f"## Trung bình {len(results)} người/bản ghi", "", *_tables(average(results))]
     for name, r in results.items():
@@ -372,6 +389,7 @@ def report(results, config):
 def run(participants, config, name, workers=1):
     """participants: {name: [recordings, calibration first]}. Writes results/ubm_<name>.md and .json."""
     from concurrent.futures import ProcessPoolExecutor
+    config = task_config(config)
     check_settings(config)
     results = {}
     with ProcessPoolExecutor(max(1, min(workers, len(participants)))) as pool_:
