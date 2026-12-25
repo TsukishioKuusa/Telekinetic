@@ -13,7 +13,7 @@ def test_recording_saves_replayable_raw_csv_and_all_cues(tmp_path):
     path = record(FakeSource(times, samples), tmp_path, log=lines.append)
     windows = list(read_windows(path, 256, timeout_s=30))
     assert len(windows) >= int(end_s)
-    meta = json.loads(next(tmp_path.glob("raw-*-cues.json")).read_text())
+    meta = json.loads(next(tmp_path.glob("raw-*-cues.json")).read_text(encoding="utf-8"))
     assert meta["complete"] and meta["samples"] >= end_s * 256
     labels = [c["label"] for c in meta["cues"]]
     assert labels.count("blink2") == 8 and labels.count("clench") == 6
@@ -26,5 +26,5 @@ def test_stopped_recording_keeps_what_was_recorded(tmp_path):
         record(FakeSource(times, samples), tmp_path, log=lambda _: None)
     except RuntimeError:
         pass
-    meta = json.loads(next(tmp_path.glob("raw-*-cues.json")).read_text())
+    meta = json.loads(next(tmp_path.glob("raw-*-cues.json")).read_text(encoding="utf-8"))
     assert not meta["complete"] and meta["samples"] > 0

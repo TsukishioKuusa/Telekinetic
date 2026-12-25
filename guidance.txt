@@ -2,6 +2,7 @@ CÁC LỆNH HAY DÙNG - Telekinetic (Muse 2 -> myCobot 280 Pi)
 =========================================================
 Chạy trên Mac, trong Terminal. Mỗi chương trình nên chạy trong một cửa sổ Terminal riêng.
 Dừng chương trình nào thì bấm Ctrl+C trong cửa sổ đó.
+Mỗi cửa sổ Terminal mới: mở tại thư mục gốc Telekinetic (nơi chứa tệp này) rồi mới gõ lệnh cd bên dưới.
 
 
 1. MỞ LUỒNG SÓNG NÃO (phải luôn mở)
@@ -9,7 +10,7 @@ Dừng chương trình nào thì bấm Ctrl+C trong cửa sổ đó.
 Trước khi chạy: bật Muse 2, tắt app Muse trên điện thoại.
 Không cần ghép đôi trong Cài đặt Bluetooth của Mac.
 
-cd /Users/haviet/pythonftu/Telekinetic/muse-eeg
+cd muse-eeg
 .venv/bin/python start_lsl.py
 
 Đo 30 giây và lưu báo cáo chất lượng tín hiệu:
@@ -23,7 +24,7 @@ Phải thấy cả 4 kênh báo "Ổn định" rồi mới làm các bước sau
 
 2. VÀO THƯ MỤC ĐIỀU KHIỂN (Cửa sổ 2)
 ------------------------------------
-cd /Users/haviet/pythonftu/Telekinetic/muse-mycobot-bci
+cd muse-mycobot-bci
 source .venv/bin/activate
 
 Từ đây có thể gõ thẳng lệnh muse-mycobot.
