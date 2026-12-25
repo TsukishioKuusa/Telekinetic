@@ -1,16 +1,22 @@
 # Architecture
 
-The first demo is an in-process laptop pipeline: timestamped CSV replay, window
-validation, alpha-power decoding, a fail-closed motion gate, and dry-run logging.
-No hardware SDK is imported by the default install or CLI.
+Two hosts. The laptop has the Bluetooth link to the headband and does all the
+decoding; the Raspberry Pi in the myCobot 280 Pi drives the arm.
 
-For a future two-host deployment, run Muse acquisition and decoding on a
-Bluetooth-capable laptop. The laptop should send only named, time-bounded pose
-requests. Put the final motion gate, timeout handling, pose configuration, and
-serial driver on the Raspberry Pi. The Pi must independently verify a session
-identifier and monotonically increasing sequence number, reject expired or
-duplicate requests, and enforce freshness locally rather than trusting laptop
-timestamps. Link loss must stop motion and require explicit re-arming.
+On the laptop, `muse-eeg/start_lsl.py` publishes the raw 256 Hz stream over
+LSL, with lost samples as NaN. `muse-mycobot run` reads it (`LSLSource`), cuts
+it into one-second windows, and passes each window through the alpha decoder,
+the fail-closed `MotionGate` and the `TwoKeyGate`, while the clench detector
+watches the same samples for key 2. Only a stream from the same computer is
+accepted, because the gate compares its time stamps with the local clock.
 
-The current threshold and demo pose are demonstration-only; they do not
-constitute a validated BCI or a hardware command.
+When both keys agree, the laptop sends one named sequence over TCP. The Pi
+holds the poses, the joint limits, the per-step travel cap and the timeouts,
+and checks every step against the arm's measured position. It refuses commands
+while a sequence runs, requires a growing sequence number, and stops the arm
+when the link drops or goes quiet for `link_timeout_s`. The laptop pings every
+second and sends `stop` on any gate STOP or Ctrl+C.
+
+The alpha threshold must come from `muse-mycobot calibrate` for each wearer;
+the value in `configs/dry_run.toml` only suits the synthetic fixture. None of
+this is a validated BCI.

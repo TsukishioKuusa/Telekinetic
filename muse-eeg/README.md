@@ -9,7 +9,7 @@ Cài Python 3.12 có trong PATH và bật Bluetooth. Bật Muse 2, ngắt kết 
 - **MuseLSL.cmd** mở biểu đồ và phổ tín hiệu trực tiếp.
 - **Do_4_kenh.cmd** mở biểu đồ và lưu thống kê 30 giây sau khoảng 2 giây khởi động. Giữ cửa sổ mở ít nhất 35 giây kể từ lúc sóng xuất hiện. Xem báo cáo Muse_QC_*.json trong thư mục này.
 
-Lần đầu cần Internet để tạo .venv và cài thư viện. Nếu có nhiều thiết bị Muse, chạy từ PowerShell với tên chính xác, ví dụ `.\MuseLSL.cmd --name Muse-XXXX`. Chỉ dùng với Muse 2. Đóng biểu đồ để ngắt kết nối.
+Lần đầu cần Internet để tạo .venv và cài thư viện. Nếu có nhiều thiết bị Muse, chạy từ PowerShell với tên chính xác, ví dụ `.\MuseLSL.cmd --name Muse-XXXX`. Chỉ dùng với Muse 2. Đóng biểu đồ để ngắt kết nối. Nếu Bluetooth bị ngắt, chương trình tự kết nối lại sau vài giây và tiếp tục phát; đoạn gián đoạn hiện thành khoảng trống trong dữ liệu.
 
 ## Cài thủ công và kiểm thử
 

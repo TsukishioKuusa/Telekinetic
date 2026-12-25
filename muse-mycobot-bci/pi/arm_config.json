@@ -1,0 +1,21 @@
+{
+  "port": "/dev/ttyAMA0",
+  "baudrate": 1000000,
+  "speed": 20,
+  "max_speed": 30,
+  "joint_min_deg": [-90, -90, -90, -90, -90, -90],
+  "joint_max_deg": [90, 90, 90, 90, 90, 90],
+  "max_step_deg": 60,
+  "reach_tolerance_deg": 5,
+  "step_timeout_s": 8,
+  "link_timeout_s": 3,
+  "poses": {
+    "home": [0, 0, 0, 0, 0, 0],
+    "ready": [0, -20, -30, 45, 0, 0],
+    "wave_left": [25, -20, -30, 45, 0, 0],
+    "wave_right": [-25, -20, -30, 45, 0, 0]
+  },
+  "sequences": {
+    "demo": ["ready", "wave_left", "wave_right", "wave_left", "ready", "home"]
+  }
+}

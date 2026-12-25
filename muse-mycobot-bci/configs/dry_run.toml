@@ -12,3 +12,59 @@ cooldown_s = 3.0
 
 [dry_run]
 demo_pose = "DEMO_POSE"
+
+[two_key]
+# Study condition: "none" (A), "neural" (B) or "clench" (C). --condition overrides it.
+condition = "clench"
+confirm_window_s = 3.0     # T: time allowed for key 2 after key 1
+command = "demo"           # sequence in pi/arm_config.json run when both keys agree
+
+[combo]
+# --condition combo: after the beep, blinks and clenches pick the command.
+# B2/B3 = 2 or 3 quick blinks, C = one clench, H = clench held 1.2 s or longer.
+# A combo not listed here is ignored (nothing moves). Natural blinks sometimes
+# come in pairs, so no combo uses B2: a natural pair could turn one combo into another.
+max_s = 8.0                # the whole combo must end this long after key 1
+
+[combo.commands]
+"C" = "demo"
+"H" = "wave"
+"B3" = "grip"
+"C C" = "nod"
+
+[combo.tracker]
+blink_gap_s = 0.6          # blinks closer than this are one group
+hold_s = 1.2               # a clench this long is H, shorter is C
+end_gap_s = 1.0            # quiet time that ends the combo
+
+[combo.blink]
+threshold_uv = 60.0        # from the wearer's recording: deliberate blinks 100-140 uV
+
+[clench]
+# Jaw-clench detector on TP9/TP10; ratios compare 25-100 Hz power with the baseline.
+window_samples = 64        # 250 ms
+hop_samples = 32           # 125 ms between checks
+mains_hz = 50              # 50 in Vietnam and Europe, 60 in the US
+on_ratio = 8.0
+off_ratio = 3.0
+min_hops = 2
+warmup_s = 3.0             # baseline learned at the start: keep the jaw relaxed
+
+[lsl]
+resolve_timeout_s = 10.0
+read_timeout_s = 0.2
+
+[pi]
+port = 8765
+
+[arm_api]
+# Minh's arm API (arm_api.py behind cam_server.py). It plans and checks each motion.
+url = "http://100.64.0.130:8081/api"
+
+[arm_api.sequences]
+# Small, reversible test motion: lift the hand 20 mm, then lower it back.
+demo = [{ op = "jog", dx = 0, dy = 0, dz = -20 }, { op = "jog", dx = 0, dy = 0, dz = 20 }]
+# Combo commands: each turns one joint 10 degrees and back, or closes and reopens the gripper.
+wave = [{ op = "joint", j = 1, delta = 10 }, { op = "joint", j = 1, delta = -10 }]
+nod = [{ op = "joint", j = 4, delta = 10 }, { op = "joint", j = 4, delta = -10 }]
+grip = [{ op = "gripper", state = "close" }, { op = "gripper", state = "open" }]

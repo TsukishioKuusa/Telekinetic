@@ -5,13 +5,14 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "muse-mycobot-bci"
 version = "0.1.0"
-description = "A safe replay prototype for Muse 2 EEG and myCobot 280 Pi"
+description = "Muse 2 EEG two-key control of a myCobot 280 Pi"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+lsl = ["pylsl"]
 
 [project.scripts]
 muse-mycobot = "muse_mycobot.cli:main"

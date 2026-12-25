@@ -6,5 +6,6 @@ build/
 dist/
 data/local/
 data/calibration/
+data/raw/
 logs/
 *.log

@@ -1,5 +1,11 @@
 # Calibration and evaluation
 
+`muse-mycobot calibrate` records eyes open and eyes closed (30 s each by
+default), then cues three jaw clenches. It suggests the 95th percentile of the
+eyes-open scores as the alpha threshold and reports how many cued clenches the
+detector caught and how many it found without a cue. Its rates come from the
+same recording, so confirm them in a separate session.
+
 Comparing eyes-open and eyes-closed alpha power is an offline signal-quality
 check, not a movement trigger or proof of intent decoding.
 
