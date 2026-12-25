@@ -84,6 +84,14 @@ Có hai nhiệm vụ, chọn bằng `[ubm] task` hoặc `--task`; mỗi nhiệm 
 - `alpha` (mặc định, là Key 1 trong bài báo): **nhắm mắt = chọn**, mọi thứ khác = không chọn. Khi nhắm mắt thì chờ tiếng bíp rồi mở mắt đọc hướng dẫn tiếp theo; 3 giây mở mắt đó không được tính. Bật loa.
 - `imagery`: tưởng tượng nắm tay trái/phải như phần chạy trực tiếp (ghi khoảng 9 phút). `--public` luôn dùng nhiệm vụ này.
 
+Lưu ý khi ghi và đọc kết quả `alpha`:
+
+- Màn hình ghi vẫn hiện dòng "Luôn mở mắt" (dùng chung với phần chạy trực tiếp). Ở lượt NHẮM MẮT thì cứ nhắm mắt.
+- Nhắm mắt cũng làm mất chớp mắt. Nếu dòng **đối chứng** (chỉ mắt, cơ, chuyển động) ngang UBM hay EEGNet thì chưa thể kết luận mô hình đọc sóng alpha.
+- Trên bản ghi mô phỏng, câu hỏi đến khoảng 5 giây sau hướng dẫn; với `--context strict` là khoảng 12 giây.
+- Lệnh `ubm` chạy khoảng 8 phút cho một bản ghi 11 phút.
+- Thử không cần vòng: `.\run.cmd ablation --simulate --subject sim`, rồi `.\run.cmd ubm --subject sim`. Số liệu mô phỏng không phải kết quả nghiên cứu.
+
 Kết quả ở `results/ubm_*.md`: balanced accuracy, số lần hỏi sai mỗi phút nghỉ (tách theo hoạt động), độ trễ từ lúc có hướng dẫn. Embedding lưu ở `embeddings/`, xóa được để lấy lại dung lượng. Chỉnh trong `[ubm]` của `config.toml`. Cần Python 3.12 trở lên; trọng số (200 MB) tải ở lần chạy đầu và có giấy phép CC BY-NC 4.0 (phi thương mại).
 
 ## Kết quả đầu ra
