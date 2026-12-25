@@ -1,0 +1,15 @@
+# Live acquisition (same MuseLSL revision as ../muse-eeg)
+muselsl @ https://github.com/alexandrebarachant/muse-lsl/archive/e8e0e9662165b06f5fa1de3380bde7ce8c8feee2.zip
+bitstring==4.3.1
+bleak==3.1.0
+pylsl==1.20.1
+# DSP and models
+numpy>=2.2
+scipy>=1.15
+scikit-learn>=1.6
+torch>=2.6
+braindecode>=1.0
+# Universal Brain, offline comparison only (Python 3.12+; brings mne)
+universal-brain==0.1.1
+# Tests
+pytest>=8
