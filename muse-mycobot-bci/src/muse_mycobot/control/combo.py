@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 @dataclass
 class ComboTracker:
     blink_gap_s: float = 0.6
-    hold_s: float = 1.2
+    hold_s: float = 1.8
     end_gap_s: float = 1.0
     clench_guard_s: tuple[float, float] = (0.35, 0.7)
     start_s: float = 0.0

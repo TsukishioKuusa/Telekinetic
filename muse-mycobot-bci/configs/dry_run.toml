@@ -21,9 +21,11 @@ command = "demo"           # sequence in pi/arm_config.json run when both keys a
 
 [combo]
 # --condition combo: after the beep, blinks and clenches pick the command.
-# B2/B3 = 2 or 3 quick blinks, C = one clench, H = clench held 1.2 s or longer.
+# B2/B3 = 2 or 3 quick blinks, C = one clench, H = clench held 1.8 s or longer.
 # A combo not listed here is ignored (nothing moves). Natural blinks sometimes
 # come in pairs, so no combo uses B2: a natural pair could turn one combo into another.
+# Blinks start a combo, never follow a clench: blinks within 0.7 s of a clench are
+# dropped as jaw artifacts, which leaves too little time before the combo ends.
 max_s = 8.0                # the whole combo must end this long after key 1
 
 [combo.commands]
@@ -31,10 +33,13 @@ max_s = 8.0                # the whole combo must end this long after key 1
 "H" = "wave"
 "B3" = "grip"
 "C C" = "nod"
+"C C C" = "elbow"
+"B3 C" = "twist"
+"B3 C C" = "lean"
 
 [combo.tracker]
 blink_gap_s = 0.6          # blinks closer than this are one group
-hold_s = 1.2               # a clench this long is H, shorter is C
+hold_s = 1.8               # a clench this long is H, shorter is C (recordings: C <= 1.25 s)
 end_gap_s = 1.0            # quiet time that ends the combo
 
 [combo.blink]
@@ -48,6 +53,8 @@ mains_hz = 50              # 50 in Vietnam and Europe, 60 in the US
 on_ratio = 8.0
 off_ratio = 3.0
 min_hops = 2
+release_ratio = 2.0        # released when below this for release_hops hops in a row
+release_hops = 3           # 375 ms: a held clench fades after its first burst
 warmup_s = 3.0             # baseline learned at the start: keep the jaw relaxed
 
 [lsl]
@@ -68,3 +75,6 @@ demo = [{ op = "jog", dx = 0, dy = 0, dz = -20 }, { op = "jog", dx = 0, dy = 0, 
 wave = [{ op = "joint", j = 1, delta = 10 }, { op = "joint", j = 1, delta = -10 }]
 nod = [{ op = "joint", j = 4, delta = 10 }, { op = "joint", j = 4, delta = -10 }]
 grip = [{ op = "gripper", state = "close" }, { op = "gripper", state = "open" }]
+elbow = [{ op = "joint", j = 3, delta = 10 }, { op = "joint", j = 3, delta = -10 }]
+twist = [{ op = "joint", j = 6, delta = 15 }, { op = "joint", j = 6, delta = -15 }]
+lean = [{ op = "joint", j = 2, delta = 10 }, { op = "joint", j = 2, delta = -10 }]
