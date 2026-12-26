@@ -1,0 +1,199 @@
+# Telekinetic: progress so far
+
+Status of `main` at commit `912fa12`, written 2026-12-26.
+
+**Goal:** control a myCobot robot arm from a Muse 2 EEG headband (4 electrodes: TP9, AF7, AF8, TP10), using a "two-key" rule. Key 1 is a brain signal that proposes an action. Key 2 is a separate confirmation, normally a jaw clench. The arm should move only when both agree.
+
+## Where we stand
+
+- **The software chain exists end to end**, from headband to arm command, and all 215 automated tests pass (section 6).
+- **Meta's Universal Brain Model (UBM) is implemented as an offline comparison only.** It cannot move the arm. The code runs, but there is no eyes-closed recording of a real person in the repo or on this computer, so its main question is still open. Recordings are not stored in Git, so check whether a teammate has one.
+- **No decoder has been shown to read imagined movement reliably.** On public Muse 2 data, no decoder clearly beats a control that sees only eye, muscle and movement signals.
+- **The most useful next step is recording real people** (section 7).
+
+## 1. What is in the repo
+
+| Folder | What it does | Key 1 | Key 2 |
+|---|---|---|---|
+| [muse-eeg](muse-eeg/) | Connects to the Muse 2, streams it over LSL, plots it and checks signal quality | - | - |
+| [muse-mycobot-bci](muse-mycobot-bci/) | Live arm control | Eyes closed: alpha power above a personal threshold | None, repeat of key 1, jaw clench, or a blink/clench combo |
+| [noise-filtering-and-translation-pipeline](noise-filtering-and-translation-pipeline/) | Filters noise, guesses the intended action, asks the wearer, then acts | EEGNet: imagined left or right fist | None, repeat of the thought, or jaw clench |
+| [UBM](UBM/) | Full copy of the pipeline above, plus the UBM comparison | Same live path; UBM is offline only | Same |
+
+The two control programs are independent. They use different key 1 signals and different arm servers.
+
+## 2. Timeline
+
+| Date | Work |
+|---|---|
+| 7-8 Dec | First prototype: replay recorded EEG through a decoder and safety gate, no hardware |
+| 21-22 Dec | Muse 2 monitor with signal quality checks and 30-second reports |
+| 23 Dec | Two-key arm control, headband reconnection, Raspberry Pi arm server that stops on serial faults |
+| 24 Dec | Control through Minh's arm API, practice mode, eye/jaw state display, guided raw recording |
+| 24 Dec | Noise-filtering pipeline with EEGNet; benchmark on public Muse 2 data |
+| 25 Dec | Blink and clench combos; first UBM test on the public data; branches merged into `main` |
+| 25 Dec | `UBM/` folder: offline comparison, then the eyes-closed task |
+
+## 3. The new code: Universal Brain Model
+
+### What it is
+
+UBM is a large EEG model that Meta trained in advance. We keep it frozen and use it to turn a stretch of EEG into a vector of numbers. A small classifier trained per person then decides between "select" and "no select".
+
+The question, from [instructions.md](instructions.md): **does UBM ask fewer false questions than EEGNet while the wearer is idle, talking, chewing, yawning or moving their head?**
+
+### What was added
+
+`UBM/` is a copy of the noise-filtering pipeline with these changes:
+
+| File | Change |
+|---|---|
+| [ablation.py](UBM/telekinetic/ablation.py) | New. Runs UBM beside the existing decoders on the same windows, data splits and question rule, then writes the report |
+| [universal_brain.py](UBM/telekinetic/universal_brain.py) | Extended: per-token output, longer contexts, optional use of Meta's own preprocessing |
+| [protocol.py](UBM/telekinetic/protocol.py) | Two new recording scripts: eyes closed (about 11 min) and imagined movement (about 9 min), both with talking, chewing, yawning, head movement and clenching |
+| [public_data.py](UBM/telekinetic/public_data.py) | Can download 3 small public recordings (15 MB) instead of the full set (178 MB) |
+| [simulate.py](UBM/telekinetic/simulate.py), [training.py](UBM/telekinetic/training.py), [config.toml](UBM/config.toml) | Simulated idle activities, reusable cross-validation, and a `[ubm]` settings section |
+| [test_ablation.py](UBM/tests/test_ablation.py) | New tests for the points that could fail silently |
+
+### How it works
+
+1. Raw EEG is filtered to 0.1-75 Hz with 50/60 Hz notches, resampled from 256 to 200 Hz and scaled per electrode.
+2. The frozen encoder (`tiny` by default) produces one token per electrode per 0.5 s. Tokens are cached on disk.
+3. Tokens are averaged, over the whole context or only the last 2 s, and passed to LDA or logistic regression.
+4. The report gives balanced accuracy, false questions per idle minute (also per activity), hit rate, delay after the cue and encoder time.
+
+| Setting | Options |
+|---|---|
+| Task | `alpha` (default): eyes closed means select. `imagery`: imagined left/right fist |
+| Context | `grow` (default): 1 s after a cue, growing to 4 s. `strict`: exactly 8 s, as in Meta's training, but slower to respond |
+
+### Safeguards
+
+- UBM is not in the list of decoders that live control can load, and a test fails if live, gate or arm code mentions it.
+- Training and test windows never share samples: data is split by whole cues or whole recordings.
+- The original 1-40 Hz preprocessing gives identical output with and without the UBM path.
+- An eye/muscle/movement control and a simple band-power baseline see the same seconds of signal as UBM.
+
+### What we learned about UBM
+
+| Assumption in `instructions.md` | Finding |
+|---|---|
+| Needs 8 s windows | It also accepts shorter ones, down to 1 s |
+| Token order unknown | Electrode by electrode, each in time order. Tested with the real weights |
+| Electrode positions unknown | Computed from the standard montage; they match Meta's own processor |
+| Meta's preprocessing can be reused | Only offline: its filters look about 16 s into the future. We default to causal filters, so input differs slightly from Meta's training |
+| Sessions are stored as XDF | This project stores `.npz` files, so the comparison reads those |
+
+### Run it
+
+```powershell
+cd UBM
+.\run.cmd ablation --subject P01                  # record one person, about 11 min, sound on
+.\run.cmd ubm --subject P01                       # compare the decoders
+.\run.cmd ubm --subject P01 --context strict      # the same with exact 8 s windows
+.\run.cmd ubm --public --workers 3                # imagined movement on 3 public recordings
+```
+
+The recording screen still says "Luôn mở mắt" (always keep your eyes open). Ignore it during the eyes-closed cues. Reports go to `UBM/results/`.
+
+## 4. Results so far
+
+### 4.1 Imagined movement on public Muse 2 data
+
+Rest, left or right; chance is 0.33. "Same recording" uses 17 recordings, "other days" uses all 30. UBM is `tiny` with up to 4 s of context.
+
+| Decoder | Same recording | Other days |
+|---|---|---|
+| Band powers + LDA, 4 s context | 0.68 | 0.55 |
+| **UBM + LDA** | **0.68** | **0.64** |
+| ShallowConvNet | 0.67 | 0.56 |
+| Band powers + LDA, 1 s | 0.66 | 0.54 |
+| Control: eyes, muscles, movement, 4 s context | 0.64 | 0.55 |
+| EEGNet (current live model) | 0.63 | 0.54 |
+| Control, 1 s | 0.61 | 0.53 |
+| Alpha power + LDA | 0.49 | 0.42 |
+
+- **Within a recording, UBM beats EEGNet** (+0.05, p = 0.001) but not the control with the same context (+0.04, p = 0.28). EEGNet sees only 1 s; with 1 s of context, UBM's lead over it is smaller (+0.03, p = 0.057).
+- **On other days, UBM's lead shrinks once the comparison is fair.** After normalising every recording, UBM scored 0.67, the control 0.63, and simple band powers combined with the control features 0.72. Adding UBM to the control gave 0.74, not clearly better than 0.72.
+- **So UBM has not yet shown a clear benefit over simple features** for imagined movement.
+
+p-values are not corrected for multiple comparisons. The normalised figures come from an unfinished local check that is not in Git.
+
+### 4.2 Eyes, blinks and clenches on one real wearer
+
+From `ub-experiment/` on the unmerged branch `origin/abstract2-control`. One person, two recordings (24 and 25 Dec), 2 s windows.
+
+| Test | Alpha score | Band powers | UBM |
+|---|---|---|---|
+| Open or closed eyes, same session | 0.94 | 0.84 | 0.94 |
+| Open or closed eyes, new session | 0.77 / 0.89 | 0.50 / 0.65 | 0.77 / 0.86 |
+| Open, closed, blink or clench, new session | - | 0.57 / 0.50 | **0.79 / 0.79** |
+
+New-session cells show both directions: 24 to 25 Dec, then 25 to 24 Dec.
+
+- For open or closed eyes alone, UBM is no better than the simple alpha score the arm control already uses.
+- UBM holds up better across sessions when telling four states apart. This is one person, so treat it as a lead, not a result.
+
+### 4.3 First run of the new comparison
+
+Run for this summary with the default settings (`tiny`, up to 4 s of context).
+
+**Three real public recordings, imagined movement** (average; chance is 0.33):
+
+| Decoder | Balanced accuracy | False questions per idle minute | Cues answered correctly | False questions per minute at a matched hit rate* |
+|---|---|---|---|---|
+| EEGNet | 0.55 | 1.99 | 0.55 | 0.90 |
+| ShallowConvNet | 0.66 | 2.34 | 0.63 | 1.45 |
+| UBM + LDA | 0.59 | 2.97 | 0.53 | 1.13 |
+| UBM + LDA, last 2 s only | 0.59 | 2.08 | 0.55 | 0.90 |
+| Control, same context | 0.60 | 3.44 | 0.62 | 1.40 |
+
+*Lowest rate at any threshold that still gets at least half of the cues right. The threshold is picked on the test data, so use this column only to compare decoders.
+
+UBM did not ask fewer false questions than EEGNet here. Three recordings that differ widely (EEGNet ranges from 0.29 to 0.70) are too few to conclude anything, and they contain rest but no talking, chewing, yawning or head movement.
+
+**Simulated eyes-closed recording:** both context modes ran to the end with the real encoder. EEGNet and UBM both reached 1.00 balanced accuracy because the simulated signal is easy, so this shows only that the software works.
+
+The encoder took about 40-55 ms per 4 s window on the public recordings and 95 ms per 8 s window on the simulated one, on this laptop's CPU with other jobs running.
+
+## 5. Known issues
+
+1. **Robot model mismatch.** `instructions.md` says the arm is a myCobot **320**, but all code and docs target the **280 Pi** (`pymycobot.MyCobot280`, its serial settings and joint limits). Settle this before enabling motion.
+2. **"Key 1" means different things.** The paper and `muse-mycobot-bci` use eyes-closed alpha. The live EEGNet pipeline uses imagined movement. The UBM comparison supports both, but each needs its own recording.
+3. **Unmerged work.** Commit `85173c5` on `origin/abstract2-control` holds the `ub-experiment/` results, three more combos and a better detector for held clenches. None of it is in `main`.
+4. **Duplicated code.** `UBM/` is a full copy of the pipeline, so every fix must be made twice.
+5. **Dependencies will break.** scikit-learn 1.14 removes the `C` option used in `ablation.py`, and MNE 1.14 removes the `standard_1005` montage name used in `universal_brain.py`. `requirements.txt` does not cap either version.
+6. **Hardware status is unclear.** The `muse-mycobot-bci` README says nothing has run on real hardware, yet the repo contains results from a real wearer. Whether the arm has moved from EEG is not recorded.
+7. **UBM's weights are licensed for non-commercial use only** (CC BY-NC 4.0).
+
+## 6. What was checked for this summary
+
+Run on 2026-12-26 on copies of the code, Windows, Python 3.13:
+
+| Test suite | Result |
+|---|---|
+| `UBM` | 67 passed, including the tests with the real `tiny` weights |
+| `noise-filtering-and-translation-pipeline` | 46 passed |
+| `muse-mycobot-bci` | 102 passed |
+
+The `ubm` command also ran end to end three times (section 4.3). With all three running at once, the 11-minute simulated recording took 13 to 15 minutes to process.
+
+Not checked: the headband, the arm, and the `muse-eeg` smoke test. The figures in sections 4.1 and 4.2 were copied from saved reports, not recomputed.
+
+## 7. Next steps
+
+- [ ] Confirm whether the arm is a 280 Pi or a 320
+- [ ] Record several people with `run.cmd ablation`, ideally on more than one day, and run `run.cmd ubm` on each
+- [ ] Decide from those recordings whether UBM asks fewer false questions than EEGNet, and whether either beats the control
+- [ ] Review and merge `85173c5`
+- [ ] Choose one key 1 signal for the paper and the live system
+- [ ] Compare the confirmation conditions A, B and C on real people, in wrong commands per minute
+- [ ] Cap the scikit-learn and MNE versions, and merge `UBM/` back into the pipeline folder
+- [ ] Run the arm in dry-run mode, then with motion enabled and someone at the power switch
+
+## More detail
+
+- [UBM/README.md](UBM/README.md): commands and settings (Vietnamese)
+- [BENCHMARK_HANDOFF.md](noise-filtering-and-translation-pipeline/BENCHMARK_HANDOFF.md): full public benchmark (Vietnamese)
+- [guidance.txt](guidance.txt): everyday commands and demo order (Vietnamese)
+- [muse-mycobot-bci/docs](muse-mycobot-bci/docs/): architecture, calibration, hardware safety
