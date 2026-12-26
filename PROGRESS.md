@@ -1,12 +1,12 @@
 # Telekinetic: progress so far
 
-Status of `main` at commit `912fa12`, written 2026-12-26.
+Status of `main` on 2026-12-26, after merging `abstract2-control` (commit `85173c5`).
 
 **Goal:** control a myCobot robot arm from a Muse 2 EEG headband (4 electrodes: TP9, AF7, AF8, TP10), using a "two-key" rule. Key 1 is a brain signal that proposes an action. Key 2 is a separate confirmation, normally a jaw clench. The arm should move only when both agree.
 
 ## Where we stand
 
-- **The software chain exists end to end**, from headband to arm command, and all 215 automated tests pass (section 6).
+- **The software chain exists end to end**, from headband to arm command, and all 218 automated tests pass (section 6).
 - **Meta's Universal Brain Model (UBM) is implemented as an offline comparison only.** It cannot move the arm. The code runs, but there is no eyes-closed recording of a real person in the repo or on this computer, so its main question is still open. Recordings are not stored in Git, so check whether a teammate has one.
 - **No decoder has been shown to read imagined movement reliably.** On public Muse 2 data, no decoder clearly beats a control that sees only eye, muscle and movement signals.
 - **The most useful next step is recording real people** (section 7).
@@ -121,7 +121,7 @@ p-values are not corrected for multiple comparisons. The normalised figures come
 
 ### 4.2 Eyes, blinks and clenches on one real wearer
 
-From `ub-experiment/` on the unmerged branch `origin/abstract2-control`. One person, two recordings (24 and 25 Dec), 2 s windows.
+From [ub-experiment/](ub-experiment/), merged from `abstract2-control`. One person, two recordings (24 and 25 Dec), 2 s windows.
 
 | Test | Alpha score | Band powers | UBM |
 |---|---|---|---|
@@ -160,7 +160,7 @@ The encoder took about 40-55 ms per 4 s window on the public recordings and 95 m
 
 1. **Robot model mismatch.** `instructions.md` says the arm is a myCobot **320**, but all code and docs target the **280 Pi** (`pymycobot.MyCobot280`, its serial settings and joint limits). Settle this before enabling motion.
 2. **"Key 1" means different things.** The paper and `muse-mycobot-bci` use eyes-closed alpha. The live EEGNet pipeline uses imagined movement. The UBM comparison supports both, but each needs its own recording.
-3. **Unmerged work.** Commit `85173c5` on `origin/abstract2-control` holds the `ub-experiment/` results, three more combos and a better detector for held clenches. None of it is in `main`.
+3. **Merged but not tried on hardware here.** The merge of `85173c5` added three combos (`elbow`, `twist`, `lean`) and a new detector for held clenches, which now need 1.8 s instead of 1.2 s. The automated tests pass; the headband and arm were not tested after the merge.
 4. **Duplicated code.** `UBM/` is a full copy of the pipeline, so every fix must be made twice.
 5. **Dependencies will break.** scikit-learn 1.14 removes the `C` option used in `ablation.py`, and MNE 1.14 removes the `standard_1005` montage name used in `universal_brain.py`. `requirements.txt` does not cap either version.
 6. **Hardware status is unclear.** The `muse-mycobot-bci` README says nothing has run on real hardware, yet the repo contains results from a real wearer. Whether the arm has moved from EEG is not recorded.
@@ -174,7 +174,7 @@ Run on 2026-12-26 on copies of the code, Windows, Python 3.13:
 |---|---|
 | `UBM` | 67 passed, including the tests with the real `tiny` weights |
 | `noise-filtering-and-translation-pipeline` | 46 passed |
-| `muse-mycobot-bci` | 102 passed |
+| `muse-mycobot-bci` | 105 passed (rerun after the merge) |
 
 The `ubm` command also ran end to end three times (section 4.3). With all three running at once, the 11-minute simulated recording took 13 to 15 minutes to process.
 
@@ -185,7 +185,8 @@ Not checked: the headband, the arm, and the `muse-eeg` smoke test. The figures i
 - [ ] Confirm whether the arm is a 280 Pi or a 320
 - [ ] Record several people with `run.cmd ablation`, ideally on more than one day, and run `run.cmd ubm` on each
 - [ ] Decide from those recordings whether UBM asks fewer false questions than EEGNet, and whether either beats the control
-- [ ] Review and merge `85173c5`
+- [x] Merge `85173c5`
+- [ ] Try the new combos and the 1.8 s held clench in practice mode, then on the arm
 - [ ] Choose one key 1 signal for the paper and the live system
 - [ ] Compare the confirmation conditions A, B and C on real people, in wrong commands per minute
 - [ ] Cap the scikit-learn and MNE versions, and merge `UBM/` back into the pipeline folder
