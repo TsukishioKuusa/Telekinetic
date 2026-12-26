@@ -142,10 +142,14 @@ THỨ TỰ CHẠY MỘT BUỔI DEMO
 
 10. COMBO (chớp mắt + nghiến răng chọn lệnh)
    Key 1 vẫn là nhắm mắt tới khi nghe bíp. Sau tiếng bíp, MỞ MẮT rồi làm combo:
-     C      nghiến 1 cái (ngắn)            -> demo  (hạ 20 mm rồi nâng lại)
-     H      nghiến GIỮ hơn 1,2 giây        -> wave  (khớp 1 xoay 10° rồi về)
-     B3     chớp nhanh 3 cái               -> grip  (đóng rồi mở tay kẹp)
-     C C    nghiến 2 cái liền nhau         -> nod   (khớp 4 xoay 10° rồi về)
+     C        nghiến 1 cái (ngắn)               -> demo  (hạ 20 mm rồi nâng lại)
+     H        nghiến GIỮ CHẶT 2 giây             -> wave  (khớp 1, đế, xoay 10° rồi về)
+     B3       chớp nhanh 3 cái                  -> grip  (đóng rồi mở tay kẹp)
+     C C      nghiến 2 cái liền (cách < 1 giây) -> nod   (khớp 4, cổ tay, xoay 10° rồi về)
+     C C C    nghiến 3 cái liền                 -> elbow (khớp 3, khuỷu, xoay 10° rồi về)
+     B3 C     chớp 3 cái rồi nghiến 1 cái       -> twist (khớp 6, đầu tay, xoay 15° rồi về)
+     B3 C C   chớp 3 cái rồi nghiến 2 cái       -> lean  (khớp 2, vai, nghiêng 10° rồi về)
+   Chớp luôn đứng TRƯỚC nghiến trong combo (sau khi nghiến, chớp bị bỏ qua 0,7 giây).
    Combo phải bắt đầu trong 3 giây sau bíp; ngừng 1 giây là combo kết thúc.
    Chớp 1 cái không tính (chớp tự nhiên). Combo không có trong bảng thì bỏ qua, tay không cử động.
    Luyện (không gửi lệnh):

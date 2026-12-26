@@ -109,8 +109,9 @@ def test_combo_held_clench_and_blink_groups():
     held.on_clench(2.0, 2.1)
     tick(held, 3.0)
     assert runs(tick(held, 4.0)) == []  # still held: wait for the release
-    held.on_clench_end(3.6, 3.7)
-    assert runs(tick(held, 4.7)) == [("RUN", "wave")]
+    held.on_clench_end(4.0, 4.1)  # held 2 s
+    tick(held, 4.5)
+    assert runs(tick(held, 5.1)) == [("RUN", "wave")]
 
     blinks = combo_gate()
     window(blinks, 1)
@@ -164,3 +165,21 @@ def test_combo_that_drags_on_expires():
     for t in range(2, 9):
         tick(two_key, t)
     assert runs(tick(two_key, 9.5)) == [("EXPIRED", None)]  # held past max_s
+
+
+def test_longer_combos_from_the_config():
+    from muse_mycobot.control.combo import ComboTracker
+    triple = ComboTracker()
+    triple.start(0)
+    for onset in (1.0, 1.8, 2.6):
+        triple.add_clench(onset)
+        triple.end_clench(onset + 0.4)
+    assert triple.finished(4.1) == "C C C"
+
+    mixed = ComboTracker()
+    mixed.start(0)
+    for t in (1.0, 1.3, 1.6):
+        mixed.add_blink(t)
+    mixed.add_clench(2.4)  # within 1 s of the last blink, after the jaw guard
+    mixed.end_clench(2.8)
+    assert mixed.finished(3.9) == "B3 C"

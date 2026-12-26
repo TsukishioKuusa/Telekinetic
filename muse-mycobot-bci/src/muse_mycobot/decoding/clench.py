@@ -5,15 +5,19 @@ EEG at high frequencies, strongest on TP9 and TP10 behind the ears. Every
 ``hop_samples`` the detector takes the last ``window_samples`` of those two
 channels and computes the mean spectral power from 25 to 100 Hz, skipping the
 mains frequency and its harmonics. A clench starts when that power stays at
-least ``on_ratio`` times the baseline for ``min_hops`` hops in a row; it has to
-fall below ``off_ratio`` times the baseline before another clench can count.
+least ``on_ratio`` times the baseline for ``min_hops`` hops in a row. It ends
+(the jaw is released) once the power stays below ``release_ratio`` times the
+baseline for ``release_hops`` hops in a row: a held clench often fades to a few
+times the baseline after its first burst, so one quiet hop does not end it.
+A new burst during a clench, after the power dipped below ``off_ratio``, is a
+second clench: two quick clenches often leave no time for a full release.
 
 The baseline is a low percentile (25th) of the first ``warmup_s`` seconds, when
 the jaw must be relaxed, so the headband settling at the start cannot inflate it.
 Afterwards it follows quiet periods only, and it rises four times more slowly
 than it falls, so light jaw tension between clenches does not drag it up.
 Windows with missing samples are skipped. ``push`` returns clench starts; the
-times at which clenches ended (power back below ``off_ratio``) collect in
+times at which clenches ended (the first of the quiet hops) collect in
 ``offsets`` for callers that need the clench's length.
 """
 
@@ -34,6 +38,8 @@ class ClenchDetector:
         on_ratio: float = 8.0,
         off_ratio: float = 3.0,
         min_hops: int = 2,
+        release_ratio: float = 2.0,
+        release_hops: int = 3,
         warmup_s: float = 3.0,
         baseline_rate: float = 0.02,
         channels: tuple[str, ...] = ("TP9", "TP10"),
@@ -42,6 +48,8 @@ class ClenchDetector:
             raise ValueError("window_samples, hop_samples and min_hops must be positive")
         if not 1 < off_ratio < on_ratio:
             raise ValueError("need 1 < off_ratio < on_ratio")
+        if not 1 < release_ratio < on_ratio or release_hops <= 0:
+            raise ValueError("need 1 < release_ratio < on_ratio and release_hops > 0")
         if not 0 < band_hz[0] < band_hz[1] <= sample_rate_hz / 2:
             raise ValueError("band_hz must be increasing and at most half the sample rate")
         freqs = np.fft.rfftfreq(window_samples, d=1.0 / sample_rate_hz)
@@ -57,6 +65,10 @@ class ClenchDetector:
         self.on_ratio = on_ratio
         self.off_ratio = off_ratio
         self.min_hops = min_hops
+        self.release_ratio = release_ratio
+        self.release_hops = release_hops
+        self._quiet: list[float] = []  # times of the quiet hops ending a clench
+        self._dip: float | None = None  # when a clench last fell below off_ratio
         self.warmup_hops = max(1, round(warmup_s * sample_rate_hz / hop_samples))
         self.baseline_rate = baseline_rate
         self._times = np.empty(0)
@@ -84,15 +96,31 @@ class ClenchDetector:
         ratio = power / max(self.baseline, 1e-12)
         self.loud = self._active or ratio >= self.off_ratio
         if self._active:
-            if ratio < self.off_ratio:
-                self._active = False
-                self.offsets.append(self._hop_time)
+            if ratio < self.off_ratio and self._dip is None:
+                self._dip = self._hop_time
+            if self._dip is not None and ratio >= self.on_ratio:
+                self._above += 1
+                if self._above >= self.min_hops:  # a second clench, no full release
+                    self.offsets.append(self._dip)
+                    self._dip, self._quiet, self._above = None, [], 0
+                    return True
+            else:
+                self._above = 0
+            if ratio >= self.release_ratio:
+                self._quiet = []
+            else:
+                self._quiet.append(self._hop_time)
+                if len(self._quiet) >= self.release_hops:
+                    self._active = False
+                    self.offsets.append(self._quiet[0])
+                    self._quiet, self._dip = [], None
             return False
         if ratio >= self.on_ratio:
             self._above += 1
             if self._above >= self.min_hops:
                 self._active = True
                 self._above = 0
+                self._dip = None
                 return True
             return False
         self._above = 0
