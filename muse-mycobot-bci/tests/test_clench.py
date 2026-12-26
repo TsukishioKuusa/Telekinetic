@@ -47,3 +47,31 @@ def test_light_tension_raises_the_baseline_slowly():
     for _ in range(80):  # ten seconds at 2.5x: tense, but not a clench
         detector._step(2.5)
     assert detector.baseline < 1.8
+
+
+def test_a_held_clench_that_fades_is_not_cut_short():
+    from muse_mycobot.decoding.clench import ClenchDetector
+    detector = ClenchDetector(warmup_s=0.25)
+    detector.baseline = 1.0
+    detector._warmup = [1.0] * detector.warmup_hops
+    powers = [1, 1, 20, 20, 5, 2.5, 4, 1.5, 3, 1, 1, 1, 1]  # burst, fading hold, release
+    starts = []
+    for i, power in enumerate(powers):
+        detector._hop_time = i * 0.125
+        starts.append(detector._step(power))
+    assert starts.count(True) == 1
+    assert detector.offsets == [9 * 0.125]  # the first of three quiet hops, not hop 5
+
+
+def test_two_quick_clenches_without_a_full_release_count_twice():
+    from muse_mycobot.decoding.clench import ClenchDetector
+    detector = ClenchDetector(warmup_s=0.25)
+    detector.baseline = 1.0
+    detector._warmup = [1.0] * detector.warmup_hops
+    powers = [1, 20, 20, 2.5, 2.5, 20, 20, 1, 1, 1, 1]  # dip below 3, but not 375 ms below 2
+    starts = []
+    for i, power in enumerate(powers):
+        detector._hop_time = i * 0.125
+        starts.append(detector._step(power))
+    assert starts.count(True) == 2
+    assert detector.offsets == [3 * 0.125, 7 * 0.125]  # first ends at its dip
