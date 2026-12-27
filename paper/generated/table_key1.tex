@@ -1,0 +1,21 @@
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+Design & Key 1 decoder & AUROC & Bal.\ acc. & Sens. & FPR & False/min \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{A: new session\\($n=13$)}} & Raw alpha (live) & 0.74 [0.63, 0.85] & 0.65 & 0.36 & 0.06 & 2.53 \\
+ & Raw band powers + LR & 0.85 [0.78, 0.92] & 0.69 & 0.43 & 0.05 & 1.95 \\
+ & UBM + LR & 0.84 [0.75, 0.91] & 0.68 & 0.43 & 0.07 & 1.67 \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{A: new person\\($n=13$)}} & Raw alpha (live) & 0.74 [0.63, 0.85] & 0.62 & 0.30 & 0.05 & 1.70 \\
+ & Raw band powers + LR & 0.86 [0.81, 0.90] & 0.60 & 0.22 & 0.03 & 1.09 \\
+ & UBM + LR & 0.90 [0.86, 0.94] & 0.67 & 0.37 & 0.03 & 1.24 \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{B: calibrated\\($n=24$)}} & Raw alpha (live) & 0.88 [0.85, 0.91] & 0.80 & 0.73 & 0.14 & 4.75 \\
+ & Raw band powers + LR & 0.83 [0.79, 0.88] & 0.76 & 0.76 & 0.24 & 5.41 \\
+ & UBM + LR & 0.87 [0.83, 0.91] & 0.79 & 0.89 & 0.31 & 5.77 \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{A$\rightarrow$B: new dataset\\($n=27$)}} & Raw alpha (live) & 0.90 [0.87, 0.92] & 0.69 & 0.42 & 0.03 & 0.92 \\
+ & Raw band powers + LR & 0.63 [0.57, 0.69] & 0.52 & 0.13 & 0.10 & 3.13 \\
+ & UBM + LR & 0.78 [0.74, 0.82] & 0.59 & 0.22 & 0.05 & 2.49 \\
+\bottomrule
+\end{tabular}

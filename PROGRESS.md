@@ -156,6 +156,29 @@ UBM did not ask fewer false questions than EEGNet here. Three recordings that di
 
 The encoder took about 40-55 ms per 4 s window on the public recordings and 95 ms per 8 s window on the simulated one, on this laptop's CPU with other jobs running.
 
+### 4.4 Two-key benchmark on public data (27 Dec)
+
+Universal Brain as Key 1 (eyes closed), then the live jaw-clench detector as Key 2, against the live raw-alpha threshold. Two public Muse 2 datasets: A = 13 people, 61 sessions of eyes open/closed rest; B = 27 people with clenches (eyes closed), blinks and head turns. Full report: [paper/main.pdf](paper/main.pdf); how to rerun: [benchmark/README.md](benchmark/README.md).
+
+| Key 1 test (AUROC, 2 s windows) | Raw alpha | Band powers + LR | UBM + LR |
+|---|---|---|---|
+| A, new session of a known person | 0.74 | 0.85 | 0.84 |
+| A, person never seen | 0.74 | 0.86 | **0.90** |
+| B, calibrated on the person | 0.88 | 0.83 | 0.87 |
+| Trained on A, tested on B | **0.90** | 0.63 | 0.78 |
+
+| Both keys on B, calibrated | Commands carried out (of 520) | Unintended commands in 73 eyes-open minutes |
+|---|---|---|
+| Clench only | 360 | 190 |
+| Raw alpha, then clench | 313 | 34 |
+| UBM, then clench | 340 | 104 |
+
+- **Two keys work:** they remove 45 % to 92 % of the unintended commands a clench detector alone issues with the eyes open.
+- **UBM is the better Key 1 where raw alpha is weak** (home recordings, unseen people), level with it after calibration in lab recordings, and worse when moved to a new dataset.
+- **UBM carries out more commands than raw alpha but issues more unintended ones**, mostly during head turns. The public data have no motion-sensor signals, so the motion veto could not be applied.
+- **The clench detector is all or nothing per person:** at least 90 % of clenches found for 17 of 26 people, at most 20 % for 7. Resting noise at the ear electrodes predicts which.
+- Not enough to replace the live Key 1 yet. Next: our own recordings, see [VOLUNTEER_RECORDING_GUIDE.md](VOLUNTEER_RECORDING_GUIDE.md).
+
 ## 5. Known issues
 
 1. **Robot model mismatch.** `instructions.md` says the arm is a myCobot **320**, but all code and docs target the **280 Pi** (`pymycobot.MyCobot280`, its serial settings and joint limits). Settle this before enabling motion.
@@ -183,7 +206,7 @@ Not checked: the headband, the arm, and the `muse-eeg` smoke test. The figures i
 ## 7. Next steps
 
 - [ ] Confirm whether the arm is a 280 Pi or a 320
-- [ ] Record several people with `run.cmd ablation`, ideally on more than one day, and run `run.cmd ubm` on each
+- [ ] Extend the recorder as [VOLUNTEER_RECORDING_GUIDE.md](VOLUNTEER_RECORDING_GUIDE.md) section 6 describes, then record 20 to 24 people on two days each
 - [ ] Decide from those recordings whether UBM asks fewer false questions than EEGNet, and whether either beats the control
 - [x] Merge `85173c5`
 - [ ] Try the new combos and the 1.8 s held clench in practice mode, then on the arm
