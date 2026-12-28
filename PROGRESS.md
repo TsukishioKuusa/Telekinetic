@@ -156,28 +156,60 @@ UBM did not ask fewer false questions than EEGNet here. Three recordings that di
 
 The encoder took about 40-55 ms per 4 s window on the public recordings and 95 ms per 8 s window on the simulated one, on this laptop's CPU with other jobs running.
 
-### 4.4 Two-key benchmark on public data (27 Dec)
+### 4.4 Two-key benchmark on public data (27 Dec; EEGNet added 28 Dec)
 
-Universal Brain as Key 1 (eyes closed), then the live jaw-clench detector as Key 2, against the live raw-alpha threshold. Two public Muse 2 datasets: A = 13 people, 61 sessions of eyes open/closed rest; B = 27 people with clenches (eyes closed), blinks and head turns. Full report: [paper/main.pdf](paper/main.pdf); how to rerun: [benchmark/README.md](benchmark/README.md).
+Universal Brain as Key 1 (eyes closed), then the live jaw-clench detector as Key 2, against EEGNet (the pipeline's decoder, trained end to end) and the live raw-alpha threshold. Two public Muse 2 datasets: A = 13 people, 61 sessions of eyes open/closed rest; B = 27 people with clenches (eyes closed), blinks and head turns. Full report: [paper/main.pdf](paper/main.pdf); how to rerun: [benchmark/README.md](benchmark/README.md).
 
-| Key 1 test (AUROC, 2 s windows) | Raw alpha | Band powers + LR | UBM + LR |
-|---|---|---|---|
-| A, new session of a known person | 0.74 | 0.85 | 0.84 |
-| A, person never seen | 0.74 | 0.86 | **0.90** |
-| B, calibrated on the person | 0.88 | 0.83 | 0.87 |
-| Trained on A, tested on B | **0.90** | 0.63 | 0.78 |
+| Key 1 test (AUROC, 2 s windows) | Raw alpha | Band powers + LR | EEGNet | UBM + LR |
+|---|---|---|---|---|
+| A, new session of a known person | 0.74 | 0.85 | 0.82 | 0.84 |
+| A, person never seen | 0.74 | 0.86 | 0.85 | **0.90** |
+| B, calibrated on the person | 0.88 | 0.83 | 0.83 | 0.87 |
+| Trained on A, tested on B | **0.90** | 0.63 | 0.71 | 0.78 |
 
 | Both keys on B, calibrated | Commands carried out (of 520) | Unintended commands in 73 eyes-open minutes |
 |---|---|---|
 | Clench only | 360 | 190 |
 | Raw alpha, then clench | 313 | 34 |
+| EEGNet, then clench | 335 | 107 |
 | UBM, then clench | 340 | 104 |
 
 - **Two keys work:** they remove 45 % to 92 % of the unintended commands a clench detector alone issues with the eyes open.
 - **UBM is the better Key 1 where raw alpha is weak** (home recordings, unseen people), level with it after calibration in lab recordings, and worse when moved to a new dataset.
+- **UBM against EEGNet:** higher mean AUROC in all four tests (+0.02 to +0.07), but none of the differences survives correction for multiple tests (smallest Holm p = 0.12), and with both keys the two are level. On our own first three sessions (Viet, P01, P02) EEGNet was level or ahead, so the ordering is not settled.
 - **UBM carries out more commands than raw alpha but issues more unintended ones**, mostly during head turns. The public data have no motion-sensor signals, so the motion veto could not be applied.
 - **The clench detector is all or nothing per person:** at least 90 % of clenches found for 17 of 26 people, at most 20 % for 7. Resting noise at the ear electrodes predicts which.
 - Not enough to replace the live Key 1 yet. Next: our own recordings, see [VOLUNTEER_RECORDING_GUIDE.md](VOLUNTEER_RECORDING_GUIDE.md).
+
+### 4.5 Is UBM better than EEGNet? Where it stands (28 Dec)
+
+**Short answer:** probably better at detecting closed eyes for people it has no data from; not shown to be better once both keys are in use; behind EEGNet on our own first recordings. Not settled.
+
+Public data (section 4.4), UBM against EEGNet, 2 s windows:
+
+| Key 1 test | EEGNet | UBM | Difference | p | p after Holm (12 tests) |
+|---|---|---|---|---|---|
+| A, new session of a known person | 0.82 | 0.84 | +0.02 | 0.64 | 1.00 |
+| A, person never seen | 0.85 | 0.90 | +0.05 | 0.013 | 0.12 |
+| B, calibrated on the person | 0.83 | 0.87 | +0.04 | 0.084 | 0.34 |
+| Trained on A, tested on B | 0.71 | 0.78 | +0.07 | 0.019 | 0.13 |
+
+Our own recordings (`run.cmd ubm`, five folds of whole cues within one session):
+
+| Session | Balanced accuracy, EEGNet | Balanced accuracy, UBM | False questions per idle minute, EEGNet | False questions per idle minute, UBM |
+|---|---|---|---|---|
+| Viet (alpha protocol) | 0.82 | 0.83 | 0.59 | 0.74 |
+| P01 (short volunteer session) | 0.89 | 0.80 | 0.66 | 1.11 |
+| P02 (short volunteer session) | 0.94 | 0.80 | 0.67 | 1.34 |
+
+- **For UBM:** higher mean AUROC than EEGNet in all four public tests and at 1, 2 and 4 s windows, with a frozen encoder. The largest leads are on unseen people and the unseen dataset, where it also reports eye closure sooner (1.8 s against 4.3 s for unseen people).
+- **Not proven:** no difference survives correction for the twelve tests. The four tests share people and recordings, so they are not four independent confirmations.
+- **No gain in use:** with the clench confirmation, UBM carries out 340 of 520 commands and EEGNet 335 (p = 0.50), with 104 and 107 unintended commands.
+- **Against UBM:** on P01 and P02 EEGNet was clearly ahead and asked about half as many false questions; on Viet's session the two were level.
+- **Reading that fits both:** UBM helps most when there is no data from the wearer, and EEGNet catches up or passes it once trained on the wearer's own session. Three sessions are too few to confirm this.
+- **Caveats on our own sessions:** P01 and P02 were scored by mapping the volunteer cue labels onto the comparison's labels outside the repo; short cues cannot trigger a question; the gates ran on default thresholds for P02; "rest" includes the pauses after commands.
+- **Caveats on the public run:** EEGNet used the pipeline's recipe untuned and each network was trained once; in the dataset A tests its threshold comes from one held-out fold, not five (AUROC is unaffected).
+- **What the paper claims:** UBM is at least as good as EEGNet without any training of the encoder, with a possible advantage on unseen people. More volunteers on the short session are what would settle the ordering.
 
 ## 5. Known issues
 
@@ -207,7 +239,7 @@ Not checked: the headband, the arm, and the `muse-eeg` smoke test. The figures i
 
 - [ ] Confirm whether the arm is a 280 Pi or a 320
 - [ ] Pilot `UBM\run.cmd volunteer` with one team member, then record 20 to 24 people on two days each ([VOLUNTEER_RECORDING_GUIDE.md](VOLUNTEER_RECORDING_GUIDE.md))
-- [ ] Decide from those recordings whether UBM asks fewer false questions than EEGNet, and whether either beats the control
+- [ ] Decide from those recordings whether UBM asks fewer false questions than EEGNet, and whether either beats the control (state after three sessions: section 4.5)
 - [x] Merge `85173c5`
 - [ ] Try the new combos and the 1.8 s held clench in practice mode, then on the arm
 - [ ] Choose one key 1 signal for the paper and the live system

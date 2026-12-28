@@ -1,6 +1,6 @@
 # Two-key benchmark on public Muse 2 data
 
-Offline test of the pipeline **Universal Brain proposes (Key 1: eyes closed) -> jaw clench confirms (Key 2)** against the current live decoder, a threshold on raw alpha power. Nothing here can reach the arm.
+Offline test of the pipeline **Universal Brain proposes (Key 1: eyes closed) -> jaw clench confirms (Key 2)** against the current Key 1 decoders: EEGNet trained end to end (the pipeline's decoder) and a threshold on raw alpha power. Nothing here can reach the arm.
 
 - Report: [paper/main.pdf](../paper/main.pdf) (IROS format, source [paper/main.tex](../paper/main.tex))
 - All numbers: [results/summary.md](results/summary.md), raw in [results/results.json](results/results.json)
@@ -14,9 +14,10 @@ From the repo root, with the Python of `UBM/.venv` (Python 3.13, `universal-brai
 $py = "UBM\.venv\Scripts\python.exe"
 & $py benchmark\twokey_benchmark.py fetch              # downloads about 490 MB into datasets/
 & $py benchmark\twokey_benchmark.py embed --workers 3  # frozen encoder over all recordings, CPU, roughly 20 min
+& $py benchmark\twokey_benchmark.py eegnet --workers 6 --threads 1  # trains EEGNet for every design, CPU, roughly 2.5 h; cached per training set
 & $py benchmark\twokey_benchmark.py run                # writes benchmark/results/results.json
 & $py benchmark\make_report.py                         # tables, figures and numbers for the paper
-& $py -m pytest benchmark\tests -q                     # 12 tests, synthetic data
+& $py -m pytest benchmark\tests -q                     # 14 tests, synthetic data
 ```
 
 Compile the paper with any LaTeX that has `ieeeconf.cls` next to `main.tex` (it is in `paper/`):
@@ -46,7 +47,7 @@ The HEROIC archive lists 14 people, but the four sessions under `sub005` are exa
 | `tests/test_twokey_benchmark.py` | Window bookkeeping, two-key rule, thresholds, train/test separation |
 | `results/` | `results.json` and `summary.md` of the reported run |
 
-The benchmark imports the live `ClenchDetector` (from `muse-mycobot-bci`) and the Universal Brain helpers (from `UBM/telekinetic`), so it tests the code that runs. The alpha score is rewritten for whole arrays; a test checks that it equals the live `relative_alpha_power`.
+The benchmark imports the live `ClenchDetector` (from `muse-mycobot-bci`), and the Universal Brain helpers and `EEGNetDecoder` (from `UBM/telekinetic`), so it tests the code that runs. EEGNet sees 1 s windows after the pipeline's causal 1-40 Hz filter; for a longer decision window its score is the mean over the 1 s windows inside. The alpha score is rewritten for whole arrays; a test checks that it equals the live `relative_alpha_power`.
 
 ## Known limits
 

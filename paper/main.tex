@@ -38,9 +38,9 @@ for this report and no robot was moved.}}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{abstract}
 We control a desktop robot arm from a four-electrode Muse~2 headband with a two-key rule: closing
-the eyes proposes a command (Key~1) and a jaw clench confirms it (Key~2). We test whether replacing
-the Key~1 decoder, a threshold on raw alpha power, with a frozen EEG foundation model (Universal
-Brain, \ubm) and a logistic-regression head improves the pipeline. Two public Muse~2 datasets are
+the eyes proposes a command (Key~1) and a jaw clench confirms it (Key~2). We test whether a frozen EEG foundation model (Universal Brain, \ubm) with a logistic-regression
+head is a better Key~1 decoder than the two in use: EEGNet trained end to end, and a threshold on
+raw alpha power. Two public Muse~2 datasets are
 used: \APeople{} people in \ASessions{} home and laboratory sessions with eyes-open and eyes-closed
 rest, and \BPeople{} people performing cued jaw clenches with the eyes closed, blinks and head turns.
 On the first dataset \ubm{} separates eyes closed from eyes open better than raw alpha, both on a new
@@ -48,15 +48,18 @@ session of a known person (AUROC \AucASesUbm{} vs.\ \AucASesAlpha) and on a pers
 (\AucASubUbm{} vs.\ \AucASubAlpha), where it also reports eye closure sooner (after
 \DelayASubUbm~s vs.\ \DelayASubAlpha~s on average). On the second dataset it matches raw alpha after a
 per-person calibration (\AucBCalUbm{} vs.\ \AucBCalAlpha) and is worse when trained on the first
-dataset only (\AucAToBUbm{} vs.\ \AucAToBAlpha). Requiring both keys removes \OpenCutBCalAlpha\,\%
+dataset only (\AucAToBUbm{} vs.\ \AucAToBAlpha). Against EEGNet, \ubm{} has the higher mean AUROC
+in all four designs (by \DiffASesEegnet{} to \DiffAToBEegnet), but no difference survives correction
+for multiple tests, and in two-key operation the two are level. Requiring both keys removes \OpenCutBCalAlpha\,\%
 (raw alpha) and \OpenCutBCalUbm\,\% (\ubm) of the unintended commands that the clench detector
 alone issues while the eyes are open. With calibration, \ubm{} followed by a clench carries out
 \HitPctBCalUbm\,\% of the cued commands against \HitPctBCalAlpha\,\% for the baseline, but issues
 more unintended commands, mostly during head turns, which the available recordings cannot gate
 because they contain no motion data. The jaw-clench detector finds \ClenchHigh{} of \ClenchN{}
 people's clenches almost perfectly and finds at most a fifth in \ClenchLow, whose ear electrodes are noisy at rest.
-We conclude that \ubm{} is a better Key~1 where raw alpha is weak, not a uniform improvement, and we
-state what must be recorded to settle the open points.
+We conclude that \ubm{} is a better Key~1 where raw alpha is weak and at least as good as EEGNet
+without any training of the encoder, but not a uniform improvement, and we state what must be
+recorded to settle the open points.
 \end{abstract}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -70,13 +73,14 @@ proposal: the wearer closes the eyes, which raises 8--13~Hz alpha power over the
 Key~2 is a deliberate confirmation: a jaw clench, detected by a deterministic rule on the two ear
 electrodes. The arm moves only if a clench follows a proposal within three seconds.
 
-The Key~1 decoder that runs today is a threshold on relative alpha power computed from the raw
-signal. Universal Brain (\ubm) \cite{ubm} is a recently released EEG encoder pretrained on a large
+Two Key~1 decoders exist today: EEGNet \cite{lawhern2018eegnet}, a compact convolutional network
+trained per participant, and a threshold on relative alpha power computed from the raw signal.
+Universal Brain (\ubm) \cite{ubm} is a recently released EEG encoder pretrained on a large
 corpus; it accepts any electrode layout and returns an embedding of a short window. This report
 asks one question: \emph{does the pipeline improve when \ubm{} with a small trained head replaces
-the raw-alpha threshold as Key~1, with Key~2 unchanged?}
+EEGNet or the raw-alpha threshold as Key~1, with Key~2 unchanged?}
 
-Recording our own volunteers has not started, so the answer is sought in public Muse~2 data. The
+Recording our own volunteers has only begun, so the answer is sought in public Muse~2 data. The
 contributions are (i) a reproducible offline benchmark of both keys and of their combination on two
 public datasets, (ii) four train/test designs that separate a new session, a new person, a
 calibrated person and a new dataset, and (iii) the finding that the clench detector's failures are
@@ -99,6 +103,13 @@ system; a test checks that the benchmark and the live code return the same value
 each channel, standardised, with L2 logistic regression \cite{pedregosa2011sklearn} ($C=0.1$, balanced classes). It shows what a
 trained head achieves on the raw signal without a pretrained encoder.
 
+\textit{EEGNet (pipeline decoder).} The decoder of our pipeline, unchanged: EEGNet
+\cite{lawhern2018eegnet} as implemented in Braindecode \cite{schirrmeister2017braindecode}, on 1~s
+windows of the signal after a causal 1--40~Hz band-pass and a mains notch, trained end to end
+(AdamW, learning rate $2\times10^{-3}$, batches of 32, at most 60 passes or 2000 steps). For a 2 or
+4~s decision window its score is the mean log-odds of the 1~s windows inside, as the live dialogue
+averages successive windows.
+
 \emph{\ubm{} + LR (new).} The signal is filtered causally (0.1--75~Hz, notches at 50 and 60~Hz),
 resampled to 200~Hz and scaled per channel by the median and interquartile range of the recording,
 clipped at $\pm20$. The frozen \texttt{tiny} encoder returns one token per channel and 0.5~s; the
@@ -106,9 +117,10 @@ tokens of a window are averaged into one vector, which feeds the same logistic r
 encoder weights are never updated.
 
 \textit{Threshold.} Every decoder uses the rule of the live calibration: the threshold is the 95th
-percentile of the scores of eyes-open training windows. For the two trained decoders these scores
+percentile of the scores of eyes-open training windows. For the trained decoders these scores
 are out-of-fold (whole sessions, people or blocks held out), so the threshold is not set on fitted
-data.
+data. The two logistic-regression decoders use five folds. One EEGNet takes about 45~s to train on
+our CPU, so in the dataset A designs its threshold uses the scores of one held-out fold only.
 
 \subsection{Key 2 detector}
 Key~2 is the unchanged jaw-clench detector of the live system with its shipped settings: 25--100~Hz
@@ -203,14 +215,15 @@ minute.
 \subsection{Statistics}
 The unit is the participant. Tables give the mean over participants with a 95\,\% bootstrap
 interval (10\,000 resamples of participants). Paired differences are tested with the two-sided
-Wilcoxon signed-rank test. The eight AUROC comparisons of Table~\ref{tab:tests} are also
+Wilcoxon signed-rank test. The twelve AUROC comparisons of Table~\ref{tab:tests} are also
 Holm-corrected; the other $p$-values are uncorrected and are reported as such.
 
 \subsection{Environment}
 Table~\ref{tab:env} lists the hardware and software. Everything ran on the CPU of one laptop. The
-benchmark is one script with three steps (download, embed, evaluate); twelve automated tests cover
-the window bookkeeping, the two-key rule, the thresholds and the separation of training and test
-data. Two runs of the evaluation gave identical results.
+benchmark is one script with four steps (download, embed, train EEGNet, evaluate); fourteen
+automated tests cover the window bookkeeping, the two-key rule, the thresholds and the separation of
+training and test data. Repeated runs of the evaluation gave identical results for the three
+feature-based decoders; the roughly 300 EEGNet networks were trained once, with a fixed seed.
 
 \begin{table}[t]
 \caption{Environment of the experiment}
@@ -226,6 +239,7 @@ Operating system & Windows 11 Home, build 26300 \\
 Python & \VerPython \\
 PyTorch & \VerTorch{} (CPU build) \\
 universal-brain & \VerUbm, \texttt{tiny} encoder, frozen \\
+Braindecode & \VerBraindecode{} (EEGNet) \\
 scikit-learn / SciPy & \VerSklearn{} / \VerScipy \\
 NumPy / MNE & \VerNumpy{} / \VerMne \\
 EEG device (data) & Muse 2, 4 channels, 256 Hz \\
@@ -243,7 +257,7 @@ Robot & none connected (offline) \\
 \centering
 \includegraphics[width=\textwidth]{generated/fig_key1.pdf}
 \caption{Key 1 with 2~s windows. Bars are means over participants, dots are participants, and the
-number above each bar is the mean. Alpha is the raw-signal decoder of the live system.}
+number above each bar is the mean. Alpha and EEGNet are the decoders in use today.}
 \label{fig:key1}
 \end{figure*}
 
@@ -256,7 +270,7 @@ false proposals per eyes-open minute.}
 \end{table*}
 
 \begin{table}[t]
-\caption{AUROC of UBM minus each raw-signal decoder (paired Wilcoxon)}
+\caption{AUROC of UBM minus each other decoder (paired Wilcoxon; Holm over the twelve tests)}
 \label{tab:tests}
 \centering
 \resizebox{\columnwidth}{!}{\input{generated/table_key1_tests.tex}}
@@ -276,17 +290,27 @@ eyes-closed minute after \DelayASubUbm~s (mean of the participants' median delay
 \DetASubUbm{} of the sessions against \DetASubAlpha{} for raw alpha. False proposals during the unseen oddball task are
 \FpmOddballASesUbm\perm{} for \ubm{} and \FpmOddballASesAlpha\perm{} for raw alpha on a new session;
 over all eyes-open minutes the difference is \FpmDiffASesAlpha\perm{} ($p$\FpmPASesAlpha).
+EEGNet lies between raw alpha and \ubm{} in dataset A. On a new session the two are level
+(\AucASesEegnet{} vs.\ \AucASesUbm, $p$\PASesEegnet). On a new person \ubm{} leads by
+\DiffASubEegnet{} (\WinsASubEegnet{} of \NASub{} people better, uncorrected $p$\PASubEegnet, Holm
+$p$\PHolmASubEegnet) and reports eye closure sooner (\DelayASubUbm~s against \DelayASubEegnet~s).
 
 \textit{Dataset B.} After calibration on the person's own blink recording, \ubm{} and raw alpha are
 level (\AucBCalUbm{} vs.\ \AucBCalAlpha, $p$\PBCalAlpha). At the calibrated threshold \ubm{} is
 more sensitive (\SensBCalUbm{} vs.\ \SensBCalAlpha, $p$\SensPBCalAlpha) and has a higher
 false-positive rate (\FprBCalUbm{} vs.\ \FprBCalAlpha). Trained on dataset A only, \ubm{} is worse than
 raw alpha (\AucAToBUbm{} vs.\ \AucAToBAlpha, Holm $p$\PHolmAToBAlpha) and better than band powers
-(\AucAToBBands), which do not transfer between the datasets.
+(\AucAToBBands), which do not transfer between the datasets. EEGNet reaches \AucBCalEegnet{} with
+calibration and \AucAToBEegnet{} without; \ubm{} is ahead by \DiffBCalEegnet{} ($p$\PBCalEegnet) and
+\DiffAToBEegnet{} (uncorrected $p$\PAToBEegnet, Holm $p$\PHolmAToBEegnet). At their calibrated
+thresholds the two have the same sensitivity (\SensBCalEegnet{} for EEGNet) and EEGNet the higher
+false-positive rate (\FprBCalEegnet). False proposals per eyes-open minute do not differ between
+\ubm{} and EEGNet in any design ($p\geq0.27$).
 
 \textit{Window length.} Table~\ref{tab:length} shows that every decoder improves from 1 to 4~s. \ubm{}
 stays ahead of raw alpha in both dataset A designs and behind it on a new dataset at every length;
-with calibration on dataset B the two stay within 0.02 of each other. The encoder needs about \EncoderMsTwo~ms per 2~s window
+with calibration on dataset B the two stay within 0.02 of each other. Its mean AUROC is above that of
+EEGNet in every design at every length. The encoder needs about \EncoderMsTwo~ms per 2~s window
 on one CPU thread.
 
 \begin{table}[t]
@@ -365,8 +389,9 @@ Tables~\ref{tab:twokeycal} and \ref{tab:twokeyatob} give the combined results.
 \textit{Two keys against one.} In the \OpenMinutesBCal{} eyes-open minutes of the calibrated design, the
 clench detector alone issues \OpenCountBCalKTwo{} unintended commands. Requiring Key~1 first leaves
 \OpenCountBCalAlpha{} with raw alpha ($-$\OpenCutBCalAlpha\,\%) and \OpenCountBCalUbm{} with \ubm{}
-($-$\OpenCutBCalUbm\,\%). With Key~1 trained on dataset A, the \OpenCountAToBKTwo{} unintended
-commands in \OpenMinutesAToB{} minutes fall to \OpenCountAToBAlpha{} and \OpenCountAToBUbm. A
+($-$\OpenCutBCalUbm\,\%); EEGNet leaves \OpenCountBCalEegnet{} ($-$\OpenCutBCalEegnet\,\%). With Key~1 trained on dataset A, the \OpenCountAToBKTwo{} unintended
+commands in \OpenMinutesAToB{} minutes fall to \OpenCountAToBAlpha{} (raw alpha),
+\OpenCountAToBEegnet{} (EEGNet) and \OpenCountAToBUbm{} (\ubm). A
 two-key command can only occur at a clench onset, so the count cannot rise; the size of the
 reduction is the result. Key~1 alone issues between \FaOpenAToBAlphaOnly{} and
 \FaOpenBCalUbmOnly{} commands per eyes-open minute, depending on decoder and design, so neither
@@ -376,20 +401,24 @@ key is usable alone.
 \CuesBCal{} cued clenches. With calibration, \ubm{} followed by a clench carries out \HitsBCalUbm{}
 (\HitPctBCalUbm\,\%) and raw alpha followed by a clench \HitsBCalAlpha{} (\HitPctBCalAlpha\,\%); the
 per-person difference is \SuccDiffBCalUbmVsAlpha{} ($p$\SuccPBCalUbmVsAlpha, uncorrected). This
-agrees with the higher window-level sensitivity of \ubm{} in Table~\ref{tab:key1}. Without
-calibration both decoders lose most commands (\HitPctAToBUbm\,\% and \HitPctAToBAlpha\,\%
-carried out): at the threshold learned on dataset A they are positive in only \SensAToBUbm{} and
-\SensAToBAlpha{} of the eyes-closed windows.
+agrees with the higher window-level sensitivity of \ubm{} in Table~\ref{tab:key1}. EEGNet
+followed by a clench carries out \HitsBCalEegnet{} (\HitPctBCalEegnet\,\%), which does not differ
+from \ubm{} ($p$\SuccPBCalUbmVsEegnet). Without
+calibration all decoders lose most commands (\HitPctAToBUbm\,\% for \ubm, \HitPctAToBEegnet\,\% for
+EEGNet and \HitPctAToBAlpha\,\% for raw alpha carried out): at the threshold learned on dataset A, \ubm{} and raw alpha are positive in only
+\SensAToBUbm{} and \SensAToBAlpha{} of the eyes-closed windows.
 
 \textit{Unintended commands.} With calibration \ubm{} followed by a clench issues \FaOpenBCalUbm\perm{}
 with the eyes open against \FaOpenBCalAlpha\perm{} for the baseline ($p$\FaOpenPBCalUbmVsAlpha).
 Fig.~\ref{fig:twokey} shows that the difference arises in the head-turn minute. With the head still the rates
 are \FaStillBCalUbm{} and \FaStillBCalAlpha\perm{} (\StillCountBCalUbm{} and \StillCountBCalAlpha{}
-commands in \StillMinutesBCal{} minutes, $p$\FaStillPBCalUbmVsAlpha).
+commands in \StillMinutesBCal{} minutes, $p$\FaStillPBCalUbmVsAlpha). EEGNet behaves like \ubm{} here:
+\FaOpenBCalEegnet\perm{} with the eyes open ($p$\FaOpenPBCalUbmVsEegnet{} against \ubm) and
+\FaStillBCalEegnet\perm{} with the head still.
 
 \textit{Equal strictness.} The two decoders do not sit at the same operating point, so
 Fig.~\ref{fig:tradeoff} moves the threshold of each. On dataset B the raw-alpha curve lies on or above
-the \ubm{} curve in both designs. Without calibration, at the unintended-command rate of the
+the \ubm{} curve in both designs, and the EEGNet and \ubm{} curves lie close together. Without calibration, at the unintended-command rate of the
 baseline (\MatchRateAToB\perm), raw alpha carries out \MatchAToBAlpha{} of the commands and \ubm{}
 \MatchAToBUbm.
 
@@ -405,7 +434,15 @@ issue with the eyes open, in both designs, for the baseline and for \ubm.
 without supervision, and raw alpha fails for several people. There \ubm{} raises the AUROC by
 \DiffASesAlpha{} and \DiffASubAlpha, works on unseen people without calibration, and for them reports
 eye closure seconds earlier. Of the dataset A comparisons, only the one with raw alpha on a new person remains
-significant after correction for eight tests.
+significant after correction for twelve tests.
+
+\emph{\ubm{} is at least as good as EEGNet, and not shown to be better.} Without any training of
+its encoder, \ubm{} has the higher mean AUROC than the end-to-end EEGNet in all four designs and at
+all three window lengths, by \DiffASesEegnet{} to \DiffAToBEegnet. The lead is largest where the
+test person or dataset was not in the training data. None of the four differences survives
+correction, and in two-key operation the two carry out the same share of commands and issue
+unintended commands at the same rate. The data therefore support equivalence in use, with a
+possible advantage for unseen people that needs more participants to confirm.
 
 \emph{\ubm{} is not better where raw alpha is already strong.} In the laboratory recordings of
 dataset B raw alpha reaches \AucBCalAlpha, and \ubm{} equals it with calibration and falls behind it
@@ -433,7 +470,10 @@ head-turn results are an upper bound. (iii)~Neither dataset contains talking, ch
 (v)~Calibration in design B uses a blink recording as the eyes-open example, which is not how we
 would calibrate. (vi)~Only the smallest encoder and one causal preprocessing were tested, and the
 per-recording scaling of the \ubm{} input uses the whole recording, which a live stream cannot do.
-(vii)~Dataset A has \APeople{} people, so its intervals are wide. (viii)~The two datasets come from
+(vii)~EEGNet was trained with the pipeline's fixed recipe, without tuning, and its threshold in
+dataset A rests on one held-out fold. In three pilot sessions with our own headband, analysed with a
+different protocol and not part of this report, EEGNet was level with or ahead of \ubm, so the
+ordering found here may not hold on our data. (viii)~Dataset A has \APeople{} people, so its intervals are wide. (ix)~The two datasets come from
 other laboratories and other software; neither is our headband on our participants.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -442,8 +482,10 @@ other laboratories and other software; neither is our headband on our participan
 On public Muse~2 data, a frozen Universal Brain encoder with a logistic-regression head is a better
 eyes-closed detector than the raw-alpha threshold in unsupervised home recordings and for people it
 has not seen, equal to it after per-person calibration in laboratory recordings, and worse when
-moved to a new dataset without calibration. In two-key operation with calibration it carries out
-more of the intended commands than the baseline and issues more unintended ones, chiefly during
+moved to a new dataset without calibration. Against EEGNet, the decoder of the current pipeline, it
+has the higher mean AUROC in every design, but the differences are not significant after correction
+and the two perform alike in two-key operation. In two-key operation with calibration it carries out
+more of the intended commands than the raw-alpha baseline and issues more unintended ones, chiefly during
 head turns. The two-key rule itself removes most unintended commands for either decoder. The
 evidence does not justify replacing the live Key~1 decoder yet. It does justify recording our own
 participants with motion sensors, a per-person calibration and an ear-electrode noise check, and
@@ -470,6 +512,15 @@ doi:10.5281/zenodo.11493897.
 Y.~Lee, D.~Gwon, K.~Kim, S.~Park, S.~Sohn, M.~Choi, M.~Choi, J.~H. Bae, and M.~Ahn, ``EEG dataset
 of consumer- and research-grade systems,'' \emph{Sci. Data}, vol.~13, p.~595, 2026. Data: Figshare,
 doi:10.6084/m9.figshare.30162868.
+
+\bibitem{lawhern2018eegnet}
+V.~J. Lawhern, A.~J. Solon, N.~R. Waytowich, S.~M. Gordon, C.~P. Hung, and B.~J. Lance, ``EEGNet: a
+compact convolutional neural network for EEG-based brain--computer interfaces,'' \textit{J. Neural
+Eng.}, vol.~15, no.~5, p.~056013, 2018.
+
+\bibitem{schirrmeister2017braindecode}
+R.~T. Schirrmeister \textit{et al.}, ``Deep learning with convolutional neural networks for EEG
+decoding and visualization,'' \textit{Hum. Brain Mapp.}, vol.~38, no.~11, pp.~5391--5420, 2017.
 
 \bibitem{pedregosa2011sklearn}
 F.~Pedregosa \textit{et al.}, ``Scikit-learn: Machine learning in Python,'' \textit{J. Mach. Learn.

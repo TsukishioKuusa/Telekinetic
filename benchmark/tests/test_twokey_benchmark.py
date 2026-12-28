@@ -128,7 +128,7 @@ def test_thresholds_come_from_eyes_open_training_windows_only():
     alpha = np.concatenate([train[i]["X"]["alpha"][r] for i, r in rows])
     eyes = np.concatenate([train[i]["eyes"][r] for i, r in rows])
     assert fitted["alpha"][1] == pytest.approx(np.percentile(alpha[eyes == 0], t.OPEN_PERCENTILE))
-    for system in t.SYSTEMS:
+    for system in t.FEATURE_SYSTEMS:
         score, threshold, held = fitted[system]
         assert threshold == pytest.approx(np.percentile(held, t.OPEN_PERCENTILE))
         test = _fake("p1", "c", 0.0)
@@ -163,12 +163,18 @@ def test_no_protocol_trains_on_the_recording_it_tests(monkeypatch):
 
     monkeypatch.setattr(t, "fit_key1", spy)
     monkeypatch.setattr(t, "apply_key1", lambda fitted, rec: {"_train": fitted["_train"][0](None)})
-    designs = t.protocols(a, b)
+    designs = t.protocols(a, b, eegnet=False)
+    jobs = {name: (set(train), set(test)) for name, train, _, test in t.eegnet_jobs(a, b)}
+    assert all(not train & test for train, test in jobs.values())
     for name, pairs in designs.items():
         assert pairs, name
         for rec, out in pairs:
             trained = out["_train"]
             assert rec["id"] not in trained, name
+            # EEGNet is trained by eegnet_jobs: the same training recordings, under the name protocols() asks for.
+            unit = dict(A_subject=rec["subject"], A_session=rec["id"], B_calibrated=rec["subject"]).get(name)
+            train, test = jobs[name if unit is None else f"{name}__{unit}"]
+            assert train == set(trained) and rec["id"] in test, name
             if name == "A_subject":
                 assert all(not i.startswith(rec["subject"]) for i in trained)
             if name == "A_session":
@@ -211,3 +217,46 @@ def test_a_stricter_key1_never_adds_commands():
     done = [result["alpha"][f"{p:g}"]["s"]["success"] for p in t.SWEEP]
     assert false == sorted(false, reverse=True) and done == sorted(done, reverse=True)
     assert done[0] == 1.0 and false[0] > false[-1]
+
+
+def test_eegnet_score_of_a_long_window_is_the_mean_of_the_1_s_windows_inside():
+    rec = recording(20, segments=[("open", 0, 20 * FS)])
+    ends1 = t.window_table(rec, 1.0)[0]
+    for length in (1.0, 2.0, 4.0):
+        rec["ends"] = t.window_table(rec, length)[0]
+        inside = t._inside(rec)
+        assert inside.shape == (len(rec["ends"]), 2 * int(length) - 1)
+        assert (ends1[inside].max(1) == rec["ends"]).all()
+        assert (ends1[inside].min(1) - FS == rec["ends"] - int(length * FS)).all()
+
+
+def test_eegnet_is_trained_and_thresholded_like_the_other_decoders(tmp_path, monkeypatch):
+    from telekinetic.decoders import EEGNetDecoder
+    monkeypatch.setattr(EEGNetDecoder, "max_steps", 150)
+    monkeypatch.setattr(t, "EEGNET_DIR", tmp_path)
+
+    def person(name, session, seed):
+        """Eyes closed = a 10 Hz rhythm at the ear electrodes, 60 s of each state."""
+        rng = np.random.default_rng(seed)
+        eeg = rng.standard_normal((120 * FS, 4)) * 10
+        eeg[:60 * FS, (0, 3)] += 25 * np.sin(2 * np.pi * 10 * np.arange(60 * FS) / FS)[:, None]
+        rec = recording(120, segments=[("closed", 0, 60 * FS), ("open", 60 * FS, 120 * FS)], eeg=eeg)
+        rec.update(dataset="A", subject=name, session=session, id=f"{name}_{session}")
+        return rec
+
+    train, test = [person("A_p1", "a", 1), person("A_p1", "b", 2)], person("A_p1", "c", 3)
+    out = t.eegnet_train("A_session__x", train, ("closed", "open"), t.by_session, [test], threads=2)
+    np.savez(t._eegnet_file("A_session__x"), **out)
+    for rec in (*train, test):
+        rec["ends"], rec["valid"], rec["label"] = t.window_table(rec, 2.0)
+        rec["eyes"] = np.array([t.EYES.get(k, -1) for k in rec["label"]])
+    # One whole session was held out, and its windows were scored by a network that never saw it.
+    scored = [np.isfinite(out[f"oof_{rec['id']}"]) for rec in train]
+    assert sorted(int(s.sum() > 0) for s in scored) == [0, 1]
+    away = train[int(scored[1].any())]
+    assert (scored[int(scored[1].any())] == np.isin(away["label1"], ("closed", "open"))).all()
+    scores, threshold, held = t.eegnet_key1("A_session__x", train, ("closed", "open"), t.by_session, test, {})
+    assert len(held) == int((away["eyes"] == 0).sum()) > 50
+    assert threshold == pytest.approx(np.percentile(held, t.OPEN_PERCENTILE))
+    assert (scores[test["eyes"] == 1] >= threshold).mean() > 0.9
+    assert (scores[test["eyes"] == 0] >= threshold).mean() < 0.25

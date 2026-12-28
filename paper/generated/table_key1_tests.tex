@@ -2,13 +2,17 @@
 \toprule
 Design & UBM minus & $\Delta$AUROC & better/worse & $p$ & $p_{\mathrm{Holm}}$ \\
 \midrule
-A: new session & Alpha & +0.098 & 10/3 & 0.013 & 0.067 \\
+A: new session & Alpha & +0.098 & 10/3 & 0.013 & 0.121 \\
 A: new session & Bands & -0.013 & 6/7 & 0.588 & 1.000 \\
-A: new person & Alpha & +0.158 & 12/1 & 0.002 & 0.010 \\
-A: new person & Bands & +0.041 & 10/3 & 0.027 & 0.106 \\
+A: new session & EEGNet & +0.019 & 7/6 & 0.635 & 1.000 \\
+A: new person & Alpha & +0.158 & 12/1 & 0.002 & 0.017 \\
+A: new person & Bands & +0.041 & 10/3 & 0.027 & 0.160 \\
+A: new person & EEGNet & +0.051 & 10/3 & 0.013 & 0.121 \\
 B: calibrated & Alpha & -0.010 & 15/9 & 0.643 & 1.000 \\
-B: calibrated & Bands & +0.035 & 19/5 & 0.037 & 0.110 \\
+B: calibrated & Bands & +0.035 & 19/5 & 0.037 & 0.183 \\
+B: calibrated & EEGNet & +0.037 & 18/6 & 0.084 & 0.336 \\
 A$\rightarrow$B: new dataset & Alpha & -0.116 & 4/23 & $<$0.001 & $<$0.001 \\
 A$\rightarrow$B: new dataset & Bands & +0.151 & 24/3 & $<$0.001 & $<$0.001 \\
+A$\rightarrow$B: new dataset & EEGNet & +0.068 & 15/12 & 0.019 & 0.131 \\
 \bottomrule
 \end{tabular}

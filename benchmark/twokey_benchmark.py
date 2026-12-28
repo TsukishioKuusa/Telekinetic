@@ -4,6 +4,7 @@
                              alpha     relative alpha power of the raw Muse signal (the live decoder)
                              bands_lr  raw band powers + logistic regression
                              ubm_lr    frozen Universal Brain embedding + logistic regression
+                             eegnet    EEGNet trained end to end, the decoder of the current pipeline
     Key 2 (confirmation):  jaw clench, the deterministic ClenchDetector of muse-mycobot-bci
 
 Data (both CC BY 4.0, downloaded by `fetch`):
@@ -14,6 +15,7 @@ Data (both CC BY 4.0, downloaded by `fetch`):
 Steps (run with the Python of UBM/.venv):
     python benchmark/twokey_benchmark.py fetch
     python benchmark/twokey_benchmark.py embed --workers 3
+    python benchmark/twokey_benchmark.py eegnet --workers 3
     python benchmark/twokey_benchmark.py run
 
 Nothing here can reach the arm: it reads files and writes benchmark/results/results.json.
@@ -47,7 +49,8 @@ A_DIR, B_DIR = DATA / "heroic", DATA / "consumer_eeg"
 A_URL = "https://zenodo.org/api/records/11493897/files/public_software_paper_data.zip/content"
 B_URL = "https://ndownloader.figshare.com/files/58088461"
 RESULTS = Path(__file__).resolve().parent / "results"
-SYSTEMS = ("alpha", "bands_lr", "ubm_lr")
+FEATURE_SYSTEMS = ("alpha", "bands_lr", "ubm_lr")  # one feature row per window, then a threshold or a linear head
+SYSTEMS = (*FEATURE_SYSTEMS, "eegnet")              # EEGNet is trained on the filtered signal itself
 BANDS = ((1, 4), (4, 8), (7.5, 13), (13, 30), (30, 44))
 # Is the wearer's eye state "closed" (1), "open" (0) or not known (absent)?
 # The archive files participant 12's four remote sessions a second time under sub005 (identical
@@ -270,7 +273,7 @@ def fit_key1(train, kinds, group_of):
     if len(set(y)) < 2:
         return None
     fitted = {}
-    for system in SYSTEMS:
+    for system in FEATURE_SYSTEMS:
         x = np.concatenate([train[i]["X"][system][r] for i, r in rows])
         if system == "alpha":
             fitted[system] = ((lambda v: np.asarray(v, float)), float(np.percentile(x[y == 0], OPEN_PERCENTILE)),
@@ -319,29 +322,187 @@ def by_chunk(rec, rows):
     return out
 
 
-def protocols(a, b):
+def protocols(a, b, eegnet=True):
     """{protocol: [(test recording, {system: (scores, threshold)})]} for the four train/test designs."""
     out = {"A_session": [], "A_subject": [], "B_calibrated": [], "A_to_B": []}
     rest = ("closed", "open")  # a calibration contains only the two rest states; the oddball task is unseen
+    held = {}
+
+    def both(fitted, rec, job, train, kinds, group_of):
+        """The feature systems, and EEGNet from the networks the `eegnet` step trained for this design."""
+        entry = apply_key1(fitted, rec)
+        if eegnet:
+            scores, threshold, calibration = eegnet_key1(job, train, kinds, group_of, rec, held)
+            entry["eegnet"] = (scores, threshold)
+            entry["_open"]["eegnet"] = calibration
+        return entry
+
     for subject in sorted({r["subject"] for r in a}):
         mine = [r for r in a if r["subject"] == subject]
-        others = fit_key1([r for r in a if r["subject"] != subject], rest, by_subject)
+        rest_of = [r for r in a if r["subject"] != subject]
+        others = fit_key1(rest_of, rest, by_subject)
         for rec in mine:
-            out["A_subject"].append((rec, apply_key1(others, rec)))
+            out["A_subject"].append((rec, both(others, rec, f"A_subject__{subject}", rest_of, rest, by_subject)))
             own = [r for r in mine if r is not rec]
             fitted = fit_key1(own, rest, by_session) if own else None
             if fitted:
-                out["A_session"].append((rec, apply_key1(fitted, rec)))
+                out["A_session"].append((rec, both(fitted, rec, f"A_session__{rec['id']}", own, rest, by_session)))
     everyone = fit_key1(a, rest, by_subject)
     for subject in sorted({r["subject"] for r in b}):
         mine = {r["task"]: r for r in b if r["subject"] == subject}
         for rec in mine.values():
-            out["A_to_B"].append((rec, apply_key1(everyone, rec)))
+            out["A_to_B"].append((rec, both(everyone, rec, "A_to_B", a, rest, by_subject)))
         if "EB" in mine:  # the blink recording has both eye states: it is this person's calibration
-            fitted = fit_key1([mine["EB"]], ("rest_closed", "blink_open"), by_chunk)
+            kinds = ("rest_closed", "blink_open")
+            fitted = fit_key1([mine["EB"]], kinds, by_chunk)
             if fitted:
-                out["B_calibrated"] += [(rec, apply_key1(fitted, rec)) for task, rec in mine.items() if task != "EB"]
+                out["B_calibrated"] += [(rec, both(fitted, rec, f"B_calibrated__{subject}", [mine["EB"]], kinds, by_chunk))
+                                        for task, rec in mine.items() if task != "EB"]
     return out
+
+
+# ---- Key 1: EEGNet ---------------------------------------------------------------------------
+# The project's own decoder (telekinetic.decoders.EEGNetDecoder), as the live pipeline uses it: 1 s
+# windows of the signal after a causal 1-40 Hz band-pass and mains notch, trained end to end. For a
+# longer decision window its score is the mean over the 1 s windows inside, the way the live dialogue
+# averages. So one set of networks per training set serves every window length.
+
+EEGNET_DIR = DATA / "twokey_eegnet"
+GROUPINGS = dict(A_subject="by_subject", A_session="by_session", A_to_B="by_subject", B_calibrated="by_chunk")
+
+
+def eegnet_windows(rec):
+    """Add the 1 s table of one recording: X1 (n, 4, 256), ends1, valid1, label1."""
+    if "X1" not in rec:
+        from scipy import signal
+        from telekinetic.dsp import design
+        clean = signal.sosfilt(design((1.0, 40.0), rec["mains"]), np.nan_to_num(rec["eeg"]), axis=0)
+        rec["ends1"], valid, rec["label1"] = window_table(rec, 1.0)
+        rec["X1"] = np.stack([clean[e - FS:e].T for e in rec["ends1"]]).astype(np.float32)
+        rec["valid1"] = valid & np.isfinite(rec["X1"]).all(axis=(1, 2))
+    return rec
+
+
+def eegnet_jobs(a, b):
+    """[(job, training ids, labels trained on, test ids)], one per training set of protocols()."""
+    jobs, rest = [("A_to_B", [r["id"] for r in a], ("closed", "open"), [r["id"] for r in b])], ("closed", "open")
+    for subject in sorted({r["subject"] for r in a}):
+        mine = [r["id"] for r in a if r["subject"] == subject]
+        jobs.append((f"A_subject__{subject}", [r["id"] for r in a if r["subject"] != subject], rest, mine))
+        jobs += [(f"A_session__{rid}", [i for i in mine if i != rid], rest, [rid]) for rid in mine if len(mine) > 1]
+    for subject in sorted({r["subject"] for r in b}):
+        mine = {r["task"]: r["id"] for r in b if r["subject"] == subject}
+        if "EB" in mine:
+            jobs.append((f"B_calibrated__{subject}", [mine["EB"]], ("rest_closed", "blink_open"),
+                         [i for task, i in mine.items() if task != "EB"]))
+    return jobs
+
+
+def _eegnet_file(job):
+    import re
+    return EEGNET_DIR / (re.sub(r"[^A-Za-z0-9_.-]", "-", job) + ".npz")
+
+
+def _eegnet_fit(x, y, threads):
+    from telekinetic.decoders import EEGNetDecoder
+    EEGNetDecoder.threads = threads
+    return EEGNetDecoder().fit(dict(X_eeg=x), y, 2)
+
+
+def _eegnet_score(model, x):
+    """Log odds of eyes closed for every 1 s window."""
+    parts = [model.predict(dict(X_eeg=x[i:i + 2048])) for i in range(0, len(x), 2048)]
+    p = np.concatenate(parts) if parts else np.empty((0, 2))
+    return (np.log(p[:, 1] + 1e-9) - np.log(p[:, 0] + 1e-9)).astype(np.float32)
+
+
+def eegnet_train(job, train, kinds, group_of, test, threads=2):
+    """Train on `train` as fit_key1 does (whole groups held out for the threshold scores) and
+    return, per 1 s window: `oof_<id>` and `fit_<id>` for training recordings, `test_<id>` for tests.
+
+    One network takes about 45 s of CPU here against well under a second for a logistic regression, so
+    in the dataset A designs only the first of the five folds is held out for the threshold scores
+    (two networks per training set, not six). Design B has one short recording: all its folds are run."""
+    from sklearn.model_selection import GroupKFold
+    rows = [np.flatnonzero(eegnet_windows(r)["valid1"] & np.isin(r["label1"], kinds)) for r in train]
+    y = np.concatenate([np.array([EYES[k] for k in r["label1"][i]], int) for r, i in zip(train, rows)])
+    out = dict(trained=np.array(len(set(y)) == 2))
+    if not out["trained"]:
+        return out
+    groups = np.concatenate([group_of({**r, "ends": r["ends1"]}, i) for r, i in zip(train, rows)])
+    x = np.concatenate([r["X1"][i] for r, i in zip(train, rows)])
+    oof, folds = np.full(len(y), np.nan, np.float32), min(5, len(set(groups)))
+    if folds >= 2:
+        splits = list(GroupKFold(folds).split(x, y, groups))
+        for a, b in splits if job.startswith("B_calibrated") else splits[:1]:
+            if len(set(y[a])) == 2:
+                oof[b] = _eegnet_score(_eegnet_fit(x[a], y[a], threads), x[b])
+    model = _eegnet_fit(x, y, threads)
+    fitted, at = _eegnet_score(model, x), np.cumsum([0, *map(len, rows)])
+    for k, rec in enumerate(train):
+        for name, values in (("oof", oof), ("fit", fitted)):
+            full = np.full(len(rec["ends1"]), np.nan, np.float32)
+            full[rows[k]] = values[at[k]:at[k + 1]]
+            out[f"{name}_{rec['id']}"] = full
+    for rec in test:
+        out[f"test_{rec['id']}"] = _eegnet_score(model, eegnet_windows(rec)["X1"])
+    return out
+
+
+_RECS = {}
+
+
+def _eegnet_job(args):
+    job, train, kinds, test, threads = args
+    file = _eegnet_file(job)
+    if not file.exists():
+        if not _RECS:  # once per worker process
+            _RECS.update({r["id"]: r for r in load_a() + load_b()})
+        grouping = globals()[GROUPINGS[job.split("__")[0]]]
+        out = eegnet_train(job, [_RECS[i] for i in train], kinds, grouping, [_RECS[i] for i in test], threads)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        temporary = file.with_suffix(".tmp.npz")
+        np.savez_compressed(temporary, **out)
+        temporary.replace(file)
+    return job
+
+
+def eegnet(workers=3, threads=2):
+    """Train every EEGNet the four designs need; results are cached per training set."""
+    from concurrent.futures import ProcessPoolExecutor
+    jobs = eegnet_jobs(load_a(), load_b())
+    jobs.sort(key=lambda j: ("B_calibrated", "A_to_B", "A_subject", "A_session").index(j[0].split("__")[0]))
+    started = time.perf_counter()
+    with ProcessPoolExecutor(workers) as pool:
+        for n, job in enumerate(pool.map(_eegnet_job, [(*j, threads) for j in jobs], chunksize=1), 1):
+            print(f"{n}/{len(jobs)} {job} ({time.perf_counter() - started:.0f} s)", flush=True)
+
+
+def _inside(rec):
+    """For every window of the current length: the rows of the 1 s windows inside it."""
+    steps = np.arange(0, (rec["ends"][0] - FS) // HOP + 1) if len(rec["ends"]) else np.arange(1)
+    return ((rec["ends"] - FS) // HOP)[:, None] - steps[None, :]
+
+
+def eegnet_key1(job, train, kinds, group_of, rec, cache):
+    """(scores, threshold, eyes-open scores behind the threshold) of EEGNet for one test recording
+    at the current window length. `cache` keeps the threshold of a training set between calls."""
+    with np.load(_eegnet_file(job)) as f:
+        scores = f[f"test_{rec['id']}"][_inside(rec)].mean(1)
+        key = (job, len(rec["ends"]) and int(rec["ends"][0]))
+        if key not in cache:
+            held, fitted = [], []
+            for r in train:
+                rows = np.flatnonzero(r["valid"] & np.isin(r["label"], kinds) & (r["eyes"] == 0))
+                inside = _inside(r)[rows]
+                held.append(f[f"oof_{r['id']}"][inside].mean(1))
+                fitted.append(f[f"fit_{r['id']}"][inside].mean(1))
+            held, fitted = np.concatenate(held), np.concatenate(fitted)
+            held = held[np.isfinite(held)]
+            if len(held) < 20:  # as fit_key1: too little held-out eyes-open data
+                held = fitted[np.isfinite(fitted)]
+            cache[key] = (float(np.percentile(held, OPEN_PERCENTILE)), held)
+    return scores, *cache[key]
 
 
 # ---- scoring ---------------------------------------------------------------------------------
@@ -573,7 +734,9 @@ def run(lengths=LENGTHS, size="tiny", name="results"):
     a, b = load_a(), load_b()
     result = dict(environment=environment(), data=describe(a, b), clench_config=clench,
                   settings=dict(hop_s=HOP / FS, trim_s=TRIM / FS, confirm_s=CONFIRM_S, cooldown_s=COOLDOWN_S,
-                                cue_s=CUE_S, open_percentile=OPEN_PERCENTILE, encoder=size, logreg_c=0.1),
+                                cue_s=CUE_S, open_percentile=OPEN_PERCENTILE, encoder=size, logreg_c=0.1,
+                                eegnet=dict(window_s=1.0, band_hz=(1.0, 40.0), epochs=60, max_steps=2000, batch=32,
+                                            optimiser="AdamW, lr 2e-3, weight decay 1e-2")),
                   key2=key2_summary(b, clench), key1={}, twokey={}, sweep={}, encoder_ms={})
     for length in lengths:
         prepare(a, length, size), prepare(b, length, size)
@@ -595,7 +758,7 @@ def run(lengths=LENGTHS, size="tiny", name="results"):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    p.add_argument("step", choices=("fetch", "embed", "run"))
+    p.add_argument("step", choices=("fetch", "embed", "eegnet", "run"))
     p.add_argument("--workers", type=int, default=3)
     p.add_argument("--threads", type=int, default=2)
     a = p.parse_args()
@@ -603,6 +766,8 @@ def main():
         fetch()
     elif a.step == "embed":
         embed(a.workers, a.threads)
+    elif a.step == "eegnet":
+        eegnet(a.workers, a.threads)
     else:
         run()
         print("saved", RESULTS / "results.json")

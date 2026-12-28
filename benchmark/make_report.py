@@ -13,12 +13,15 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "paper" / "generated"
 MAIN = "2"
-NAMES = dict(alpha="Raw alpha (live)", bands_lr="Raw band powers + LR", ubm_lr="UBM + LR")
-SHORT = dict(alpha="Alpha", bands_lr="Bands", ubm_lr="UBM")
+NAMES = dict(alpha="Raw alpha (live)", bands_lr="Raw band powers + LR", eegnet="EEGNet (pipeline)", ubm_lr="UBM + LR")
+SHORT = dict(alpha="Alpha", bands_lr="Bands", eegnet="EEGNet", ubm_lr="UBM")
 PROTOCOLS = dict(A_session="A: new session", A_subject="A: new person", B_calibrated="B: calibrated",
                  A_to_B="A$\\rightarrow$B: new dataset")
-COLOURS = dict(alpha="#257de0", bands_lr="#f47230", ubm_lr="#00b894")  # validated categorical slots 1-3
-HATCH = dict(alpha="", bands_lr="///", ubm_lr="...")
+# Categorical slots 1-4 of the palette. Yellow sits near orange, so every series also has its own
+# hatch or marker and is named on the axis or in the legend.
+COLOURS = dict(alpha="#257de0", bands_lr="#f47230", ubm_lr="#00b894", eegnet="#f2a600")
+HATCH = dict(alpha="", bands_lr="///", ubm_lr="...", eegnet="xxx")
+OTHERS = ("alpha", "bands_lr", "eegnet")  # what Universal Brain is compared with
 ACTIVITIES = {"EB:blink_open": "Blinks, eyes open", "MVO:rest_open": "Rest, eyes open",
               "MVO:move_open": "Head turns, eyes open", "EB:rest_closed": "Rest, eyes closed (EB)",
               "BT:rest_closed": "Rest, eyes closed (BT)", "MVC:rest_closed": "Rest, eyes closed (MVC)",
@@ -110,18 +113,18 @@ def key1_table(result, length=MAIN):
             rows = block[system]
             cells = [fmt(mean_ci(values(rows, k)), ci=(k == "auroc")) for k in
                      ("auroc", "balanced_accuracy", "sensitivity", "false_positive_rate", "false_per_min")]
-            lead = f"\\multirow{{3}}{{*}}{{\\shortstack[l]{{{title}\\\\($n={n}$)}}}}" if i == 0 else ""
+            lead = f"\\multirow{{{len(NAMES)}}}{{*}}{{\\shortstack[l]{{{title}\\\\($n={n}$)}}}}" if i == 0 else ""
             lines.append(f"{lead} & {NAMES[system]} & " + " & ".join(cells) + " \\\\")
         lines.append("\\midrule" if protocol != "A_to_B" else "\\bottomrule")
     return "\n".join(lines + ["\\end{tabular}"]) + "\n"
 
 
 def key1_tests(result, length=MAIN):
-    """UBM against each raw-signal decoder, per design, on AUROC. Holm over the eight tests."""
+    """UBM against each other decoder, per design, on AUROC. Holm over the twelve tests."""
     tests = []
     for protocol in PROTOCOLS:
         block = result["key1"][length][protocol]
-        for other in ("alpha", "bands_lr"):
+        for other in OTHERS:
             tests.append(dict(protocol=protocol, other=other,
                               **paired(values(block[other], "auroc"), values(block["ubm_lr"], "auroc"))))
     for test, adjusted in zip(tests, holm([t["p"] for t in tests])):
@@ -143,8 +146,9 @@ def key2_table(result):
 
 
 MODES = (("key2_only", "Clench only (no Key 1)"), ("alpha_key1_only", "Raw alpha only (no Key 2)"),
-         ("ubm_lr_key1_only", "UBM only (no Key 2)"), ("alpha", "Raw alpha $\\rightarrow$ clench (baseline)"),
-         ("bands_lr", "Raw bands + LR $\\rightarrow$ clench"), ("ubm_lr", "UBM $\\rightarrow$ clench (new)"))
+         ("eegnet_key1_only", "EEGNet only (no Key 2)"), ("ubm_lr_key1_only", "UBM only (no Key 2)"),
+         ("alpha", "Raw alpha $\\rightarrow$ clench (baseline)"), ("bands_lr", "Raw bands + LR $\\rightarrow$ clench"),
+         ("eegnet", "EEGNet $\\rightarrow$ clench (pipeline)"), ("ubm_lr", "UBM $\\rightarrow$ clench (new)"))
 
 
 def twokey_table(result, protocol, length=MAIN):
@@ -195,9 +199,9 @@ def figure_key1(result, length=MAIN):
             ax.bar(i, v.mean(), 0.62, color=COLOURS[system], hatch=HATCH[system], edgecolor="white", linewidth=0.8)
             jitter = np.random.default_rng(i).uniform(-0.2, 0.2, len(v))
             ax.scatter(i + jitter, v, s=5, color="#191919", linewidths=0, alpha=0.55, zorder=3)
-            ax.text(i, 1.03, f"{v.mean():.2f}", ha="center", va="bottom", color="#191919")
+            ax.text(i, 1.03, f"{v.mean():.2f}", ha="center", va="bottom", color="#191919", fontsize=6)
         ax.axhline(0.5, color="#666666", linewidth=0.5, linestyle=(0, (3, 3)))
-        ax.set_xticks(range(3), [SHORT[s] for s in NAMES])
+        ax.set_xticks(range(len(NAMES)), [SHORT[s] for s in NAMES], fontsize=6)
         ax.set_title(title.replace("$\\rightarrow$", "→") + f" (n={len(block['alpha'])})", fontsize=7, pad=12)
         ax.set_ylim(0, 1.0)
         ax.tick_params(length=2)
@@ -215,13 +219,14 @@ def figure_twokey(result, protocol="B_calibrated", length=MAIN):
     plt = style()
     block = result["twokey"][length][protocol]
     shown = (("key2_only", "Clench only", "#9c9c9c", ""), ("alpha", "Raw alpha → clench", COLOURS["alpha"], ""),
+             ("eegnet", "EEGNet → clench", COLOURS["eegnet"], HATCH["eegnet"]),
              ("ubm_lr", "UBM → clench", COLOURS["ubm_lr"], HATCH["ubm_lr"]))
     acts = [k for k in ACTIVITIES if any(k in r["false_per_min_by"] for r in block["alpha"].values())]
-    fig, ax = plt.subplots(figsize=(3.45, 2.7))
-    height = 0.26
+    fig, ax = plt.subplots(figsize=(3.45, 3.3))
+    height = 0.2
     for j, (mode, title, colour, hatch) in enumerate(shown):
         means = [mean_ci(values(block[mode], "false_per_min_by", a))[0] for a in acts]
-        y = np.arange(len(acts)) + (j - 1) * height
+        y = np.arange(len(acts)) + (j - 1.5) * height
         ax.barh(y, means, height * 0.9, color=colour, hatch=hatch, edgecolor="white", linewidth=0.6, label=title)
         for yy, m in zip(y, means):
             ax.text(m + 0.08, yy, f"{m:.2f}", va="center", ha="left", fontsize=5.5, color="#191919")
@@ -230,8 +235,8 @@ def figure_twokey(result, protocol="B_calibrated", length=MAIN):
     ax.set_xlabel("Unintended commands per minute")
     ax.tick_params(length=2)
     ax.margins(x=0.12)
-    fig.legend(loc="upper center", ncol=3, fontsize=6, handlelength=1.4, columnspacing=1.0)
-    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    fig.legend(loc="upper center", ncol=2, fontsize=6, handlelength=1.4, columnspacing=1.0)
+    fig.tight_layout(rect=(0, 0, 1, 0.9))
     fig.savefig(OUT / "fig_twokey.pdf")
     fig.savefig(OUT / "fig_twokey.png", dpi=200)
     plt.close(fig)
@@ -248,8 +253,8 @@ def sweep_points(result, protocol, system, length=MAIN, key="false_per_min_open"
 def figure_tradeoff(result, length=MAIN):
     """Commands carried out against unintended commands, as Key 1 is made stricter."""
     plt = style()
-    fig, axes = plt.subplots(1, 2, figsize=(3.45, 2.25), sharey=True)
-    marks = dict(alpha="o", bands_lr="s", ubm_lr="^")
+    fig, axes = plt.subplots(1, 2, figsize=(3.45, 2.45), sharey=True)
+    marks = dict(alpha="o", bands_lr="s", ubm_lr="^", eegnet="D")
     for ax, protocol in zip(axes, ("B_calibrated", "A_to_B")):
         block = result["twokey"][length][protocol]
         for system in NAMES:
@@ -269,9 +274,9 @@ def figure_tradeoff(result, length=MAIN):
         ax.tick_params(length=2)
     axes[0].set_ylabel("Commands carried out")
     handles, labels = axes[1].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=4, fontsize=5.5, handlelength=1.6, columnspacing=0.8,
+    fig.legend(handles, labels, loc="upper center", ncol=3, fontsize=5.5, handlelength=1.6, columnspacing=0.8,
                handletextpad=0.4)
-    fig.tight_layout(w_pad=0.5, rect=(0, 0, 1, 0.92))
+    fig.tight_layout(w_pad=0.5, rect=(0, 0, 1, 0.86))
     fig.savefig(OUT / "fig_tradeoff.pdf")
     fig.savefig(OUT / "fig_tradeoff.png", dpi=200)
     plt.close(fig)
@@ -327,7 +332,7 @@ def main():
         n.add(f"BCount{task}", count)
     for package, name in (("python", "VerPython"), ("numpy", "VerNumpy"), ("scipy", "VerScipy"),
                           ("scikit-learn", "VerSklearn"), ("torch", "VerTorch"), ("mne", "VerMne"),
-                          ("universal-brain", "VerUbm")):
+                          ("universal-brain", "VerUbm"), ("braindecode", "VerBraindecode")):
         n.add(name, str(env[package]))
     for length, ms in result["encoder_ms"].items():
         n.add("EncoderMs" + {"1": "One", "2": "Two", "4": "Four"}[length], ms, 0)
@@ -342,7 +347,7 @@ def main():
     figure_key1(result), figure_twokey(result), figure_clench(result), figure_tradeoff(result)
 
     tag = dict(A_session="ASes", A_subject="ASub", B_calibrated="BCal", A_to_B="AToB")
-    sys_tag = dict(alpha="Alpha", bands_lr="Bands", ubm_lr="Ubm")
+    sys_tag = dict(alpha="Alpha", bands_lr="Bands", ubm_lr="Ubm", eegnet="Eegnet")
     summary += ["## Key 1, 2 s windows (mean [95 % CI] over participants)", ""]
     for protocol in PROTOCOLS:
         block = result["key1"][MAIN][protocol]
@@ -374,7 +379,7 @@ def main():
     summary += ["", "## Key 1 tests on false proposals per eyes-open minute (UBM minus the other)", ""]
     for protocol in PROTOCOLS:
         block = result["key1"][MAIN][protocol]
-        for other in ("alpha", "bands_lr"):
+        for other in OTHERS:
             t = paired(values(block[other], "false_per_min"), values(block["ubm_lr"], "false_per_min"))
             name = f"{tag[protocol]}{sys_tag[other]}"
             n.add(f"FpmDiff{name}", f"${t['diff']:+.2f}$"), n.add(f"FpmP{name}", pmac(t["p"]))
@@ -411,7 +416,7 @@ def main():
         summary.append(f"- clench detections/min, {title}: {fmt(stat, 3)}")
 
     mode_tag = dict(key2_only="KTwo", alpha_key1_only="AlphaOnly", ubm_lr_key1_only="UbmOnly", bands_lr_key1_only="BandsOnly",
-                    alpha="Alpha", bands_lr="Bands", ubm_lr="Ubm")
+                    eegnet_key1_only="EegnetOnly", alpha="Alpha", bands_lr="Bands", ubm_lr="Ubm", eegnet="Eegnet")
     for protocol in ("A_to_B", "B_calibrated"):
         block = result["twokey"][MAIN][protocol]
         summary += ["", f"## Two keys, {protocol}, 2 s windows", ""]
@@ -427,7 +432,9 @@ def main():
                 if stat:
                     summary.append(f"  - {mode} {act}: {fmt(stat, 3)}")
         for a, b, name in (("alpha", "ubm_lr", "UbmVsAlpha"), ("key2_only", "ubm_lr", "UbmVsKTwo"),
-                           ("key2_only", "alpha", "AlphaVsKTwo"), ("bands_lr", "ubm_lr", "UbmVsBands")):
+                           ("key2_only", "alpha", "AlphaVsKTwo"), ("bands_lr", "ubm_lr", "UbmVsBands"),
+                           ("eegnet", "ubm_lr", "UbmVsEegnet"), ("key2_only", "eegnet", "EegnetVsKTwo"),
+                           ("alpha", "eegnet", "EegnetVsAlpha")):
             for key, short in (("success", "Succ"), ("false_per_min_open", "FaOpen"), ("false_per_min", "FaAll"),
                                ("false_per_min_open_still", "FaStill")):
                 t = paired(values(block[a], key), values(block[b], key))
@@ -435,7 +442,7 @@ def main():
                     n.add(f"{short}Diff{tag[protocol]}{name}", f"${t['diff']:+.2f}$"), n.add(f"{short}P{tag[protocol]}{name}", pmac(t["p"]))
                     summary.append(f"- {b} minus {a}, {key}: {t['diff']:+.3f}, up/down {t['wins']}/{t['losses']}, p={pfmt(t['p'])}, n={t['n']}")
         # Totals over all participants: counts, not rates, for the eyes-open minutes.
-        for mode in ("key2_only", "alpha", "bands_lr", "ubm_lr"):
+        for mode in ("key2_only", "alpha", "bands_lr", "eegnet", "ubm_lr"):
             open_keys = [k for k in ACTIVITIES if k.split(":")[1].endswith("open")]
             count = sum(r["false"].get(k, 0) for r in block[mode].values() for k in open_keys)
             minutes = sum(r["minutes"].get(k, 0) for r in block[mode].values() for k in open_keys)
