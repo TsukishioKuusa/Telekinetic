@@ -5,7 +5,7 @@ from datetime import datetime
 from eeg_quality import *
 
 def compare(source):
-    streams=pylsl.resolve_byprop('source_id',source,timeout=8)
+    streams=pylsl.resolve_bypred(f"source_id='{source}' and type='EEG'",timeout=8)
     local=socket.gethostname().lower().split('.')[0]
     chosen=next(s for s in streams if s.type()=='EEG' and s.hostname().lower().split('.')[0]==local)
     inlet=pylsl.StreamInlet(chosen,max_chunklen=12)

@@ -102,7 +102,11 @@ class LSLSource:
                 raise RuntimeError(
                     'pylsl is not installed; run: pip install -e ".[lsl]"'
                 ) from exc
-        streams = lsl.resolve_byprop("type", "EEG", timeout=self.resolve_timeout_s)
+        if self.source_id is None:
+            streams = lsl.resolve_byprop("type", "EEG", timeout=self.resolve_timeout_s)
+        else:  # resolving returns at the first match, so ask for this stream only
+            streams = lsl.resolve_bypred(f"type='EEG' and source_id='{self.source_id}'",
+                                         timeout=self.resolve_timeout_s)
         matches = [
             s for s in streams
             if s.nominal_srate() == self.sample_rate_hz

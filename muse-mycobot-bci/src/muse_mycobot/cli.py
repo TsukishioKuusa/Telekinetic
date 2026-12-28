@@ -4,6 +4,7 @@ import tomllib
 from pathlib import Path
 
 from muse_mycobot.acquisition.replay import ReplayError, read_windows
+from muse_mycobot.acquisition.imu import IMUSource
 from muse_mycobot.acquisition.stream import LSLSource
 from muse_mycobot.calibration import calibrate
 from muse_mycobot.control.combo import ComboTracker
@@ -13,9 +14,11 @@ from muse_mycobot.control.arm_api_link import ArmApiLink
 from muse_mycobot.control.dry_run import DryRunLogger
 from muse_mycobot.control.gate import MotionGate
 from muse_mycobot.control.robot_link import DryRunLink, PiLink
+from muse_mycobot.control.steering import HeadSteering
 from muse_mycobot.control.two_key import Condition, TwoKeyGate
 from muse_mycobot.decoding.clench import ClenchDetector
 from muse_mycobot.decoding.decoder import AlphaDecoder
+from muse_mycobot.drive import run_drive
 from muse_mycobot.face import FaceStateTracker, latest_calibration_threshold, watch_face
 from muse_mycobot.session import EventLog, default_log_path, run_session
 
@@ -142,6 +145,33 @@ def run(args, source=None, link=None) -> int:
     return 0
 
 
+def run_head_drive(args, source=None, imu=None, link=None) -> int:
+    """Steer the arm by tilting the head; practice only unless --arm is given."""
+    config = load_config(args.config)
+    drive = config["drive"]
+    steering = HeadSteering(**drive["steering"])
+    gate = build_gate(config, args.threshold)
+    gate.arm_demo()
+    two_key = TwoKeyGate(gate, Condition.CLENCH, config["two_key"]["confirm_window_s"])
+    if args.arm and link is None:
+        api = config["arm_api"]
+        link = ArmApiLink(args.api_url or api["url"], {}, poll_s=0.1, step_timeout_s=10.0)
+    source = source or build_source(config, args.lsl_source)
+    path = None if args.no_log else Path(args.log or default_log_path("drive"))
+    print("LÁI BẰNG ĐẦU: nhắm mắt -> bíp -> nghiến 1 cái -> giữ đầu thẳng 1 giây -> bíp -> lái.")
+    print("Nghiêng tai về vai (trái/phải), ngửa hoặc cúi. Nghiến 1 cái để dừng, Ctrl+C để thoát.")
+    print("TAY SẼ CỬ ĐỘNG THẬT: phải có người đứng cạnh tay." if args.arm else
+          "CHẾ ĐỘ TẬP: chỉ in hướng ra màn hình, không gửi gì tới tay.")
+    if path:
+        print(f"event log: {path}")
+    print("Thả lỏng hàm trong vài giây đầu.")
+    run_drive(source, imu or IMUSource(), two_key, AlphaDecoder(args.threshold),
+              build_detector(config), steering, link if args.arm else None, args.seconds,
+              EventLog(path), drive["max_drive_s"], drive["level_timeout_s"],
+              int(config["replay"]["sample_rate_hz"]))
+    return 0
+
+
 def run_calibration(args, source=None) -> int:
     config = load_config(args.config)
     source = source or build_source(config, args.lsl_source)
@@ -235,6 +265,19 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--log", help="event log path; default logs/session-*.jsonl")
     run_parser.add_argument("--no-log", action="store_true", help="do not write an event log")
 
+    drive_parser = commands.add_parser(
+        "drive", help="steer the arm by tilting the head (practice only without --arm)")
+    drive_parser.add_argument("--config", required=True)
+    drive_parser.add_argument("--threshold", type=threshold_value, required=True,
+                              help="alpha threshold from `calibrate`")
+    drive_parser.add_argument("--arm", action="store_true",
+                              help="move the real arm through Minh's API")
+    drive_parser.add_argument("--api-url", help="arm API base URL; default from [arm_api]")
+    drive_parser.add_argument("--seconds", type=float, default=300.0)
+    drive_parser.add_argument("--lsl-source")
+    drive_parser.add_argument("--log")
+    drive_parser.add_argument("--no-log", action="store_true")
+
     calibrate_parser = commands.add_parser(
         "calibrate", help="eyes open/closed and jaw clenches: suggest a threshold")
     calibrate_parser.add_argument("--config", required=True)
@@ -273,6 +316,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "run":
             return run(args)
+        if args.command == "drive":
+            return run_head_drive(args)
         if args.command == "calibrate":
             return run_calibration(args)
         if args.command == "face":

@@ -18,6 +18,7 @@ import urllib.error
 import urllib.request
 
 ALLOWED_OPS = {"jog", "joint", "goto", "gripper", "home", "rest"}
+MAX_STEER_STEP_DEG = 6.0  # the API runs up to 6 degrees as one uninterrupted step
 
 
 def check_sequences(sequences: dict) -> dict[str, list[dict]]:
@@ -96,6 +97,9 @@ class ArmApiLink:
             if status != 202:
                 return self._finish(seq, "rejected",
                                     f"step {i}: {reply.get('msg') or reply.get('error') or status}")
+            if self._cancel.is_set():  # stop arrived while the step was being accepted
+                self.stop()
+                return self._finish(seq, "stopped", "stop")
             message = self._wait_idle()
             if message is None:
                 self.stop()
@@ -116,11 +120,32 @@ class ArmApiLink:
             self._replies.put({"seq": self._seq, "status": "rejected",
                                "reason": f"unknown sequence {command!r}"})
             return True
+        self._start(steps)
+        return True
+
+    def move_joint(self, joint: int, delta_deg: float) -> bool:
+        """One small joint step (head steering); return False if the arm is still busy."""
+        if joint not in range(1, 7) or not abs(delta_deg) <= MAX_STEER_STEP_DEG:
+            raise ValueError(f"steering step refused: joint {joint}, {delta_deg} deg")
+        if self._running is not None:
+            return False
+        self._seq += 1
+        self._start([{"op": "joint", "j": joint, "delta": delta_deg}])
+        return True
+
+    def angles(self) -> list[float] | None:
+        """The arm's six joint angles, or None if it is busy or does not know them."""
+        status, state = self._call("GET", "/state")
+        angles = state.get("angles")
+        if status != 200 or state.get("busy") or not angles or len(angles) != 6:
+            return None
+        return [float(angle) for angle in angles]
+
+    def _start(self, steps: list[dict]) -> None:
         self._running = self._seq
         self._cancel.clear()
         threading.Thread(target=self._run, args=(self._seq, steps),
                          name="arm-api", daemon=True).start()
-        return True
 
     def stop(self) -> None:
         self._cancel.set()

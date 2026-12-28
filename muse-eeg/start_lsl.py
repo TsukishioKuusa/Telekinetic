@@ -11,6 +11,7 @@ from bleak import BleakScanner
 from muselsl.lsl_outlet import build_outlet
 
 FS = 256
+IMU_FS = 52
 
 class AlignedMuse(Muse):
     def start(self):
@@ -19,6 +20,7 @@ class AlignedMuse(Muse):
         if not hasattr(self, 'lost'):  # counters survive reconnections
             self.lost = np.zeros(4, int)
             self.duplicates = self.stale = self.resync = self.reconnects = 0
+        self.last_eeg = self.time_func()
         super().start()
 
     def _handle_eeg(self, handle, packet):
@@ -62,11 +64,17 @@ class AlignedMuse(Muse):
                 self.anchor += 12/FS
                 self.anchor += np.clip((end-self.anchor)*.01, -.0001, .0001)
             self.callback_eeg(values, self.anchor + np.arange(-11,1)/FS)
-            self.last_timestamp = now
+            self.last_timestamp = self.last_eeg = now
             self.expected = (self.expected+1) % 65536
             delta -= 1
 
 LINK_TIMEOUT_S = 3  # like MuseLSL's own stream: 3 s without data means the link is gone
+
+
+def imu_chunk(samples, stamps):
+    """muselsl gives (axis, sample) with one shared time stamp; spread it over the samples."""
+    rows = np.asarray(samples, float).T
+    return rows, stamps[-1] + np.arange(1 - len(rows), 1) / IMU_FS
 
 
 def link_up(muse):
@@ -91,7 +99,7 @@ def reconnect(muse):
     except Exception as exc:
         print('Kết nối lại thất bại:', exc, flush=True)
         return False
-    muse.last_timestamp = pylsl.local_clock()
+    muse.last_timestamp = muse.last_eeg = pylsl.local_clock()
     muse.reconnects += 1
     return True
 
@@ -107,7 +115,8 @@ def supervise(muse, running):
     while running():
         backends.sleep(.2)
         now = pylsl.local_clock()
-        if not link_up(muse) or now - muse.last_timestamp > LINK_TIMEOUT_S:
+        # last_eeg, not last_timestamp: ACC and GYRO packets also update the latter.
+        if not link_up(muse) or now - muse.last_eeg > LINK_TIMEOUT_S:
             print('Mất kết nối Bluetooth với vòng, đang kết nối lại...', flush=True)
             while running() and not reconnect(muse):
                 backends.sleep(2)
@@ -139,18 +148,21 @@ def main():
         raise SystemExit("Chọn một vòng bằng --name. Đã thấy " + ", ".join(n for _, n in matches))
     found, name = matches[0]
     device = {"address": found.address}
-    def publish(data, stamps):
-        outlet.push_chunk(data.T.tolist(), stamps.tolist())
-    muse = AlignedMuse(device['address'], callback_eeg=publish, backend='bleak',
+    outlets = {}
+    def publish(kind, rows, stamps):
+        outlets[kind].push_chunk(rows.tolist(), stamps.tolist())
+    muse = AlignedMuse(device['address'], callback_eeg=lambda x, t: publish('EEG', x.T, t),
+                       callback_acc=lambda x, t: publish('ACC', *imu_chunk(x, t)),
+                       callback_gyro=lambda x, t: publish('GYRO', *imu_chunk(x, t)), backend='bleak',
                        preset=21, name=name, time_func=pylsl.local_clock)
-    desc = next(d for d in muse.stream_descriptors() if d.name=='EEG')
-    outlet = build_outlet(desc, device['address'])
+    outlets.update({d.name: build_outlet(d, device['address']) for d in muse.stream_descriptors()
+                    if d.name in ('EEG', 'ACC', 'GYRO')})
     if not muse.connect(retries=1):
         raise SystemExit("Không kết nối được Muse.")
     child = None
     try:
         muse.start()
-        print('Streaming EEG', flush=True)
+        print('Streaming EEG + ACC + GYRO', flush=True)
         child = subprocess.Popen([sys.executable,'-u',str(Path(__file__).with_name('lsl_live.py')),
                                   'Muse'+device['address']])
         if args.measure:

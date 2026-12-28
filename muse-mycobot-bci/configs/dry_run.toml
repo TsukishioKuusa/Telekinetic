@@ -57,6 +57,25 @@ release_ratio = 2.0        # released when below this for release_hops hops in a
 release_hops = 3           # 375 ms: a held clench fades after its first burst
 warmup_s = 3.0             # baseline learned at the start: keep the jaw relaxed
 
+[drive]
+# `muse-mycobot drive`: tilt the head to move the arm, one small joint step at a time.
+max_drive_s = 15.0         # one drive ends after this long; close the eyes and clench for another
+level_timeout_s = 6.0      # the head must be held still within this time after the clench
+
+[drive.steering]
+dead_zone_deg = 15.0       # sitting still stays inside this 99% of the time (recording 27/12)
+full_tilt_deg = 35.0       # tilt that gives the largest step
+min_step_deg = 2.0
+max_step_deg = 5.0         # at most 6, the API's own step size
+stale_s = 0.5              # no head data for this long ends the drive
+swap_left_right = false    # set true if practice prints the opposite side
+swap_up_down = false
+# Joint and sign for a tilt to the left / chin up; the other way is the opposite sign.
+# range_deg: joint angles steering may reach. Joint 2 below 0 leans forward and down;
+# above 0 the arm would fall backwards, where the API cannot see obstacles.
+left = { joint = 1, sign = 1, range_deg = [-60, 60] }
+up = { joint = 2, sign = 1, range_deg = [-45, 2] }
+
 [lsl]
 resolve_timeout_s = 10.0
 read_timeout_s = 0.2

@@ -130,3 +130,27 @@ def test_losing_the_api_mid_sequence_stops_and_marks_the_link_dead():
 def test_sequences_only_use_known_motion_ops(bad):
     with pytest.raises(ValueError):
         check_sequences(bad)
+
+
+def test_a_steering_step_is_sent_once_and_angles_are_read():
+    api = FakeApi(busy_polls=10)
+    api.state["angles"] = [1, 2, 3, 4, 5, 6]
+    link = make(api)
+    assert link.angles() == [1, 2, 3, 4, 5, 6]
+    assert link.move_joint(1, -3.5)
+    assert not link.move_joint(1, -3.5)
+    assert wait_replies(link)[0]["status"] == "done"
+    assert api.posts == [{"op": "joint", "j": 1, "delta": -3.5}]
+
+
+def test_a_stop_that_races_the_step_is_sent_again():
+    api = FakeApi(busy_polls=1000)
+
+    def http(method, url, body, timeout_s):
+        if body and body["op"] == "joint":
+            link._cancel.set()  # stop() was called just before the API accepted the step
+        return api(method, url, body, timeout_s)
+    link = make(http)
+    link.move_joint(1, 3.0)
+    assert wait_replies(link)[0]["status"] == "stopped"
+    assert api.posts[-1] == {"op": "stop"}
