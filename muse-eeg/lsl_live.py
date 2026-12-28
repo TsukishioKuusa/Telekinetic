@@ -19,7 +19,7 @@ class Feed(threading.Thread):
     def run(self):
         inlet=None
         try:
-            streams=pylsl.resolve_byprop('source_id',self.source,timeout=12)
+            streams=pylsl.resolve_bypred(f"source_id='{self.source}' and type='EEG'",timeout=12)
             matches=[s for s in streams if s.type()=='EEG' and s.nominal_srate()==FS and s.hostname().lower().split('.')[0]==socket.gethostname().lower().split('.')[0]]
             if len(matches)!=1: raise RuntimeError(f'Tìm thấy {len(matches)} luồng EEG của Muse 2.')
             inlet=pylsl.StreamInlet(matches[0],max_buflen=6,max_chunklen=12)

@@ -156,3 +156,20 @@ THỨ TỰ CHẠY MỘT BUỔI DEMO
      muse-mycobot run --config configs/dry_run.toml --condition combo --threshold 0.414 --robot arm-api
    Tay thật (có người đứng cạnh): thêm --arm
    Đổi bảng combo trong configs/dry_run.toml, mục [combo.commands].
+
+11. LÁI TAY BẰNG ĐẦU (nhắm mắt + nghiến để bật, nghiêng đầu để lái)
+   Cần cửa sổ 1 (start_lsl.py) in ra "Streaming EEG + ACC + GYRO", 4 kênh "Ổn định".
+   Tập trước (KHÔNG gửi gì tới tay, chỉ in hướng):
+     muse-mycobot drive --config configs/dry_run.toml --threshold 0.414
+   Cách làm:
+     1) Nhắm mắt tới khi nghe bíp, rồi nghiến 1 cái trong 3 giây.
+     2) Mở mắt, giữ đầu thẳng và yên khoảng 1 giây tới khi nghe bíp lần nữa: ĐANG LÁI.
+     3) Nghiêng tai về vai trái/phải -> đế (khớp 1) xoay. Cúi -> tay vươn ra trước và hạ xuống.
+        Ngửa -> tay dựng lên lại (đang đứng thẳng thì ngửa không làm gì).
+        Nghiêng dưới 15° thì tay đứng yên; nghiêng nhiều hơn thì bước lớn hơn (2-5° mỗi bước).
+     4) Nghiến 1 cái để DỪNG. Tự dừng sau 15 giây, khi mất tín hiệu hoặc khi tay báo lỗi.
+   Phải NGHIÊNG đầu, không phải quay mặt: cảm biến dùng trọng lực nên không thấy đầu quay ngang.
+   Nói chuyện, ngáp cũng làm đầu nghiêng, nên khi đang lái đừng nói chuyện.
+   Hướng in ra bị ngược? Đổi swap_left_right hoặc swap_up_down thành true trong
+   configs/dry_run.toml, mục [drive.steering].
+   Tay thật: tay phải ĐỨNG THẲNG trước, có người đứng cạnh, rồi thêm --arm.
