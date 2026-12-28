@@ -1,4 +1,4 @@
-"""Command line: python -m telekinetic {live,calibrate,session,train,compare,benchmark,ablation,ubm,stream}"""
+"""Command line: python -m telekinetic {live,calibrate,session,train,compare,benchmark,ablation,volunteer,ubm,stream}"""
 import argparse
 import os
 import re
@@ -56,6 +56,9 @@ def parse(argv):
     p.add_argument("--workers", type=int, default=3)
     p = add("ablation", "ghi khoảng 10 phút cho so sánh ngoại tuyến: nhiệm vụ, nghỉ, nói, nhai, ngáp", headband=True)
     p.add_argument("--task", choices=("alpha", "imagery"), help="ghi đè [ubm] task")
+    p = add("volunteer", "ghi phiên tình nguyện viên khoảng 12 phút (VOLUNTEER_RECORDING_GUIDE.md)", headband=True)
+    p.add_argument("--full", action="store_true", help="phiên đầy đủ 27 phút, 13 phần")
+    p.add_argument("--seed", type=int, help="thứ tự các phần 6-12 và độ dài các lượt ra lệnh (mặc định: ngẫu nhiên)")
     p = add("ubm", "so sánh Universal Brain với các mô hình khác, chỉ ngoại tuyến")
     p.add_argument("--input", nargs="+", metavar="NPZ", help="mỗi tệp .npz là một người, thay cho --subject")
     p.add_argument("--public", action="store_true", help="dùng 3 bản ghi công khai nhỏ (tải khoảng 15 MB)")
@@ -112,8 +115,16 @@ def calibrate(args, config):
 
 def record_ablation(args, config):
     """Only records: this protocol is never used to train the live model."""
-    from .protocol import ablation_cues, alpha_cues, save_recording
-    if (args.task or config["ubm"]["task"]) == "alpha":
+    from .protocol import ablation_cues, alpha_cues, save_recording, volunteer_cues
+    extra = {}
+    if args.command == "volunteer":
+        seed = int(datetime.now().timestamp()) if args.seed is None else args.seed
+        cues, path = volunteer_cues(seed, full=args.full), new_path(args.subject, "volunteer")
+        extra = dict(protocol_seed=seed, protocol="full" if args.full else "short")
+        print("LƯU Ý: ở các lượt NHẮM MẮT hãy nhắm mắt, dù dòng dưới ghi 'Luôn mở mắt'. "
+              "Mỗi tiếng bíp là một việc. Khi đang nhắm mắt, tiếng bíp kế tiếp nghĩa là mở mắt; "
+              "riêng lượt RA LỆNH thì cắn hàm 1 lần rồi mở mắt.")
+    elif (args.task or config["ubm"]["task"]) == "alpha":
         cues, path = alpha_cues(), new_path(args.subject, "alpha")
         # record() in live.py tells everyone to keep the eyes open; that file must stay unchanged.
         print("LƯU Ý: ở lượt NHẮM MẮT hãy nhắm mắt, dù dòng dưới ghi 'Luôn mở mắt'. Nghe bíp thì mở mắt ra đọc.")
@@ -123,12 +134,12 @@ def record_ablation(args, config):
         from .simulate import make_recording
         rec = make_recording(cues)
         meta = rec.pop("meta")
-        save_recording(path, **rec, **meta)
+        save_recording(path, **rec, **meta, **extra)
     else:
         from .live import record
         source = connect(args.name, config)
         try:
-            record(source, cues, path, subject=args.subject)
+            record(source, cues, path, subject=args.subject, **extra)
         finally:
             source.close()
     print("Đã lưu", path)
@@ -259,7 +270,7 @@ def main(argv=None):
             train(args.subject, args.input or latest(args.subject, "calibration"), config)
         elif args.command == "compare":
             compare(args, config)
-        elif args.command == "ablation":
+        elif args.command in ("ablation", "volunteer"):
             record_ablation(args, config)
         elif args.command == "ubm":
             ubm(args, config)

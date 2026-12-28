@@ -206,7 +206,7 @@ Not checked: the headband, the arm, and the `muse-eeg` smoke test. The figures i
 ## 7. Next steps
 
 - [ ] Confirm whether the arm is a 280 Pi or a 320
-- [ ] Extend the recorder as [VOLUNTEER_RECORDING_GUIDE.md](VOLUNTEER_RECORDING_GUIDE.md) section 6 describes, then record 20 to 24 people on two days each
+- [ ] Pilot `UBM\run.cmd volunteer` with one team member, then record 20 to 24 people on two days each ([VOLUNTEER_RECORDING_GUIDE.md](VOLUNTEER_RECORDING_GUIDE.md))
 - [ ] Decide from those recordings whether UBM asks fewer false questions than EEGNet, and whether either beats the control
 - [x] Merge `85173c5`
 - [ ] Try the new combos and the 1.8 s held clench in practice mode, then on the arm

@@ -9,7 +9,8 @@ import pytest
 from telekinetic import ablation, load_config
 from telekinetic import universal_brain as ub
 from telekinetic.decoders import DECODERS, merge
-from telekinetic.protocol import ablation_cues, alpha_cues, extract_windows, save_recording, subset
+from telekinetic.protocol import (TEXT, ablation_cues, alpha_cues, extract_windows, load_recording,
+                                  save_recording, subset, volunteer_cues)
 from telekinetic.simulate import make_recording
 from telekinetic.training import calibrate_gates
 
@@ -252,3 +253,64 @@ def test_package_processor_agrees_with_our_positions(recording):
     assert np.allclose(inputs["channel_positions"][0], ub.positions(), atol=1e-5)
     signal = ub.package_signal(recording["eeg"][:FS * 60], "tiny")
     assert np.allclose(signal[1600:3200].T, inputs["x"][0], atol=1e-3)
+
+
+def test_volunteer_cues_follow_the_recording_guide():
+    cues = volunteer_cues(full=True)
+    labels = [c[0] for c in cues]
+    assert set(labels) <= set(TEXT) and cues == volunteer_cues(full=True) != volunteer_cues(seed=1, full=True)
+    order = list(dict.fromkeys(c[2] for c in cues))  # every block in one piece, 6 to 12 shuffled
+    assert order[:5] == [1, 2, 3, 4, 5] and order[-1] == 13 and sorted(order) == list(range(1, 14))
+    assert len({tuple(dict.fromkeys(c[2] for c in volunteer_cues(seed, full=True))) for seed in range(5)}) > 1
+    assert [c[2] for c in cues] == [b for b in order for c in cues if c[2] == b]
+    count = {block: [c[0] for c in cues if c[2] == block and c[0] != "break"] for block in range(1, 14)}
+    assert count[2] == count[5] == ["clench"] * 10
+    assert count[3] == ["cmd_close", "cmd_clench", "pause"] * 30
+    assert all(4 <= c[1] <= 6 for c in cues if c[0] in ("cmd_close", "pause"))
+    assert count[4] == ["closed_only", "open"] * 10 and count[11] == ["turn_closed", "open"] * 6
+    assert count[9] == ["blink"] * 20 and count[10] == ["turn"] * 20
+    assert [count[b] for b in (6, 7, 8, 12)] == [["talk"], ["chew"], ["yawn"], ["free"]]
+    # The wearer cannot read with closed eyes: the next beep must mean "open" or "clench and open".
+    after = {"closed": "open", "closed_only": "open", "turn_closed": "open", "cmd_close": "cmd_clench"}
+    assert all(labels[i + 1] == after[label] for i, label in enumerate(labels) if label in after)
+    seconds = {label: sum(c[1] for c in cues if c[0] == label) for label in ("rest", "closed")}
+    assert seconds == dict(rest=150, closed=150)
+    assert 25 < sum(c[1] for c in cues) / 60 < 28
+
+
+def test_short_volunteer_session_keeps_every_kind_of_trial():
+    cues, full = volunteer_cues(), volunteer_cues(full=True)
+    labels = [c[0] for c in cues]
+    assert set(labels) == {c[0] for c in full} and 11 < sum(c[1] for c in cues) / 60 < 13
+    order = list(dict.fromkeys(c[2] for c in cues))
+    assert order[:4] == [1, 2, 3, 4] and sorted(order) == [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12]
+    count = {label: labels.count(label) for label in set(labels)}
+    assert (count["cmd_close"], count["clench"], count["closed_only"], count["blink"], count["turn"]) == (15, 10, 6, 10, 10)
+    after = {"closed": "open", "closed_only": "open", "turn_closed": "open", "cmd_close": "cmd_clench"}
+    assert all(labels[i + 1] == after[label] for i, label in enumerate(labels) if label in after)
+
+
+def test_volunteer_session_records_every_cue(tmp_path, monkeypatch):
+    from telekinetic import live
+    from telekinetic.sources import ReplaySource
+    monkeypatch.setattr(live, "tones", lambda *pairs: None)
+    cues = volunteer_cues(trials=2, full=True)[:9] + volunteer_cues(trials=2, full=True)[11:22]  # blocks 1 to 3, shortened
+    cues = [(label, min(seconds, 3), block) for label, seconds, block in cues]
+    sim = make_recording(cues, seed=5, lead=4.0)
+    saved = load_recording(live.record(ReplaySource(sim, speed=40), cues, tmp_path / "v.npz", subject="sim"))
+    assert [(c[0], c[3]) for c in saved["cues"]] == [(c[0], c[2]) for c in cues]
+    assert all(abs((stop - start) - c[1]) < 1e-6 for (_, start, stop, _), c in zip(saved["cues"], cues))
+    assert len(saved["eeg"]) > 256 * sum(c[1] for c in cues) * 0.95 and saved["meta"]["subject"] == "sim"
+
+
+def test_simulated_volunteer_clenches_and_turns_only_when_cued():
+    cues = [c for c in volunteer_cues(trials=2) if c[2] in (2, 3, 10)]
+    rec = make_recording(cues, seed=5)
+    muscle, turning, level = np.abs(np.diff(rec["eeg"][:, 0])), np.abs(rec["imu"][:, 4]), {}
+    for label, start, stop, _ in rec["cues"]:
+        lo, hi = np.searchsorted(rec["eeg_t"], (start + 0.7, start + 1.5))
+        a, b = np.searchsorted(rec["imu_t"], (start + 0.7, start + 1.5))
+        level.setdefault(label, []).append((muscle[lo:hi].mean(), turning[a:b].mean()))
+    low = [v for label in ("cmd_close", "pause", "break") for v in level[label]]
+    assert min(m for m, _ in level["clench"] + level["cmd_clench"]) > 2 * max(m for m, _ in low)
+    assert min(t for _, t in level["turn"]) > 5 * max(t for _, t in low)

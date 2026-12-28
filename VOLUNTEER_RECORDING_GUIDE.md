@@ -19,7 +19,7 @@ This guide follows from the offline benchmark on public Muse 2 data ([paper/main
 
 - **Target: 20 to 24 volunteers, 2 sessions each, on different days.** Minimum useful: 12.
   - Basis: with 13 people a difference of 0.10 in AUROC between decoders did not survive correction for multiple tests. With 24 to 27 people, differences of 0.04 to 0.15 were visible (before correction).
-- Adults who can sit still for 30 minutes and clench the jaw without pain. Note glasses, long hair over the ears, and ear piercings, since these affect the ear electrodes.
+- Adults who can sit still for 15 minutes and clench the jaw without pain. Note glasses, long hair over the ears, and ear piercings, since these affect the ear electrodes.
 - Written consent before the first session. Store recordings under a code (`P01`, `P02`, ...), never a name. Keep the list linking codes to people outside the repo.
 
 ## 3. Before each session: contact check (about 3 minutes)
@@ -42,7 +42,7 @@ Also check:
 - [ ] The motion stream is arriving (accelerometer and gyroscope).
 - [ ] Phone Muse app closed, laptop on battery or a grounded charger, volunteer seated with back support.
 
-## 4. Session protocol (about 25 minutes of recording)
+## 4. Session protocol (12 minutes; 27 minutes for the full version)
 
 Every block starts and ends with a marker. Every cued action gets its own marker at the beep.
 
@@ -58,11 +58,33 @@ Every block starts and ends with a marker. Every cued action gets its own marker
 | 8 | Yawning, swallowing | 1 min | Slow yawns and swallows | Same |
 | 9 | Cued blinks | 1 min | 20 blinks, one per beep, 3 s apart | Comparable with the public blink task |
 | 10 | Head turns, eyes open | 1 min | 20 turns left-right, one per beep, 3 s apart | Tests the motion veto |
-| 11 | Head turns, eyes closed | 1 min | Same with eyes closed | Key 1 is on, so only the veto and Key 2 protect the arm |
+| 11 | Head turns, eyes closed | 1 min | 6 trials: close eyes at the beep and turn the head slowly left-right until the next beep 7 s later, then open | Key 1 is on, so only the veto and Key 2 protect the arm |
 | 12 | Free use | 3 min | Read or watch the screen, shift in the chair, no commands | Natural idle time for the false-command rate |
 | 13 | Closing rest | 1 min | Eyes open 30 s, eyes closed 30 s | Shows drift since block 1 |
 
-Randomise the order of blocks 6 to 12 per session and write the order down. Keep blocks 1 to 3 first.
+### Short session (the default, about 12 minutes)
+
+Volunteers found 27 minutes too long, so `UBM\run.cmd volunteer` records a shorter session with the same kinds of trial. `--full` records the table above.
+
+| # | Block | Short session | Full session |
+|---|---|---|---|
+| 1 | Calibration | 2 min: eyes open 30 s, closed 30 s, twice | 4 min |
+| 2 | Clench calibration | 10 clenches, 5 s apart | same |
+| 3 | Command trials | 15 trials, rest 5 to 6 s | 30 trials, rest 6 to 8 s |
+| 4 | Eyes closed, no clench | 6 trials | 10 trials |
+| 5 | Clench, eyes open | left out: block 2 is the same action | 10 trials |
+| 6-8 | Talking, chewing, yawning | 30 s each | 60 s each |
+| 9 | Cued blinks | 10 | 20 |
+| 10 | Head turns, eyes open | 10 | 20 |
+| 11 | Head turns, eyes closed | 3 trials of 7 s | 6 trials |
+| 12 | Free use | 1 min | 3 min |
+| 13 | Closing rest | left out | 1 min |
+
+What the short session costs: half the command trials per session, so each person's success rate is known less precisely (one trial is 7 % of 15, against 3 % of 30), and a third of the idle time for counting unintended commands. Two short sessions on different days give the same number of command trials as one full session, so keep the second day. It no longer shows drift within a session.
+
+The recorder draws the order of blocks 6 to 12 afresh for every session and stores it in the file; the other blocks stay in place. A pause of 5 s (8 s in the full session) separates the blocks.
+
+With closed eyes the volunteer cannot read, so the next beep always means "open the eyes" (in a command trial: "clench once, then open"). That is why the turns in block 11 are continuous, not one per beep. Explain this before starting.
 
 **The robot arm stays disconnected in every volunteer session.** The recordings are replayed offline.
 
@@ -74,25 +96,26 @@ Randomise the order of blocks 6 to 12 per session and write the order down. Keep
 - Cue list: label, start time, stop time, trial number, on the same clock.
 - Session notes: participant code, session number, date and time, age band, sex, glasses or hair notes, the contact-check values, block order, software commit, anything unusual.
 
-The `.npz` format written by `UBM\run.cmd ablation` already holds all of the above except the session notes.
+The `.npz` format written by `UBM\run.cmd volunteer` holds all of the above except the session notes. In its cue list the fourth field is the block number of section 4.
 
 ## 6. What our tools already record, and what is missing
 
 | Tool | Covers | Missing |
 |---|---|---|
+| `UBM\run.cmd volunteer --subject P01` (about 12 min, or 27 min with `--full`; with motion data) | The blocks of section 4. Saved as `UBM\recordings\P01\volunteer_<date>.npz` | The contact check of section 3 as a number on screen; session notes |
 | `UBM\run.cmd ablation --subject P01` (about 11 min, with motion data) | Eyes closed, rest, head movement, talking, chewing, yawning, jaw clenching | Blocks 3, 4, 5 (command trials, eyes closed without clench, clench with eyes open), cued blinks, head turns with eyes closed |
 | `muse-mycobot record` (about 3.5 min) | Cued blinks, 15 s eyes closed, cued clenches | No motion data; too little eyes-closed time |
 | `muse-mycobot calibrate` | Alpha threshold and clench check | Does not save the raw signal |
 
-**To do before the first volunteer:** add blocks 3, 4, 5, 9 and 11 to the recorder in `UBM/telekinetic/protocol.py` (new cue labels and one cue list), and add the contact check of section 3 to the start of a session. Until that is done, `run.cmd ablation` gives a usable partial session.
+**To do before the first volunteer:** add the contact check of section 3 to the start of a session, and run one pilot session with a team member. Try the protocol without a headband with `UBM\run.cmd volunteer --simulate --subject sim`.
 
 ## 7. When to accept a session
 
 - [ ] Contact check passed, values written down
-- [ ] All 13 blocks present with markers
+- [ ] All blocks present with markers (11 in the short session, 13 in the full one)
 - [ ] No more than 5 % of samples lost to dropouts (our proposed limit, not a measured one)
 - [ ] Motion data present for the whole session
-- [ ] At least 25 of 30 command trials done as instructed (the operator notes the ones that were not)
+- [ ] At least 12 of 15 command trials (25 of 30 in the full session) done as instructed (the operator notes the ones that were not)
 - [ ] File copied to the shared drive under the participant code, not committed to Git
 
 Reject and repeat a session if the contact check fails twice, or the motion stream is missing.
@@ -103,7 +126,7 @@ Reject and repeat a session if the contact check fails twice, or the motion stre
 
 - [x] Offline benchmark on public data, with the questions it leaves open
 - [ ] Consent form and data-handling note agreed
-- [ ] Recorder extended with blocks 3, 4, 5, 9, 11
+- [x] Recorder extended with blocks 3, 4, 5, 9, 11 (`UBM\run.cmd volunteer`); tested on simulated data only
 - [ ] Contact check built into the recorder
 - [ ] Pilot session with one team member, analysed end to end
 - [ ] Decide whether the arm is a myCobot 280 Pi or a 320 (open in [PROGRESS.md](PROGRESS.md); not needed for recording)
