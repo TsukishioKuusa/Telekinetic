@@ -62,8 +62,12 @@ def make_recording(cues=None, seed=0, start=100.0, react=0.6, lead=1.0, **meta):
     for label, seconds, rep in cues:
         a, b = now + react, now + seconds
         times.append((label, start + now, start + b, rep))
-        if label in STATES:
-            gain[int(a * FS):int(b * FS)] = STATES[label]
+        if label in STATES or label in ("cmd_close", "closed_only", "turn_closed"):
+            gain[int(a * FS):int(b * FS)] = STATES.get(label, STATES["closed"])
+        if label in ("clench", "cmd_clench"):
+            mark(clench, FS, a, a + 1)
+        elif label in ("turn", "turn_closed"):
+            mark(moving, IMU_FS, a, min(b, a + 2) if label == "turn" else b)
         elif label == "jaw":
             for s in np.arange(a, b - 0.5, 2.0):
                 mark(clench, FS, s, s + 1)

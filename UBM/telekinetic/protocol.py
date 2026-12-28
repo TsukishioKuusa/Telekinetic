@@ -23,6 +23,17 @@ TEXT = {
     "talk": "NÓI CHUYỆN: mở mắt, kể to một câu chuyện bất kỳ, không tưởng tượng nắm tay",
     "chew": "NHAI: nhai kẹo cao su hoặc nhai không đều đặn",
     "yawn": "NGÁP: ngáp thật hoặc giả vờ ngáp, lặp lại chậm",
+    # Only volunteer_cues below uses the rest of these.
+    "clench": "CẮN CHẶT HÀM 1 LẦN ngay khi nghe bíp rồi thả ra, mắt vẫn mở",
+    "cmd_close": "RA LỆNH: NHẮM MẮT ngay. Nghe bíp tiếp theo thì CẮN HÀM 1 LẦN rồi mở mắt",
+    "cmd_clench": "CẮN HÀM 1 LẦN, rồi MỞ MẮT",
+    "closed_only": "NHẮM MẮT, KHÔNG cắn hàm, để yên tới khi nghe tiếng bíp tiếp theo",
+    "pause": "MỞ MẮT, thả lỏng, chờ lượt tiếp theo",
+    "blink": "CHỚP MẮT 1 LẦN ngay khi nghe bíp",
+    "turn": "QUAY ĐẦU sang trái rồi sang phải 1 LẦN ngay khi nghe bíp, mắt mở",
+    "turn_closed": "NHẮM MẮT và QUAY ĐẦU trái-phải chậm, liên tục, tới khi nghe tiếng bíp tiếp theo",
+    "free": "TỰ DO: đọc hoặc xem màn hình, đổi tư thế tự nhiên, KHÔNG ra lệnh",
+    "break": "HẾT MỘT PHẦN: mở mắt, thả lỏng, chờ phần tiếp theo",
 }
 CONFIRM = {
     "A": "",
@@ -67,6 +78,40 @@ def alpha_cues(repetitions=5, seconds=15, seed=0):
         for cue in block:
             cues += [cue, ("open", 3, rep)] if cue[0] == "closed" else [cue]
     return cues
+
+
+def volunteer_cues(seed=0, trials=30):
+    """Volunteer session of VOLUNTEER_RECORDING_GUIDE.md section 4, about 27 min.
+
+    The repetition field holds the guide's block number, 1 to 13. Blocks 6 to 12 come in an order
+    drawn from the seed, as the guide asks; the others stay in place. Every cue starts with a beep,
+    so one clench, blink or head turn is one cue. A command trial is three cues: `cmd_close`
+    (eyes closed for 4 to 6 s), `cmd_clench` (the clench that confirms) and `pause`. A cue that
+    ends with closed eyes is followed by one the wearer hears as "open": they cannot read."""
+    rng, blocks = random.Random(seed), {}
+
+    def block(number, *parts):
+        blocks[number] = [(label, seconds, number) for label, seconds in parts] + [("break", 8, number)]
+
+    def spread(lo, hi):
+        return rng.randrange(int(lo * 2), int(hi * 2) + 1) / 2  # steps of 0.5 s
+
+    block(1, *[("rest", 60), ("closed", 60), ("open", 3)] * 2)
+    block(2, *[("clench", 5)] * 10)
+    block(3, *[cue for _ in range(trials)
+               for cue in (("cmd_close", spread(4, 6)), ("cmd_clench", 2), ("pause", spread(4, 6)))])
+    block(4, *[("closed_only", 6), ("open", 6)] * 10)
+    block(5, *[("clench", 12)] * 10)
+    block(6, ("talk", 60))
+    block(7, ("chew", 60))
+    block(8, ("yawn", 60))
+    block(9, *[("blink", 3)] * 20)
+    block(10, *[("turn", 3)] * 20)
+    block(11, *[("turn_closed", 7), ("open", 3)] * 6)
+    block(12, ("free", 180))
+    block(13, ("rest", 30), ("closed", 30), ("open", 3))
+    order = [1, 2, 3, 4, 5, *rng.sample(range(6, 13), 7), 13]
+    return [cue for number in order for cue in blocks[number]][:-1]
 
 
 def session_cues(tasks, seed=None):

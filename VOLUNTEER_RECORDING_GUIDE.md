@@ -42,7 +42,7 @@ Also check:
 - [ ] The motion stream is arriving (accelerometer and gyroscope).
 - [ ] Phone Muse app closed, laptop on battery or a grounded charger, volunteer seated with back support.
 
-## 4. Session protocol (about 25 minutes of recording)
+## 4. Session protocol (about 27 minutes of recording)
 
 Every block starts and ends with a marker. Every cued action gets its own marker at the beep.
 
@@ -58,11 +58,13 @@ Every block starts and ends with a marker. Every cued action gets its own marker
 | 8 | Yawning, swallowing | 1 min | Slow yawns and swallows | Same |
 | 9 | Cued blinks | 1 min | 20 blinks, one per beep, 3 s apart | Comparable with the public blink task |
 | 10 | Head turns, eyes open | 1 min | 20 turns left-right, one per beep, 3 s apart | Tests the motion veto |
-| 11 | Head turns, eyes closed | 1 min | Same with eyes closed | Key 1 is on, so only the veto and Key 2 protect the arm |
+| 11 | Head turns, eyes closed | 1 min | 6 trials: close eyes at the beep and turn the head slowly left-right until the next beep 7 s later, then open | Key 1 is on, so only the veto and Key 2 protect the arm |
 | 12 | Free use | 3 min | Read or watch the screen, shift in the chair, no commands | Natural idle time for the false-command rate |
 | 13 | Closing rest | 1 min | Eyes open 30 s, eyes closed 30 s | Shows drift since block 1 |
 
-Randomise the order of blocks 6 to 12 per session and write the order down. Keep blocks 1 to 3 first.
+The recorder draws the order of blocks 6 to 12 afresh for every session and stores it in the file; blocks 1 to 5 and 13 stay in place. An 8 s pause separates the blocks.
+
+With closed eyes the volunteer cannot read, so the next beep always means "open the eyes" (in a command trial: "clench once, then open"). That is why the turns in block 11 are continuous, not one per beep. Explain this before starting.
 
 **The robot arm stays disconnected in every volunteer session.** The recordings are replayed offline.
 
@@ -74,17 +76,18 @@ Randomise the order of blocks 6 to 12 per session and write the order down. Keep
 - Cue list: label, start time, stop time, trial number, on the same clock.
 - Session notes: participant code, session number, date and time, age band, sex, glasses or hair notes, the contact-check values, block order, software commit, anything unusual.
 
-The `.npz` format written by `UBM\run.cmd ablation` already holds all of the above except the session notes.
+The `.npz` format written by `UBM\run.cmd volunteer` holds all of the above except the session notes. In its cue list the fourth field is the block number of section 4.
 
 ## 6. What our tools already record, and what is missing
 
 | Tool | Covers | Missing |
 |---|---|---|
+| `UBM\run.cmd volunteer --subject P01` (about 27 min, with motion data) | All 13 blocks of section 4. Saved as `UBM\recordings\P01\volunteer_<date>.npz` | The contact check of section 3 as a number on screen; session notes |
 | `UBM\run.cmd ablation --subject P01` (about 11 min, with motion data) | Eyes closed, rest, head movement, talking, chewing, yawning, jaw clenching | Blocks 3, 4, 5 (command trials, eyes closed without clench, clench with eyes open), cued blinks, head turns with eyes closed |
 | `muse-mycobot record` (about 3.5 min) | Cued blinks, 15 s eyes closed, cued clenches | No motion data; too little eyes-closed time |
 | `muse-mycobot calibrate` | Alpha threshold and clench check | Does not save the raw signal |
 
-**To do before the first volunteer:** add blocks 3, 4, 5, 9 and 11 to the recorder in `UBM/telekinetic/protocol.py` (new cue labels and one cue list), and add the contact check of section 3 to the start of a session. Until that is done, `run.cmd ablation` gives a usable partial session.
+**To do before the first volunteer:** add the contact check of section 3 to the start of a session, and run one pilot session with a team member. Try the protocol without a headband with `UBM\run.cmd volunteer --simulate --subject sim`.
 
 ## 7. When to accept a session
 
@@ -103,7 +106,7 @@ Reject and repeat a session if the contact check fails twice, or the motion stre
 
 - [x] Offline benchmark on public data, with the questions it leaves open
 - [ ] Consent form and data-handling note agreed
-- [ ] Recorder extended with blocks 3, 4, 5, 9, 11
+- [x] Recorder extended with blocks 3, 4, 5, 9, 11 (`UBM\run.cmd volunteer`); tested on simulated data only
 - [ ] Contact check built into the recorder
 - [ ] Pilot session with one team member, analysed end to end
 - [ ] Decide whether the arm is a myCobot 280 Pi or a 320 (open in [PROGRESS.md](PROGRESS.md); not needed for recording)
