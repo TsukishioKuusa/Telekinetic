@@ -49,7 +49,7 @@ I took these from the README and have not run the code myself. Read the package 
 
 ## How to work
 
-- First read the repo: README, the existing decoder and ablation code, the data loading and XDF handling, configs, and any tests. Then summarise back to me what exists, how labels and markers are represented, and where the UBM branch would attach. Also tell me which robot model the code targets (the paper draft says myCobot 280 Pi but the arm I have is a 320); just report it, don't change it.
+- First read the repo: README, the existing decoder and ablation code, the data loading and XDF handling, configs, and any tests. Then summarise back to me what exists, how labels and markers are represented, and where the UBM branch would attach. Also tell me which robot model the code targets (the arm is a myCobot 280 Pi, as the paper draft says); just report it, don't change it.
 - Follow the repo's existing structure, naming and config conventions rather than introducing new ones.
 - If no recorded data is available in the repo, build the pipeline against a small synthetic XDF-shaped fixture and say clearly that results are not real.
 - Add tests for the parts that could fail silently: output shapes, the token layout assumption, the no-overlap split, and that the UBM preprocessing leaves the existing preprocessing output unchanged.

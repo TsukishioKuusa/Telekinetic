@@ -213,7 +213,7 @@ Our own recordings (`run.cmd ubm`, five folds of whole cues within one session):
 
 ## 5. Known issues
 
-1. **Robot model mismatch.** `instructions.md` says the arm is a myCobot **320**, but all code and docs target the **280 Pi** (`pymycobot.MyCobot280`, its serial settings and joint limits). Settle this before enabling motion.
+1. **Robot model: resolved (28 Dec).** The arm is a myCobot **280 Pi**, which is what all code and docs target (`pymycobot.MyCobot280`, its serial settings and joint limits). The earlier mention of a 320 in `instructions.md` was a mistake.
 2. **"Key 1" means different things.** The paper and `muse-mycobot-bci` use eyes-closed alpha. The live EEGNet pipeline uses imagined movement. The UBM comparison supports both, but each needs its own recording.
 3. **Merged but not tried on hardware here.** The merge of `85173c5` added three combos (`elbow`, `twist`, `lean`) and a new detector for held clenches, which now need 1.8 s instead of 1.2 s. The automated tests pass; the headband and arm were not tested after the merge.
 4. **Duplicated code.** `UBM/` is a full copy of the pipeline, so every fix must be made twice.
@@ -237,7 +237,7 @@ Not checked: the headband, the arm, and the `muse-eeg` smoke test. The figures i
 
 ## 7. Next steps
 
-- [ ] Confirm whether the arm is a 280 Pi or a 320
+- [x] Confirm the arm model: myCobot 280 Pi
 - [ ] Pilot `UBM\run.cmd volunteer` with one team member, then record 20 to 24 people on two days each ([VOLUNTEER_RECORDING_GUIDE.md](VOLUNTEER_RECORDING_GUIDE.md))
 - [ ] Decide from those recordings whether UBM asks fewer false questions than EEGNet, and whether either beats the control (state after three sessions: section 4.5)
 - [x] Merge `85173c5`

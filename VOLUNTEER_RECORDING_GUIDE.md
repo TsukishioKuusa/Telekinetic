@@ -129,7 +129,7 @@ Reject and repeat a session if the contact check fails twice, or the motion stre
 - [x] Recorder extended with blocks 3, 4, 5, 9, 11 (`UBM\run.cmd volunteer`); tested on simulated data only
 - [ ] Contact check built into the recorder
 - [ ] Pilot session with one team member, analysed end to end
-- [ ] Decide whether the arm is a myCobot 280 Pi or a 320 (open in [PROGRESS.md](PROGRESS.md); not needed for recording)
+- [x] Arm model confirmed: myCobot 280 Pi
 
 ### Volunteers
 
