@@ -75,6 +75,7 @@ Thư mục này là bản sao của `noise-filtering-and-translation-pipeline`, 
 ```powershell
 .\run.cmd ablation --subject P01                  # ghi khoảng 11 phút: nhắm mắt, nghỉ, nói, nhai, ngáp, lắc đầu, cắn hàm
 .\run.cmd volunteer --subject P01                 # ghi phiên tình nguyện viên 12 phút (thêm --full: 27 phút, 13 phần)
+.\run.cmd fif --subject P01                       # chuyển bản ghi .npz sang .fif (volunteer và ablation tự làm sẵn)
 .\run.cmd ubm --subject P01                       # ngữ cảnh lớn dần trong từng lượt (mặc định)
 .\run.cmd ubm --subject P01 --context strict      # đúng 8 giây
 .\run.cmd ubm --public --workers 3                # 3 bản ghi công khai nhỏ, tải khoảng 15 MB

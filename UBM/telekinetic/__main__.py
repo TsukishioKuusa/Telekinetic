@@ -1,4 +1,4 @@
-"""Command line: python -m telekinetic {live,calibrate,session,train,compare,benchmark,ablation,volunteer,ubm,stream}"""
+"""Command line: python -m telekinetic {live,calibrate,session,train,compare,benchmark,ablation,volunteer,ubm,fif,stream}"""
 import argparse
 import os
 import re
@@ -66,6 +66,8 @@ def parse(argv):
     p.add_argument("--context", choices=("grow", "strict"), help="ghi đè [ubm] context")
     p.add_argument("--size", choices=("xtiny", "tiny", "small", "base"), help="ghi đè [ubm] size")
     p.add_argument("--workers", type=int, default=1)
+    p = add("fif", "chuyển bản ghi .npz sang .fif của MNE (đầu vào của Universal Brain)")
+    p.add_argument("--input", nargs="+", metavar="NPZ", help="các tệp .npz; mặc định: mọi bản ghi của --subject")
     p = add("stream", "chỉ phát Muse 2 ra LSL", subject=False)
     p.add_argument("--name")
     p.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
@@ -115,6 +117,7 @@ def calibrate(args, config):
 
 def record_ablation(args, config):
     """Only records: this protocol is never used to train the live model."""
+    from .fif import convert_after_recording
     from .protocol import ablation_cues, alpha_cues, save_recording, volunteer_cues
     extra = {}
     if args.command == "volunteer":
@@ -143,6 +146,7 @@ def record_ablation(args, config):
         finally:
             source.close()
     print("Đã lưu", path)
+    convert_after_recording(path)
 
 
 def ubm(args, config):
@@ -272,6 +276,13 @@ def main(argv=None):
             compare(args, config)
         elif args.command in ("ablation", "volunteer"):
             record_ablation(args, config)
+        elif args.command == "fif":
+            from .fif import convert
+            files = args.input or sorted((RECORDINGS / args.subject).glob("*.npz"))
+            if not files:
+                raise RuntimeError(f"Chưa có bản ghi nào của '{args.subject}'.")
+            for file in files:
+                print("Đã lưu", convert(file))
         elif args.command == "ubm":
             ubm(args, config)
         elif args.command == "benchmark":
