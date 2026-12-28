@@ -1,0 +1,4 @@
+# Public datasets and cached embeddings (about 770 MB); benchmark/twokey_benchmark.py fetch downloads them again
+datasets/
+__pycache__/
+.pytest_cache/

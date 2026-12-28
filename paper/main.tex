@@ -1,0 +1,479 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Offline benchmark of the two-key Muse 2 -> myCobot pipeline.
+% Format: IEEE RAS conference class (ieeeconf.cls), as used for IROS.
+% Every number comes from generated/numbers.tex, written by benchmark/make_report.py
+% from benchmark/results/results.json. Do not type results by hand.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[letterpaper, 10 pt, conference]{ieeeconf}
+\IEEEoverridecommandlockouts
+\overrideIEEEmargins
+
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{cite}
+\usepackage{url}
+
+\input{generated/numbers.tex}
+\newcommand{\ubm}{UBM}
+\newcommand{\perm}{\,min$^{-1}$}
+
+\title{\LARGE \bf
+A Frozen EEG Foundation Model as the First Key of a Two-Key Brain--Robot Interface:
+An Offline Benchmark on Public Muse~2 Recordings
+}
+
+% TODO before submission: author names and affiliations.
+\author{Telekinetic Project Team%
+\thanks{This is an internal benchmark report prepared in conference format. All data are public
+recordings made by other groups \cite{sugden2024heroic,lee2026consumer}; no participant was recorded
+for this report and no robot was moved.}}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+\pagestyle{empty}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+We control a desktop robot arm from a four-electrode Muse~2 headband with a two-key rule: closing
+the eyes proposes a command (Key~1) and a jaw clench confirms it (Key~2). We test whether replacing
+the Key~1 decoder, a threshold on raw alpha power, with a frozen EEG foundation model (Universal
+Brain, \ubm) and a logistic-regression head improves the pipeline. Two public Muse~2 datasets are
+used: \APeople{} people in \ASessions{} home and laboratory sessions with eyes-open and eyes-closed
+rest, and \BPeople{} people performing cued jaw clenches with the eyes closed, blinks and head turns.
+On the first dataset \ubm{} separates eyes closed from eyes open better than raw alpha, both on a new
+session of a known person (AUROC \AucASesUbm{} vs.\ \AucASesAlpha) and on a person never seen
+(\AucASubUbm{} vs.\ \AucASubAlpha), where it also reports eye closure sooner (after
+\DelayASubUbm~s vs.\ \DelayASubAlpha~s on average). On the second dataset it matches raw alpha after a
+per-person calibration (\AucBCalUbm{} vs.\ \AucBCalAlpha) and is worse when trained on the first
+dataset only (\AucAToBUbm{} vs.\ \AucAToBAlpha). Requiring both keys removes \OpenCutBCalAlpha\,\%
+(raw alpha) and \OpenCutBCalUbm\,\% (\ubm) of the unintended commands that the clench detector
+alone issues while the eyes are open. With calibration, \ubm{} followed by a clench carries out
+\HitPctBCalUbm\,\% of the cued commands against \HitPctBCalAlpha\,\% for the baseline, but issues
+more unintended commands, mostly during head turns, which the available recordings cannot gate
+because they contain no motion data. The jaw-clench detector finds \ClenchHigh{} of \ClenchN{}
+people's clenches almost perfectly and finds at most a fifth in \ClenchLow, whose ear electrodes are noisy at rest.
+We conclude that \ubm{} is a better Key~1 where raw alpha is weak, not a uniform improvement, and we
+state what must be recorded to settle the open points.
+\end{abstract}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{INTRODUCTION}
+
+Consumer EEG headbands make brain--robot interfaces cheap, but their few dry electrodes give a
+signal in which eye, muscle and movement artifacts are often larger than the brain activity of
+interest \cite{krigolson2017muse}. A decoder that mistakes such an artifact for a command moves a
+robot nobody asked to move. Our system therefore uses two independent keys. Key~1 is a neural
+proposal: the wearer closes the eyes, which raises 8--13~Hz alpha power over the posterior scalp.
+Key~2 is a deliberate confirmation: a jaw clench, detected by a deterministic rule on the two ear
+electrodes. The arm moves only if a clench follows a proposal within three seconds.
+
+The Key~1 decoder that runs today is a threshold on relative alpha power computed from the raw
+signal. Universal Brain (\ubm) \cite{ubm} is a recently released EEG encoder pretrained on a large
+corpus; it accepts any electrode layout and returns an embedding of a short window. This report
+asks one question: \emph{does the pipeline improve when \ubm{} with a small trained head replaces
+the raw-alpha threshold as Key~1, with Key~2 unchanged?}
+
+Recording our own volunteers has not started, so the answer is sought in public Muse~2 data. The
+contributions are (i) a reproducible offline benchmark of both keys and of their combination on two
+public datasets, (ii) four train/test designs that separate a new session, a new person, a
+calibrated person and a new dataset, and (iii) the finding that the clench detector's failures are
+predicted by resting high-frequency noise, which becomes an entry check for our own recordings.
+All conclusions below are restricted to what these data can show; Section~\ref{sec:limits} lists
+what they cannot.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{SYSTEM UNDER TEST}
+
+\subsection{Key 1 decoders}
+All decoders see the same windows of the four channels TP9, AF7, AF8 and TP10 at 256~Hz and give
+one score every 0.5~s. Three window lengths are tested (1, 2 and 4~s); 2~s is the main setting.
+
+\textit{Raw alpha (baseline, live decoder).} The score is the power in 8--13~Hz divided by the power in
+4--30~Hz, from the unfiltered window, averaged over TP9 and TP10. This is the formula of the running
+system; a test checks that the benchmark and the live code return the same value.
+
+\textit{Raw band powers + LR.} Log power in five bands (1--4, 4--8, 7.5--13, 13--30, 30--44~Hz) of
+each channel, standardised, with L2 logistic regression \cite{pedregosa2011sklearn} ($C=0.1$, balanced classes). It shows what a
+trained head achieves on the raw signal without a pretrained encoder.
+
+\emph{\ubm{} + LR (new).} The signal is filtered causally (0.1--75~Hz, notches at 50 and 60~Hz),
+resampled to 200~Hz and scaled per channel by the median and interquartile range of the recording,
+clipped at $\pm20$. The frozen \texttt{tiny} encoder returns one token per channel and 0.5~s; the
+tokens of a window are averaged into one vector, which feeds the same logistic regression. The
+encoder weights are never updated.
+
+\textit{Threshold.} Every decoder uses the rule of the live calibration: the threshold is the 95th
+percentile of the scores of eyes-open training windows. For the two trained decoders these scores
+are out-of-fold (whole sessions, people or blocks held out), so the threshold is not set on fitted
+data.
+
+\subsection{Key 2 detector}
+Key~2 is the unchanged jaw-clench detector of the live system with its shipped settings: 25--100~Hz
+power of TP9 and TP10 in 250~ms windows every 125~ms, compared with a slowly adapting baseline; a
+clench starts when the power is at least eight times the baseline for two checks in a row. The
+mains frequency is set to 60~Hz, that of the country of the dataset B authors. The detector never
+receives anything from the Key~1 decoder.
+
+\subsection{Combining the keys}
+A command is issued at a clench onset if a Key~1 window that ended in the preceding 3~s was
+positive. Two reference systems use one key only: \emph{clench only} issues a command at every
+clench onset, and \emph{Key~1 only} issues one at the first positive window after a negative one,
+at least 3~s after the previous command, as the live gate does.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{DATA}
+
+Table~\ref{tab:data} summarises the two datasets. Both are Muse~2 recordings released under
+CC~BY~4.0.
+
+\begin{table}[t]
+\caption{Public Muse 2 data used}
+\label{tab:data}
+\centering
+\begin{tabular}{@{}lll@{}}
+\toprule
+ & Dataset A \cite{sugden2024heroic} & Dataset B \cite{lee2026consumer} \\
+\midrule
+Source & Zenodo 11493897 & Figshare 30162868 \\
+People used & \APeople & \BPeople \\
+Recordings & \ASessions{} sessions & \BRecordings{} (3 min each) \\
+Setting & \AInLab{} lab, rest at home & laboratory \\
+Total length & \AMinTotal~min & \BMinTotal~min \\
+Eyes closed & \AMinClosed~min rest & EB rest, BT, MVC \\
+Eyes open & \AMinOpen~min rest, & EB task, MVO \\
+ & \AMinOddball~min oddball task & \\
+Jaw clenches & none & \BCues{} cued (BT) \\
+Motion sensors & not released & not released \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Dataset A} (HEROIC) holds sessions in which a program guided each person through one minute
+of rest with the eyes closed, one minute with the eyes open and three one-minute visual oddball
+tasks. The archive lists 14 people, but the four sessions filed under one of them are sample-for-sample
+copies of another person's sessions; we removed that folder, leaving \APeople{} people and
+\ASessions{} sessions. Bluetooth dropouts occur in \AGapSessions{} sessions; windows that span a
+dropout are discarded for every decoder.
+
+\emph{Dataset B} was recorded to compare consumer headsets. With the Muse~2, each person made up to
+four three-minute recordings: one minute of rest, twenty cued actions three seconds apart, one
+minute of rest. The actions are eye blinks (EB; eyes closed during both rests, open during the
+task), jaw clenches (BT; eyes closed throughout), and head turns with the eyes open (MVO) or closed
+(MVC). The release has \BCountEB, \BCountBT, \BCountMVO{} and \BCountMVC{} such recordings; the
+authors had already removed the noisiest. BT is the command of our pipeline, eyes closed and then a
+clench, repeated twenty times. Everything else is a period in which no command is intended.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{METHOD}
+
+\subsection{Train/test designs}
+No design tests on a recording it trained on, and overlapping windows never fall on both sides.
+\begin{itemize}
+\item \textit{A: new session.} For each person, each session is held out in turn and Key~1 is trained
+on that person's other sessions.
+\item \textit{A: new person.} Each person is held out and Key~1 is trained on the other
+people. No calibration of the test person is used.
+\item \textit{B: calibrated.} Key~1 is trained on a person's EB recording, which contains both eye
+states, and tested on the same person's BT, MVO and MVC recordings.
+\item \textit{A$\rightarrow$B: new dataset.} Key~1 is trained on all of dataset A and tested on every
+recording of dataset B.
+\end{itemize}
+In dataset A training uses the two rest states only, as a calibration would; the oddball task is
+an unseen eyes-open activity at test time. Windows that start less than 2~s after a change of state
+are not scored at window level but remain in the simulated stream.
+
+\subsection{Measures}
+\textit{Key~1.} The area under the ROC curve (AUROC) for eyes closed against eyes open does not depend on
+the threshold. At the calibrated threshold we report sensitivity, false-positive rate (FPR),
+balanced accuracy, and \emph{false proposals per eyes-open minute} under the live acceptance rule.
+In dataset A we also measure the delay from the start of the eyes-closed minute to the first
+positive window.
+
+\textit{Key~2.} A cued clench is detected if an onset falls within 2.5~s after the cue, the tolerance of
+the live calibration. Other onsets are counted per minute and per activity.
+
+\textit{Both keys.} In BT, a command is \emph{carried out} if the system issues one within 2.5~s of a
+cue. Every other command is \emph{unintended}. We report unintended commands per minute while the
+eyes are open (EB task and MVO), where no key should respond, and the same without the head-turn
+minute.
+
+\subsection{Statistics}
+The unit is the participant. Tables give the mean over participants with a 95\,\% bootstrap
+interval (10\,000 resamples of participants). Paired differences are tested with the two-sided
+Wilcoxon signed-rank test. The eight AUROC comparisons of Table~\ref{tab:tests} are also
+Holm-corrected; the other $p$-values are uncorrected and are reported as such.
+
+\subsection{Environment}
+Table~\ref{tab:env} lists the hardware and software. Everything ran on the CPU of one laptop. The
+benchmark is one script with three steps (download, embed, evaluate); twelve automated tests cover
+the window bookkeeping, the two-key rule, the thresholds and the separation of training and test
+data. Two runs of the evaluation gave identical results.
+
+\begin{table}[t]
+\caption{Environment of the experiment}
+\label{tab:env}
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+Computer & Lenovo 83JC laptop \\
+Processor & AMD Ryzen 5 7235HS (4 cores) \\
+Memory & 16 GB \\
+GPU & NVIDIA RTX 3050 present, not used \\
+Operating system & Windows 11 Home, build 26300 \\
+Python & \VerPython \\
+PyTorch & \VerTorch{} (CPU build) \\
+universal-brain & \VerUbm, \texttt{tiny} encoder, frozen \\
+scikit-learn / SciPy & \VerSklearn{} / \VerScipy \\
+NumPy / MNE & \VerNumpy{} / \VerMne \\
+EEG device (data) & Muse 2, 4 channels, 256 Hz \\
+Robot & none connected (offline) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{RESULTS}
+
+\subsection{Key 1: eyes closed against eyes open}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{generated/fig_key1.pdf}
+\caption{Key 1 with 2~s windows. Bars are means over participants, dots are participants, and the
+number above each bar is the mean. Alpha is the raw-signal decoder of the live system.}
+\label{fig:key1}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{Key 1 with 2 s windows: mean over participants (95\,\% interval for AUROC). False/min is
+false proposals per eyes-open minute.}
+\label{tab:key1}
+\centering
+\input{generated/table_key1.tex}
+\end{table*}
+
+\begin{table}[t]
+\caption{AUROC of UBM minus each raw-signal decoder (paired Wilcoxon)}
+\label{tab:tests}
+\centering
+\resizebox{\columnwidth}{!}{\input{generated/table_key1_tests.tex}}
+\end{table}
+
+Fig.~\ref{fig:key1} and Tables~\ref{tab:key1} and \ref{tab:tests} give the Key~1 results.
+
+\textit{Dataset A.} Raw alpha is a weak decoder here: its AUROC is \AucASesAlpha, and it is below
+chance for \AlphaBelowChance{} of \NASes{} people. \ubm{} reaches \AucASesUbm{} on a new session of a known person
+(\WinsASesAlpha{} of \NASes{} people better, uncorrected $p$\PASesAlpha, Holm $p$\PHolmASesAlpha)
+and \AucASubUbm{} on a person it has never seen (\WinsASubAlpha{} of \NASub{} better, Holm
+$p$\PHolmASubAlpha). Raw band powers with the same trained head recover most of this gain: they
+are level with \ubm{} on a new session (\AucASesBands), and on a new person \ubm{} leads them by \DiffASubBands{}
+(uncorrected $p$\PASubBands, Holm $p$\PHolmASubBands). For a new person \ubm{} reports the
+eyes-closed minute after \DelayASubUbm~s (mean of the participants' median delays), against
+\DelayASubBands~s for band powers and \DelayASubAlpha~s for raw alpha, and within 10~s in
+\DetASubUbm{} of the sessions against \DetASubAlpha{} for raw alpha. False proposals during the unseen oddball task are
+\FpmOddballASesUbm\perm{} for \ubm{} and \FpmOddballASesAlpha\perm{} for raw alpha on a new session;
+over all eyes-open minutes the difference is \FpmDiffASesAlpha\perm{} ($p$\FpmPASesAlpha).
+
+\textit{Dataset B.} After calibration on the person's own blink recording, \ubm{} and raw alpha are
+level (\AucBCalUbm{} vs.\ \AucBCalAlpha, $p$\PBCalAlpha). At the calibrated threshold \ubm{} is
+more sensitive (\SensBCalUbm{} vs.\ \SensBCalAlpha, $p$\SensPBCalAlpha) and has a higher
+false-positive rate (\FprBCalUbm{} vs.\ \FprBCalAlpha). Trained on dataset A only, \ubm{} is worse than
+raw alpha (\AucAToBUbm{} vs.\ \AucAToBAlpha, Holm $p$\PHolmAToBAlpha) and better than band powers
+(\AucAToBBands), which do not transfer between the datasets.
+
+\textit{Window length.} Table~\ref{tab:length} shows that every decoder improves from 1 to 4~s. \ubm{}
+stays ahead of raw alpha in both dataset A designs and behind it on a new dataset at every length;
+with calibration on dataset B the two stay within 0.02 of each other. The encoder needs about \EncoderMsTwo~ms per 2~s window
+on one CPU thread.
+
+\begin{table}[t]
+\caption{Mean AUROC by window length, and encoder time}
+\label{tab:length}
+\centering
+\input{generated/table_length.tex}
+\end{table}
+
+\subsection{Key 2: jaw clench}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{generated/fig_clench.pdf}
+\caption{Clench detection per participant (BT) against the noise the clench must exceed. Each dot
+is one person.}
+\label{fig:clench}
+\end{figure}
+
+\begin{table}[t]
+\caption{Clench detections where none was cued (mean [95\,\% interval])}
+\label{tab:key2}
+\centering
+\input{generated/table_key2.tex}
+\end{table}
+
+The detector finds \ClenchSens{} of the cued clenches on average [\ClenchSensLo, \ClenchSensHi],
+with a median of \ClenchSensMedian{} and a median delay of \ClenchDelay~s. The distribution is
+two-sided: \ClenchHigh{} of \ClenchN{} people are at 0.90 or above and \ClenchLow{} are at 0.20 or
+below. Fig.~\ref{fig:clench} shows why. The more 25--100~Hz power an ear electrode carries at rest,
+the fewer clenches are found (Spearman $\rho=\ClenchRho$, $p$\ClenchRhoP): people below the median
+resting power (\ClenchFloorMedian~$\mu$V$^2$) average \ClenchSensQuiet, the others
+\ClenchSensNoisy. This split was made after seeing the data and needs confirmation.
+
+Table~\ref{tab:key2} gives the detections that no cue explains. At rest they are rare. Head turns
+produce \ClenchFalseMvoMoveOpen\perm{} with the eyes open and \ClenchFalseMvcMoveClosed\perm{} with the eyes closed. The live system suppresses both keys
+during head movement with the headband's motion sensors; neither dataset released those signals, so
+this safeguard could not be applied here.
+
+\subsection{Both keys}
+
+\begin{table}[t]
+\caption{Two-key operation on dataset B, Key 1 calibrated per person (2 s windows; mean [95\,\%
+interval])}
+\label{tab:twokeycal}
+\centering
+\resizebox{\columnwidth}{!}{\input{generated/table_twokey_B_calibrated.tex}}
+\end{table}
+
+\begin{table}[t]
+\caption{Two-key operation on dataset B, Key 1 trained on dataset A only}
+\label{tab:twokeyatob}
+\centering
+\resizebox{\columnwidth}{!}{\input{generated/table_twokey_A_to_B.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{generated/fig_tradeoff.pdf}
+\caption{Commands carried out against unintended commands as the Key~1 threshold moves from the
+50th to the 99.5th percentile of eyes-open calibration scores. Open markers: the default 95th
+percentile. Up and to the left is better.}
+\label{fig:tradeoff}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{generated/fig_twokey.pdf}
+\caption{Unintended commands by activity, Key~1 calibrated per person. With the eyes closed
+Key~1 is rightly on, so only Key~2 can prevent a command.}
+\label{fig:twokey}
+\end{figure}
+
+Tables~\ref{tab:twokeycal} and \ref{tab:twokeyatob} give the combined results.
+
+\textit{Two keys against one.} In the \OpenMinutesBCal{} eyes-open minutes of the calibrated design, the
+clench detector alone issues \OpenCountBCalKTwo{} unintended commands. Requiring Key~1 first leaves
+\OpenCountBCalAlpha{} with raw alpha ($-$\OpenCutBCalAlpha\,\%) and \OpenCountBCalUbm{} with \ubm{}
+($-$\OpenCutBCalUbm\,\%). With Key~1 trained on dataset A, the \OpenCountAToBKTwo{} unintended
+commands in \OpenMinutesAToB{} minutes fall to \OpenCountAToBAlpha{} and \OpenCountAToBUbm. A
+two-key command can only occur at a clench onset, so the count cannot rise; the size of the
+reduction is the result. Key~1 alone issues between \FaOpenAToBAlphaOnly{} and
+\FaOpenBCalUbmOnly{} commands per eyes-open minute, depending on decoder and design, so neither
+key is usable alone.
+
+\textit{Commands carried out.} The clench detector bounds the result: it finds \HitsBCalKTwo{} of the
+\CuesBCal{} cued clenches. With calibration, \ubm{} followed by a clench carries out \HitsBCalUbm{}
+(\HitPctBCalUbm\,\%) and raw alpha followed by a clench \HitsBCalAlpha{} (\HitPctBCalAlpha\,\%); the
+per-person difference is \SuccDiffBCalUbmVsAlpha{} ($p$\SuccPBCalUbmVsAlpha, uncorrected). This
+agrees with the higher window-level sensitivity of \ubm{} in Table~\ref{tab:key1}. Without
+calibration both decoders lose most commands (\HitPctAToBUbm\,\% and \HitPctAToBAlpha\,\%
+carried out): at the threshold learned on dataset A they are positive in only \SensAToBUbm{} and
+\SensAToBAlpha{} of the eyes-closed windows.
+
+\textit{Unintended commands.} With calibration \ubm{} followed by a clench issues \FaOpenBCalUbm\perm{}
+with the eyes open against \FaOpenBCalAlpha\perm{} for the baseline ($p$\FaOpenPBCalUbmVsAlpha).
+Fig.~\ref{fig:twokey} shows that the difference arises in the head-turn minute. With the head still the rates
+are \FaStillBCalUbm{} and \FaStillBCalAlpha\perm{} (\StillCountBCalUbm{} and \StillCountBCalAlpha{}
+commands in \StillMinutesBCal{} minutes, $p$\FaStillPBCalUbmVsAlpha).
+
+\textit{Equal strictness.} The two decoders do not sit at the same operating point, so
+Fig.~\ref{fig:tradeoff} moves the threshold of each. On dataset B the raw-alpha curve lies on or above
+the \ubm{} curve in both designs. Without calibration, at the unintended-command rate of the
+baseline (\MatchRateAToB\perm), raw alpha carries out \MatchAToBAlpha{} of the commands and \ubm{}
+\MatchAToBUbm.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{DISCUSSION}
+
+\subsection{What the data support}
+\textit{Two keys are worth their cost.} On \BPeople{} people the second key removes between
+\OpenCutBCalUbm{} and \OpenCutAToBAlpha\,\% of the unintended commands a clench detector alone would
+issue with the eyes open, in both designs, for the baseline and for \ubm.
+
+\emph{\ubm{} is the better Key~1 where raw alpha is weak.} Dataset A was recorded mostly at home
+without supervision, and raw alpha fails for several people. There \ubm{} raises the AUROC by
+\DiffASesAlpha{} and \DiffASubAlpha, works on unseen people without calibration, and for them reports
+eye closure seconds earlier. Of the dataset A comparisons, only the one with raw alpha on a new person remains
+significant after correction for eight tests.
+
+\emph{\ubm{} is not better where raw alpha is already strong.} In the laboratory recordings of
+dataset B raw alpha reaches \AucBCalAlpha, and \ubm{} equals it with calibration and falls behind it
+without. A pretrained encoder with a head trained on one dataset did not transfer to the other as
+well as a one-number physiological rule did.
+
+\textit{The head matters as much as the encoder.} Most of the gain on dataset A is available from
+band powers with the same logistic regression, and the loss on dataset B is shared with them. Much of
+what separates \ubm{} from the baseline is therefore the trained head, not the pretraining.
+
+\emph{\ubm{} responds to movement.} Its false proposals concentrate in the head-turn minutes
+(Fig.~\ref{fig:twokey}). Whether the motion veto of the live system removes this difference cannot
+be tested without motion data.
+
+\textit{Contact quality decides Key~2.} The clench detector is close to perfect or close to useless,
+and resting high-frequency power at the ear electrodes tells which.
+
+\subsection{Limitations}
+\label{sec:limits}
+(i)~The intended command is approximated: in BT the eyes stay closed through twenty clenches, so
+the benchmark lets every positive Key~1 window arm the system, whereas the live code arms once per
+eye closure. (ii)~No recording contains motion-sensor data, so the motion veto was absent and
+head-turn results are an upper bound. (iii)~Neither dataset contains talking, chewing or yawning.
+(iv)~The eye state in dataset B follows the published protocol, not a measurement.
+(v)~Calibration in design B uses a blink recording as the eyes-open example, which is not how we
+would calibrate. (vi)~Only the smallest encoder and one causal preprocessing were tested, and the
+per-recording scaling of the \ubm{} input uses the whole recording, which a live stream cannot do.
+(vii)~Dataset A has \APeople{} people, so its intervals are wide. (viii)~The two datasets come from
+other laboratories and other software; neither is our headband on our participants.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{CONCLUSION}
+
+On public Muse~2 data, a frozen Universal Brain encoder with a logistic-regression head is a better
+eyes-closed detector than the raw-alpha threshold in unsupervised home recordings and for people it
+has not seen, equal to it after per-person calibration in laboratory recordings, and worse when
+moved to a new dataset without calibration. In two-key operation with calibration it carries out
+more of the intended commands than the baseline and issues more unintended ones, chiefly during
+head turns. The two-key rule itself removes most unintended commands for either decoder. The
+evidence does not justify replacing the live Key~1 decoder yet. It does justify recording our own
+participants with motion sensors, a per-person calibration and an ear-electrode noise check, and
+repeating this benchmark on those recordings.
+
+\begin{thebibliography}{9}
+\bibitem{krigolson2017muse}
+O.~E. Krigolson, C.~C. Williams, A.~Norton, C.~D. Hassall, and F.~L. Colino, ``Choosing MUSE:
+Validation of a low-cost, portable EEG system for ERP research,'' \textit{Front. Neurosci.}, vol.~11,
+p.~109, 2017.
+
+\bibitem{ubm}
+Meta Platforms, Inc., ``Universal Brain,'' software and pretrained weights (weights under
+CC~BY-NC~4.0), Python package \texttt{universal-brain} version \VerUbm. [Online]. Available:
+\url{https://github.com/facebookresearch/universal-brain}
+
+\bibitem{sugden2024heroic}
+R.~J. Sugden, I.~Campbell, V.-L.~L. Pham-Kim-Nghiem-Phu, R.~Higazy, E.~Dent, K.~Edelstein, A.~Leon,
+and P.~Diamandis, ``HEROIC: a platform for remote collection of electroencephalographic data using
+consumer-grade brain wearables,'' \emph{BMC Bioinformatics}, vol.~25, p.~243, 2024. Data: Zenodo,
+doi:10.5281/zenodo.11493897.
+
+\bibitem{lee2026consumer}
+Y.~Lee, D.~Gwon, K.~Kim, S.~Park, S.~Sohn, M.~Choi, M.~Choi, J.~H. Bae, and M.~Ahn, ``EEG dataset
+of consumer- and research-grade systems,'' \emph{Sci. Data}, vol.~13, p.~595, 2026. Data: Figshare,
+doi:10.6084/m9.figshare.30162868.
+
+\bibitem{pedregosa2011sklearn}
+F.~Pedregosa \textit{et al.}, ``Scikit-learn: Machine learning in Python,'' \textit{J. Mach. Learn.
+Res.}, vol.~12, pp.~2825--2830, 2011.
+\end{thebibliography}
+
+\end{document}
