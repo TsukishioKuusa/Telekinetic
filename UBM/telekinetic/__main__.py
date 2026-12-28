@@ -56,7 +56,8 @@ def parse(argv):
     p.add_argument("--workers", type=int, default=3)
     p = add("ablation", "ghi khoảng 10 phút cho so sánh ngoại tuyến: nhiệm vụ, nghỉ, nói, nhai, ngáp", headband=True)
     p.add_argument("--task", choices=("alpha", "imagery"), help="ghi đè [ubm] task")
-    p = add("volunteer", "ghi phiên tình nguyện viên khoảng 27 phút (VOLUNTEER_RECORDING_GUIDE.md)", headband=True)
+    p = add("volunteer", "ghi phiên tình nguyện viên khoảng 12 phút (VOLUNTEER_RECORDING_GUIDE.md)", headband=True)
+    p.add_argument("--full", action="store_true", help="phiên đầy đủ 27 phút, 13 phần")
     p.add_argument("--seed", type=int, help="thứ tự các phần 6-12 và độ dài các lượt ra lệnh (mặc định: ngẫu nhiên)")
     p = add("ubm", "so sánh Universal Brain với các mô hình khác, chỉ ngoại tuyến")
     p.add_argument("--input", nargs="+", metavar="NPZ", help="mỗi tệp .npz là một người, thay cho --subject")
@@ -118,7 +119,8 @@ def record_ablation(args, config):
     extra = {}
     if args.command == "volunteer":
         seed = int(datetime.now().timestamp()) if args.seed is None else args.seed
-        cues, path, extra = volunteer_cues(seed), new_path(args.subject, "volunteer"), dict(protocol_seed=seed)
+        cues, path = volunteer_cues(seed, full=args.full), new_path(args.subject, "volunteer")
+        extra = dict(protocol_seed=seed, protocol="full" if args.full else "short")
         print("LƯU Ý: ở các lượt NHẮM MẮT hãy nhắm mắt, dù dòng dưới ghi 'Luôn mở mắt'. "
               "Mỗi tiếng bíp là một việc. Khi đang nhắm mắt, tiếng bíp kế tiếp nghĩa là mở mắt; "
               "riêng lượt RA LỆNH thì cắn hàm 1 lần rồi mở mắt.")

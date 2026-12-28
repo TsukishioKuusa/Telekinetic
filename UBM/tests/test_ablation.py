@@ -256,12 +256,12 @@ def test_package_processor_agrees_with_our_positions(recording):
 
 
 def test_volunteer_cues_follow_the_recording_guide():
-    cues = volunteer_cues()
+    cues = volunteer_cues(full=True)
     labels = [c[0] for c in cues]
-    assert set(labels) <= set(TEXT) and cues == volunteer_cues() != volunteer_cues(seed=1)
+    assert set(labels) <= set(TEXT) and cues == volunteer_cues(full=True) != volunteer_cues(seed=1, full=True)
     order = list(dict.fromkeys(c[2] for c in cues))  # every block in one piece, 6 to 12 shuffled
     assert order[:5] == [1, 2, 3, 4, 5] and order[-1] == 13 and sorted(order) == list(range(1, 14))
-    assert len({tuple(dict.fromkeys(c[2] for c in volunteer_cues(seed))) for seed in range(5)}) > 1
+    assert len({tuple(dict.fromkeys(c[2] for c in volunteer_cues(seed, full=True))) for seed in range(5)}) > 1
     assert [c[2] for c in cues] == [b for b in order for c in cues if c[2] == b]
     count = {block: [c[0] for c in cues if c[2] == block and c[0] != "break"] for block in range(1, 14)}
     assert count[2] == count[5] == ["clench"] * 10
@@ -278,11 +278,23 @@ def test_volunteer_cues_follow_the_recording_guide():
     assert 25 < sum(c[1] for c in cues) / 60 < 28
 
 
+def test_short_volunteer_session_keeps_every_kind_of_trial():
+    cues, full = volunteer_cues(), volunteer_cues(full=True)
+    labels = [c[0] for c in cues]
+    assert set(labels) == {c[0] for c in full} and 11 < sum(c[1] for c in cues) / 60 < 13
+    order = list(dict.fromkeys(c[2] for c in cues))
+    assert order[:4] == [1, 2, 3, 4] and sorted(order) == [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12]
+    count = {label: labels.count(label) for label in set(labels)}
+    assert (count["cmd_close"], count["clench"], count["closed_only"], count["blink"], count["turn"]) == (15, 10, 6, 10, 10)
+    after = {"closed": "open", "closed_only": "open", "turn_closed": "open", "cmd_close": "cmd_clench"}
+    assert all(labels[i + 1] == after[label] for i, label in enumerate(labels) if label in after)
+
+
 def test_volunteer_session_records_every_cue(tmp_path, monkeypatch):
     from telekinetic import live
     from telekinetic.sources import ReplaySource
     monkeypatch.setattr(live, "tones", lambda *pairs: None)
-    cues = volunteer_cues(trials=2)[:9] + volunteer_cues(trials=2)[11:22]  # blocks 1 to 3, shortened
+    cues = volunteer_cues(trials=2, full=True)[:9] + volunteer_cues(trials=2, full=True)[11:22]  # blocks 1 to 3, shortened
     cues = [(label, min(seconds, 3), block) for label, seconds, block in cues]
     sim = make_recording(cues, seed=5, lead=4.0)
     saved = load_recording(live.record(ReplaySource(sim, speed=40), cues, tmp_path / "v.npz", subject="sim"))

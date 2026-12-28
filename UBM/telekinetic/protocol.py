@@ -80,37 +80,54 @@ def alpha_cues(repetitions=5, seconds=15, seed=0):
     return cues
 
 
-def volunteer_cues(seed=0, trials=30):
-    """Volunteer session of VOLUNTEER_RECORDING_GUIDE.md section 4, about 27 min.
+def volunteer_cues(seed=0, trials=None, full=False):
+    """Volunteer session of VOLUNTEER_RECORDING_GUIDE.md section 4: about 12 min, or 27 min if full.
 
-    The repetition field holds the guide's block number, 1 to 13. Blocks 6 to 12 come in an order
-    drawn from the seed, as the guide asks; the others stay in place. Every cue starts with a beep,
-    so one clench, blink or head turn is one cue. A command trial is three cues: `cmd_close`
-    (eyes closed for 4 to 6 s), `cmd_clench` (the clench that confirms) and `pause`. A cue that
-    ends with closed eyes is followed by one the wearer hears as "open": they cannot read."""
+    The repetition field holds the guide's block number, 1 to 13; the short session has no block
+    5 or 13 and fewer trials in the others. Blocks 6 to 12 come in an order drawn from the seed,
+    as the guide asks; the others stay in place. Every cue starts with a beep, so one clench,
+    blink or head turn is one cue. A command trial is three cues: `cmd_close` (eyes closed for
+    4 to 6 s), `cmd_clench` (the clench that confirms) and `pause`. A cue that ends with closed
+    eyes is followed by one the wearer hears as "open": they cannot read."""
     rng, blocks = random.Random(seed), {}
+    trials = trials or (30 if full else 15)
 
     def block(number, *parts):
-        blocks[number] = [(label, seconds, number) for label, seconds in parts] + [("break", 8, number)]
+        blocks[number] = [(label, seconds, number) for label, seconds in parts]
+        blocks[number].append(("break", 8 if full else 5, number))
 
     def spread(lo, hi):
         return rng.randrange(int(lo * 2), int(hi * 2) + 1) / 2  # steps of 0.5 s
 
-    block(1, *[("rest", 60), ("closed", 60), ("open", 3)] * 2)
-    block(2, *[("clench", 5)] * 10)
-    block(3, *[cue for _ in range(trials)
-               for cue in (("cmd_close", spread(4, 6)), ("cmd_clench", 2), ("pause", spread(4, 6)))])
-    block(4, *[("closed_only", 6), ("open", 6)] * 10)
-    block(5, *[("clench", 12)] * 10)
-    block(6, ("talk", 60))
-    block(7, ("chew", 60))
-    block(8, ("yawn", 60))
-    block(9, *[("blink", 3)] * 20)
-    block(10, *[("turn", 3)] * 20)
-    block(11, *[("turn_closed", 7), ("open", 3)] * 6)
-    block(12, ("free", 180))
-    block(13, ("rest", 30), ("closed", 30), ("open", 3))
-    order = [1, 2, 3, 4, 5, *rng.sample(range(6, 13), 7), 13]
+    def command():
+        return ("cmd_close", spread(4, 6)), ("cmd_clench", 2), ("pause", spread(4, 6) if full else spread(3, 4))
+
+    block(3, *[cue for _ in range(trials) for cue in command()])
+    if full:
+        block(1, *[("rest", 60), ("closed", 60), ("open", 3)] * 2)
+        block(2, *[("clench", 5)] * 10)
+        block(4, *[("closed_only", 6), ("open", 6)] * 10)
+        block(5, *[("clench", 12)] * 10)
+        block(6, ("talk", 60))
+        block(7, ("chew", 60))
+        block(8, ("yawn", 60))
+        block(9, *[("blink", 3)] * 20)
+        block(10, *[("turn", 3)] * 20)
+        block(11, *[("turn_closed", 7), ("open", 3)] * 6)
+        block(12, ("free", 180))
+        block(13, ("rest", 30), ("closed", 30), ("open", 3))
+    else:
+        block(1, *[("rest", 30), ("closed", 30), ("open", 3)] * 2)
+        block(2, *[("clench", 5)] * 10)
+        block(4, *[("closed_only", 6), ("open", 4)] * 6)
+        block(6, ("talk", 30))
+        block(7, ("chew", 30))
+        block(8, ("yawn", 30))
+        block(9, *[("blink", 3)] * 10)
+        block(10, *[("turn", 3)] * 10)
+        block(11, *[("turn_closed", 7), ("open", 3)] * 3)
+        block(12, ("free", 60))
+    order = [n for n in (1, 2, 3, 4, 5, *rng.sample(range(6, 13), 7), 13) if n in blocks]
     return [cue for number in order for cue in blocks[number]][:-1]
 
 
