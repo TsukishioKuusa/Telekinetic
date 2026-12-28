@@ -4,6 +4,7 @@ import tomllib
 from pathlib import Path
 
 from muse_mycobot.acquisition.replay import ReplayError, read_windows
+from muse_mycobot.acquisition.hand import HandSource
 from muse_mycobot.acquisition.imu import IMUSource
 from muse_mycobot.acquisition.stream import LSLSource
 from muse_mycobot.calibration import calibrate
@@ -13,12 +14,13 @@ from muse_mycobot.recording import record
 from muse_mycobot.control.arm_api_link import ArmApiLink
 from muse_mycobot.control.dry_run import DryRunLogger
 from muse_mycobot.control.gate import MotionGate
+from muse_mycobot.control.hand_steering import HandSteering
 from muse_mycobot.control.robot_link import DryRunLink, PiLink
 from muse_mycobot.control.steering import HeadSteering
 from muse_mycobot.control.two_key import Condition, TwoKeyGate
 from muse_mycobot.decoding.clench import ClenchDetector
 from muse_mycobot.decoding.decoder import AlphaDecoder
-from muse_mycobot.drive import run_drive
+from muse_mycobot.drive import HandOnlyKey, NoEEG, run_drive
 from muse_mycobot.face import FaceStateTracker, latest_calibration_threshold, watch_face
 from muse_mycobot.session import EventLog, default_log_path, run_session
 
@@ -146,29 +148,71 @@ def run(args, source=None, link=None) -> int:
 
 
 def run_head_drive(args, source=None, imu=None, link=None) -> int:
-    """Steer the arm by tilting the head; practice only unless --arm is given."""
+    """Steer the arm by head tilt or a hand; practice only unless --arm is given."""
+    if args.no_eeg and args.by != "hand":
+        raise ValueError("--no-eeg works only with --by hand")
+    if args.combo and (args.by != "hand" or args.no_eeg):
+        raise ValueError("--combo works only with --by hand and the headband")
+    if not args.no_eeg and args.threshold is None:
+        raise ValueError("drive needs your --threshold: run `muse-mycobot calibrate` first")
     config = load_config(args.config)
     drive = config["drive"]
-    steering = HeadSteering(**drive["steering"])
-    gate = build_gate(config, args.threshold)
+    by_hand = args.by == "hand"
+    steering = (HandSteering(**drive["hand"]) if by_hand else HeadSteering(**drive["steering"]))
+    imu = imu or (HandSource(args.camera, preview=not args.no_preview) if by_hand
+                  else IMUSource())
+    threshold = config["decoder"]["score_threshold"] if args.threshold is None else args.threshold
+    gate = build_gate(config, threshold)
     gate.arm_demo()
-    two_key = TwoKeyGate(gate, Condition.CLENCH, config["two_key"]["confirm_window_s"])
+    two_key = TwoKeyGate(gate, Condition.CLENCH, drive["hand_confirm_s"] if by_hand
+                         else config["two_key"]["confirm_window_s"])
+    api, blinker, combos, sequences = config["arm_api"], None, {}, {}
+    if args.combo:
+        combo = config["combo"]
+        combos, sequences = combo["commands"], api["sequences"]
+        missing = sorted(set(combos.values()) - set(sequences))
+        if missing:
+            raise ValueError(f"[arm_api.sequences] has no {', '.join(missing)}")
+        two_key = TwoKeyGate(gate, Condition.COMBO, drive["hand_confirm_s"], combos,
+                             ComboTracker(**combo["tracker"]), combo["max_s"],
+                             retry_unknown=True)
+        blinker = BlinkDetector(int(config["replay"]["sample_rate_hz"]), **combo["blink"])
+        steering.texts = steering.texts | {
+            "selected": "Mở mắt, rồi GIƠ bàn tay xòe để lái, HOẶC chớp/nghiến theo combo",
+            "again": "nhắm mắt, nghe bíp rồi giơ bàn tay hoặc làm combo"}
     if args.arm and link is None:
-        api = config["arm_api"]
-        link = ArmApiLink(args.api_url or api["url"], {}, poll_s=0.1, step_timeout_s=10.0)
+        link = ArmApiLink(args.api_url or api["url"], sequences, poll_s=0.1,
+                          step_timeout_s=60.0 if args.combo else 10.0)
+    if args.no_eeg:
+        source, two_key = NoEEG(), HandOnlyKey()
+        steering.show_s = drive["hand_only_show_s"]  # no key 1, so ask for a longer sign
+        steering.texts = steering.texts | {"again": "nắm tay lại rồi xòe ra"}
     source = source or build_source(config, args.lsl_source)
-    path = None if args.no_log else Path(args.log or default_log_path("drive"))
-    print("LÁI BẰNG ĐẦU: nhắm mắt -> bíp -> nghiến 1 cái -> giữ đầu thẳng 1 giây -> bíp -> lái.")
-    print("Nghiêng tai về vai (trái/phải), ngửa hoặc cúi. Nghiến 1 cái để dừng, Ctrl+C để thoát.")
+    path = None if args.no_log else Path(args.log or default_log_path("hand" if by_hand else "drive"))
+    if args.no_eeg:
+        print("LÁI BẰNG BÀN TAY, KHÔNG CẦN MUSE: giơ bàn tay xòe trước camera, giữ yên -> bíp -> lái.")
+        print("Đưa tay trái/phải/lên/xuống. Nắm tay hoặc hạ tay để dừng, Ctrl+C để thoát.")
+    elif by_hand:
+        print("LÁI BẰNG BÀN TAY: nhắm mắt -> bíp -> mở mắt, giơ bàn tay xòe và giữ yên -> bíp -> lái.")
+        print("Đưa tay trái/phải/lên/xuống. Nắm tay, hạ tay hoặc nghiến răng để dừng, Ctrl+C để thoát.")
+        if combos:
+            print("HOẶC sau tiếng bíp, KHÔNG giơ tay mà làm combo "
+                  "(B3 = chớp nhanh 3 cái, C = nghiến ngắn, H = nghiến giữ 2 giây):")
+            for name, command in combos.items():
+                print(f"  {name:8s} -> {command}")
+    else:
+        print("LÁI BẰNG ĐẦU: nhắm mắt -> bíp -> nghiến 1 cái -> giữ đầu thẳng 1 giây -> bíp -> lái.")
+        print("Nghiêng tai về vai (trái/phải), ngửa hoặc cúi. Nghiến 1 cái để dừng, Ctrl+C để thoát.")
     print("TAY SẼ CỬ ĐỘNG THẬT: phải có người đứng cạnh tay." if args.arm else
           "CHẾ ĐỘ TẬP: chỉ in hướng ra màn hình, không gửi gì tới tay.")
     if path:
         print(f"event log: {path}")
-    print("Thả lỏng hàm trong vài giây đầu.")
-    run_drive(source, imu or IMUSource(), two_key, AlphaDecoder(args.threshold),
+    if not args.no_eeg:
+        print("Thả lỏng hàm trong vài giây đầu.")
+    run_drive(source, imu, two_key, AlphaDecoder(threshold),
               build_detector(config), steering, link if args.arm else None, args.seconds,
               EventLog(path), drive["max_drive_s"], drive["level_timeout_s"],
-              int(config["replay"]["sample_rate_hz"]))
+              int(config["replay"]["sample_rate_hz"]), blinker=blinker)
     return 0
 
 
@@ -266,9 +310,19 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument("--no-log", action="store_true", help="do not write an event log")
 
     drive_parser = commands.add_parser(
-        "drive", help="steer the arm by tilting the head (practice only without --arm)")
+        "drive", help="steer the arm by head tilt or a hand (practice only without --arm)")
+    drive_parser.add_argument("--by", choices=["head", "hand"], default="head",
+                              help="head: tilt; hand: open hand in front of the webcam")
+    drive_parser.add_argument("--camera", type=int, default=0, help="webcam number for --by hand")
+    drive_parser.add_argument("--no-preview", action="store_true",
+                              help="do not open the camera window")
     drive_parser.add_argument("--config", required=True)
-    drive_parser.add_argument("--threshold", type=threshold_value, required=True,
+    drive_parser.add_argument("--combo", action="store_true",
+                              help="--by hand: blinks and clenches also run the [combo] commands")
+    drive_parser.add_argument("--no-eeg", action="store_true",
+                              help="--by hand without the headband: the camera alone starts and "
+                              "steers")
+    drive_parser.add_argument("--threshold", type=threshold_value,
                               help="alpha threshold from `calibrate`")
     drive_parser.add_argument("--arm", action="store_true",
                               help="move the real arm through Minh's API")

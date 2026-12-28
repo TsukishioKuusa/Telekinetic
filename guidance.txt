@@ -173,3 +173,34 @@ THỨ TỰ CHẠY MỘT BUỔI DEMO
    Hướng in ra bị ngược? Đổi swap_left_right hoặc swap_up_down thành true trong
    configs/dry_run.toml, mục [drive.steering].
    Tay thật: tay phải ĐỨNG THẲNG trước, có người đứng cạnh, rồi thêm --arm.
+
+12. LÁI TAY BẰNG BÀN TAY QUA WEBCAM (nhắm mắt để bật, bàn tay để lái)
+   CHỈ DÙNG CAMERA, không cần Muse (giơ bàn tay xòe 1 giây là bắt đầu lái, nắm tay là dừng):
+     Tập, robot đứng yên:  muse-mycobot drive --by hand --no-eeg --config configs/dry_run.toml
+     Robot cử động thật:   thêm --arm (robot đứng thẳng, có người đứng cạnh)
+     Chỉ một người đứng trước camera: tay của bất kỳ ai cũng có thể lái.
+   Cài một lần:  pip install -e ".[vision]"
+   Cần cửa sổ 1 (start_lsl.py) đang chạy, 4 kênh "Ổn định". Ngồi trước webcam.
+   Tập trước (KHÔNG gửi gì tới tay robot):
+     muse-mycobot drive --by hand --config configs/dry_run.toml --threshold 0.414
+   Cách làm:
+     1) Để tay dưới bàn. Nhắm mắt tới khi nghe bíp.
+     2) Mở mắt, giơ bàn tay XÒE trước camera và giữ yên khoảng 1 giây tới khi nghe bíp: ĐANG LÁI.
+     3) Đưa bàn tay ra ngoài vòng tròn: trái/phải -> đế xoay; xuống -> vươn ra trước và hạ;
+        lên -> dựng lại. Đưa tay về trong vòng tròn thì robot đứng yên. Đi xa hơn thì bước lớn hơn.
+     4) NẮM TAY để dừng. Hạ tay khỏi hình, nghiến răng hoặc hết 15 giây cũng dừng.
+   Bàn tay phải giơ lên SAU tiếng bíp; tay giơ sẵn từ trước không được tính.
+   Lần đầu macOS hỏi quyền camera: bấm cho phép, rồi chạy lại.
+   Mở nhầm camera iPhone? Thêm --camera 1. Không muốn cửa sổ hình: --no-preview.
+   Hình chỉ xử lý trong bộ nhớ, không lưu lại.
+   Tay thật: tay phải ĐỨNG THẲNG, dời màn hình ở gần, có người đứng cạnh, rồi thêm --arm.
+
+13. KẾT HỢP TẤT CẢ: SÓNG NÃO + BÀN TAY + COMBO
+   Tập:  muse-mycobot drive --by hand --combo --threshold 0.414 --config configs/dry_run.toml
+   Robot thật: thêm --arm (có người đứng cạnh)
+   Nhắm mắt tới khi nghe bíp, mở mắt, rồi chọn MỘT trong hai (trong 5 giây):
+     a) GIƠ bàn tay xòe, giữ yên -> bíp -> lái bằng bàn tay (mục 12).
+     b) KHÔNG giơ tay, làm combo chớp/nghiến (bảng ở mục 10) -> robot chạy động tác đó.
+   Thấy bàn tay trong hình thì combo bị bỏ qua. Combo sai thì làm lại được nếu còn thời gian.
+   Dừng: nghiến răng, hoặc nắm tay trước camera (dừng được cả combo đang chạy).
+   Sau combo "rest" (cụp xuống) phải làm "C C" (đứng thẳng) rồi mới lái bằng tay được.

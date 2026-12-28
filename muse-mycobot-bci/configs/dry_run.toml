@@ -60,6 +60,8 @@ warmup_s = 3.0             # baseline learned at the start: keep the jaw relaxed
 [drive]
 # `muse-mycobot drive`: tilt the head to move the arm, one small joint step at a time.
 max_drive_s = 15.0         # one drive ends after this long; close the eyes and clench for another
+hand_only_show_s = 1.0     # --no-eeg: the open hand must be held up this long to start
+hand_confirm_s = 5.0       # --by hand: time to open the eyes and show an open hand
 level_timeout_s = 6.0      # the head must be held still within this time after the clench
 
 [drive.steering]
@@ -73,6 +75,17 @@ swap_up_down = false
 # Joint and sign for a tilt to the left / chin up; the other way is the opposite sign.
 # range_deg: joint angles steering may reach. Joint 2 below 0 leans forward and down;
 # above 0 the arm would fall backwards, where the API cannot see obstacles.
+left = { joint = 1, sign = 1, range_deg = [-60, 60] }
+up = { joint = 2, sign = 1, range_deg = [-45, 2] }
+
+[drive.hand]
+# `muse-mycobot drive --by hand`: distances in hand lengths (wrist to middle knuckle, about 9 cm).
+dead_zone_hands = 0.6
+full_hands = 1.8           # distance that gives the largest step
+min_step_deg = 2.0
+max_step_deg = 5.0
+fist_s = 0.2               # a fist this long stops the drive
+stale_s = 0.5              # no hand in the picture for this long stops the drive
 left = { joint = 1, sign = 1, range_deg = [-60, 60] }
 up = { joint = 2, sign = 1, range_deg = [-45, 2] }
 

@@ -41,7 +41,8 @@ class KeyEvent:
 class TwoKeyGate:
     def __init__(self, gate: MotionGate, condition: Condition, confirm_window_s: float = 3.0,
                  commands: dict[str, str] | None = None, combo: ComboTracker | None = None,
-                 combo_max_s: float = 8.0):
+                 combo_max_s: float = 8.0, retry_unknown: bool = False):
+        """``retry_unknown``: a combo without a command does not use up the selection."""
         if not confirm_window_s > 0:
             raise ValueError("confirm_window_s must be positive")
         if Condition(condition) == Condition.COMBO and not commands:
@@ -49,6 +50,7 @@ class TwoKeyGate:
         self.commands = dict(commands or {})
         self.combo = combo or ComboTracker()
         self.combo_max_s = combo_max_s
+        self.retry_unknown = retry_unknown
         self._combo_seen = ""
         self.gate = gate
         self.condition = Condition(condition)
@@ -89,8 +91,11 @@ class TwoKeyGate:
             events.append(KeyEvent("GESTURE", so_far))
         done = self.combo.finished(now)
         if done is not None:
-            self._clear()
             command = self.commands.get(done)
+            if command is None and self.retry_unknown:
+                self.restart_combo(now)
+                return events + [KeyEvent("IGNORED", f"combo {done} has no command")]
+            self._clear()
             if command is None:
                 return events + [KeyEvent("IGNORED", f"combo {done} has no command")]
             return events + [KeyEvent("RUN", f"combo {done}", command)]
@@ -101,6 +106,18 @@ class TwoKeyGate:
             self._clear()
             return events + [KeyEvent("EXPIRED", "combo_too_long")]
         return events
+
+    def restart_combo(self, now: float) -> None:
+        """Forget the gestures so far; the selection stays open until its deadline."""
+        self.combo.start(now)
+        self._combo_seen = ""
+
+    def confirm(self, reason: str) -> list[KeyEvent]:
+        """Key 2 given outside the EEG (an open hand); needs a pending selection."""
+        if self.selected_at is None:
+            return []
+        self._clear()
+        return [KeyEvent("RUN", reason)]
 
     def check(self, now: float) -> list[KeyEvent]:
         """Call often: handles stream timeouts and expired selections."""

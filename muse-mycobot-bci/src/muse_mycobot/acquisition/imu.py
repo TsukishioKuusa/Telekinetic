@@ -11,7 +11,7 @@ class IMUSource:
         self._lsl = lsl
         self._inlet = None
 
-    def start(self, source_id: str) -> None:
+    def start(self, source_id: str, clock=None) -> None:
         lsl = self._lsl
         if lsl is None:
             import pylsl as lsl
@@ -30,6 +30,9 @@ class IMUSource:
         if not stamps:
             return None
         return np.asarray(stamps, float), np.asarray(values, float)[:, :3]
+
+    def show(self, steering, state: str) -> None:
+        pass  # nothing to preview
 
     def stop(self) -> None:
         inlet, self._inlet = self._inlet, None

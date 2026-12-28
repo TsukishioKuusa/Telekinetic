@@ -154,3 +154,11 @@ def test_a_stop_that_races_the_step_is_sent_again():
     link.move_joint(1, 3.0)
     assert wait_replies(link)[0]["status"] == "stopped"
     assert api.posts[-1] == {"op": "stop"}
+
+
+def test_a_finished_step_reports_the_measured_angles():
+    api = FakeApi()
+    link = make(lambda m, u, b, t: (lambda r: (r[0], r[1] | {"angles": [0, 7, 0, 0, 0, 0]}))(
+        api(m, u, b, t)))
+    link.move_joint(2, 3.0)
+    assert wait_replies(link)[0]["angles"] == [0, 7, 0, 0, 0, 0]

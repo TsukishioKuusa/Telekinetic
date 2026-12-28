@@ -32,8 +32,11 @@ class FakeIMU:
         self.source, self.poses, self.lost_after = source, poses, lost_after
         self.next = T0
 
-    def start(self, source_id):
+    def start(self, source_id, clock=None):
         self.source_id = source_id
+
+    def show(self, steering, state):
+        pass
 
     def stop(self):
         pass
@@ -50,24 +53,32 @@ class FakeIMU:
 
 
 class FakeArm:
-    def __init__(self, source, angles=(0,) * 6, step_s=1.0, status="done"):
-        self.source, self.start_angles, self.step_s, self.status = source, angles, step_s, status
+    def __init__(self, source, angles=(0,) * 6, step_s=1.0, status="done", overshoot=1.0):
+        self.source, self.step_s, self.status = source, step_s, status
         self.log, self.until, self.alive = [], None, True
+        self.real, self.overshoot = list(angles), overshoot
 
     def angles(self):
-        return list(self.start_angles)
+        return list(self.real)
 
     def move_joint(self, joint, delta):
+        self.real[joint - 1] += delta * self.overshoot
         assert self.until is None, "a step was sent before the last one finished"
         self.until = self.source.clock() + self.step_s
         self.log.append((round(self.source.clock() - T0, 2), joint, delta))
+        return True
+
+    def send(self, command):
+        assert self.until is None
+        self.until = self.source.clock() + 3.0
+        self.log.append((round(self.source.clock() - T0, 2), "run", command))
         return True
 
     def replies(self):
         if self.until is None or self.source.clock() < self.until:
             return []
         self.until = None
-        return [{"status": self.status, "reason": "x"}]
+        return [{"status": self.status, "reason": "x", "angles": list(self.real)}]
 
     def stop(self):
         self.until = None
@@ -78,7 +89,11 @@ class FakeArm:
 
     @property
     def steps(self):
-        return [e for e in self.log if e[1] != "stop"]
+        return [e for e in self.log if e[1] not in ("stop", "run")]
+
+    @property
+    def commands(self):
+        return [e[2] for e in self.log if e[1] == "run"]
 
     @property
     def stops(self):
@@ -213,3 +228,10 @@ def test_missing_acc_stream_says_what_to_restart():
             return []
     with pytest.raises(RuntimeError, match="restart muse-eeg/start_lsl.py"):
         IMUSource(lsl=Lsl).start("MuseX")
+
+
+def test_an_arm_that_overshoots_every_step_still_stays_near_its_range():
+    # as on 28/12: each step went further than asked, and adding up the steps missed it
+    _, arm, text = drive([(0, 0, 0), (12, 0, 30)], angles=(0, -14, 0, 0, 0, 0), overshoot=1.4)
+    assert len(arm.steps) >= 2 and "giới hạn" in text
+    assert arm.real[1] <= 2 + 0.4 * 5  # at most one step's overshoot

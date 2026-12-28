@@ -61,6 +61,7 @@ class ArmApiLink:
         self._cancel = threading.Event()
         self._seq = 0
         self._running: int | None = None
+        self._angles: list[float] | None = None  # measured after the latest step
         self.alive = True
         status, state = self._call("GET", "/state")
         if status != 200 or "busy" not in state:
@@ -75,7 +76,10 @@ class ArmApiLink:
 
     def _finish(self, seq: int, status: str, reason: str) -> None:
         self._running = None
-        self._replies.put({"seq": seq, "status": status, "reason": reason})
+        reply = {"seq": seq, "status": status, "reason": reason}
+        if status == "done" and self._angles:
+            reply["angles"] = self._angles
+        self._replies.put(reply)
 
     def _wait_idle(self) -> str | None:
         """Poll /state until the API is idle; return its message, or None on failure."""
@@ -85,6 +89,7 @@ class ArmApiLink:
             if status != 200:
                 return None
             if not state.get("busy"):
+                self._angles = state.get("angles")  # the API re-reads them before it is idle
                 return str(state.get("msg", ""))
             time.sleep(self.poll_s)
         return None

@@ -13,6 +13,7 @@ dependencies = ["numpy>=1.26"]
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 lsl = ["pylsl"]
+vision = ["mediapipe>=1.5"]
 
 [project.scripts]
 muse-mycobot = "muse_mycobot.cli:main"
