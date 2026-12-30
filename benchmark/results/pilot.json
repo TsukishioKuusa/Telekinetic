@@ -1,0 +1,6627 @@
+{
+ "keys": {
+  "P01": {
+   "clench_cues": 10,
+   "clench_found": 10,
+   "trials": 15,
+   "commands": 13,
+   "commands_veto": 13,
+   "key1_fired": 14,
+   "delay_s": 3.88671875,
+   "unintended": 1,
+   "unintended_veto": 1,
+   "minutes": 11.4765625,
+   "veto_free": 0.5208672439611954
+  },
+  "P02": {
+   "clench_cues": 10,
+   "clench_found": 10,
+   "trials": 15,
+   "commands": 14,
+   "commands_veto": 14,
+   "key1_fired": 14,
+   "delay_s": 3.28125,
+   "unintended": 3,
+   "unintended_veto": 1,
+   "minutes": 11.45625,
+   "veto_free": 0.7813517385076182
+  },
+  "P03": {
+   "clench_cues": 10,
+   "clench_found": 10,
+   "trials": 15,
+   "commands": 15,
+   "commands_veto": 15,
+   "key1_fired": 15,
+   "delay_s": 3.05859375,
+   "unintended": 4,
+   "unintended_veto": 1,
+   "minutes": 11.50078125,
+   "veto_free": 0.6423362416981377
+  },
+  "P04": {
+   "clench_cues": 10,
+   "clench_found": 7,
+   "trials": 15,
+   "commands": 13,
+   "commands_veto": 13,
+   "key1_fired": 15,
+   "delay_s": 3.078125,
+   "unintended": 3,
+   "unintended_veto": 1,
+   "minutes": 11.4421875,
+   "veto_free": 0.4067973175336936
+  }
+ },
+ "transfer": {
+  "P00": {
+   "windows": {
+    "closed": 220,
+    "still": 220,
+    "busy": 440
+   },
+   "alpha": {
+    "auroc_still": 0.9208471074380166,
+    "auroc_all": 0.9312121212121212,
+    "sensitivity": 0.5681818181818182,
+    "false_positive_rate": 0.0
+   },
+   "bands_lr": {
+    "auroc_still": 0.9006198347107438,
+    "auroc_all": 0.7740702479338843,
+    "sensitivity": 0.6954545454545454,
+    "false_positive_rate": 0.22575757575757577
+   },
+   "eegnet": {
+    "auroc_still": 0.911797520661157,
+    "auroc_all": 0.7612878787878787,
+    "sensitivity": 0.8,
+    "false_positive_rate": 0.4106060606060606
+   },
+   "ubm_lr": {
+    "auroc_still": 0.869586776859504,
+    "auroc_all": 0.6278994490358127,
+    "sensitivity": 0.11363636363636363,
+    "false_positive_rate": 0.07424242424242425
+   }
+  },
+  "P01": {
+   "windows": {
+    "closed": 154,
+    "still": 104,
+    "busy": 268
+   },
+   "alpha": {
+    "auroc_still": 0.9596653346653348,
+    "auroc_all": 0.9816017316017317,
+    "sensitivity": 0.7402597402597403,
+    "false_positive_rate": 0.010752688172043012,
+    "trials": 15,
+    "commands": 13,
+    "commands_veto": 13,
+    "key1_fired": 14,
+    "delay_s": 3.88671875,
+    "unintended": 1,
+    "unintended_veto": 1
+   },
+   "bands_lr": {
+    "auroc_still": 0.9463036963036963,
+    "auroc_all": 0.7853651724619466,
+    "sensitivity": 0.5974025974025974,
+    "false_positive_rate": 0.21236559139784947,
+    "trials": 15,
+    "commands": 9,
+    "commands_veto": 9,
+    "key1_fired": 9,
+    "delay_s": 3.8671875,
+    "unintended": 37,
+    "unintended_veto": 5
+   },
+   "eegnet": {
+    "auroc_still": 0.9714035964035964,
+    "auroc_all": 0.7595133361262394,
+    "sensitivity": 0.935064935064935,
+    "false_positive_rate": 0.4489247311827957,
+    "trials": 15,
+    "commands": 13,
+    "commands_veto": 13,
+    "key1_fired": 14,
+    "delay_s": 3.38671875,
+    "unintended": 48,
+    "unintended_veto": 12
+   },
+   "ubm_lr": {
+    "auroc_still": 0.8907967032967032,
+    "auroc_all": 0.877565982404692,
+    "sensitivity": 0.8246753246753247,
+    "false_positive_rate": 0.21236559139784947,
+    "trials": 15,
+    "commands": 13,
+    "commands_veto": 13,
+    "key1_fired": 13,
+    "delay_s": 0.46875,
+    "unintended": 42,
+    "unintended_veto": 7
+   }
+  },
+  "P02": {
+   "windows": {
+    "closed": 156,
+    "still": 104,
+    "busy": 268
+   },
+   "alpha": {
+    "auroc_still": 0.9055719921104537,
+    "auroc_all": 0.9225771987868762,
+    "sensitivity": 0.8589743589743589,
+    "false_positive_rate": 0.0,
+    "trials": 15,
+    "commands": 14,
+    "commands_veto": 14,
+    "key1_fired": 14,
+    "delay_s": 3.3359375,
+    "unintended": 0,
+    "unintended_veto": 0
+   },
+   "bands_lr": {
+    "auroc_still": 0.916913214990138,
+    "auroc_all": 0.8369175627240142,
+    "sensitivity": 0.5448717948717948,
+    "false_positive_rate": 0.11021505376344086,
+    "trials": 15,
+    "commands": 14,
+    "commands_veto": 14,
+    "key1_fired": 14,
+    "delay_s": 3.3359375,
+    "unintended": 10,
+    "unintended_veto": 2
+   },
+   "eegnet": {
+    "auroc_still": 0.9599975345167653,
+    "auroc_all": 0.9036393713813068,
+    "sensitivity": 0.8461538461538461,
+    "false_positive_rate": 0.1639784946236559,
+    "trials": 15,
+    "commands": 14,
+    "commands_veto": 14,
+    "key1_fired": 14,
+    "delay_s": 3.0078125,
+    "unintended": 3,
+    "unintended_veto": 0
+   },
+   "ubm_lr": {
+    "auroc_still": 0.8108974358974359,
+    "auroc_all": 0.8039874551971326,
+    "sensitivity": 0.5769230769230769,
+    "false_positive_rate": 0.13978494623655913,
+    "trials": 15,
+    "commands": 14,
+    "commands_veto": 14,
+    "key1_fired": 14,
+    "delay_s": 3.25390625,
+    "unintended": 2,
+    "unintended_veto": 2
+   }
+  },
+  "P03": {
+   "windows": {
+    "closed": 155,
+    "still": 104,
+    "busy": 268
+   },
+   "alpha": {
+    "auroc_still": 0.9640198511166254,
+    "auroc_all": 0.9713492889351371,
+    "sensitivity": 0.7419354838709677,
+    "false_positive_rate": 0.0,
+    "trials": 15,
+    "commands": 14,
+    "commands_veto": 14,
+    "key1_fired": 14,
+    "delay_s": 3.306640625,
+    "unintended": 1,
+    "unintended_veto": 1
+   },
+   "bands_lr": {
+    "auroc_still": 0.8816377171215881,
+    "auroc_all": 0.7911377037807839,
+    "sensitivity": 0.33548387096774196,
+    "false_positive_rate": 0.08333333333333333,
+    "trials": 15,
+    "commands": 6,
+    "commands_veto": 6,
+    "key1_fired": 7,
+    "delay_s": 3.0625,
+    "unintended": 15,
+    "unintended_veto": 2
+   },
+   "eegnet": {
+    "auroc_still": 0.9942928039702233,
+    "auroc_all": 0.8680020811654527,
+    "sensitivity": 0.7032258064516129,
+    "false_positive_rate": 0.17473118279569894,
+    "trials": 15,
+    "commands": 12,
+    "commands_veto": 12,
+    "key1_fired": 13,
+    "delay_s": 3.2421875,
+    "unintended": 18,
+    "unintended_veto": 5
+   },
+   "ubm_lr": {
+    "auroc_still": 0.447332506203474,
+    "auroc_all": 0.8328824141519251,
+    "sensitivity": 0.9548387096774194,
+    "false_positive_rate": 0.3682795698924731,
+    "trials": 15,
+    "commands": 15,
+    "commands_veto": 15,
+    "key1_fired": 15,
+    "delay_s": 0.33203125,
+    "unintended": 9,
+    "unintended_veto": 1
+   }
+  },
+  "P04": {
+   "windows": {
+    "closed": 149,
+    "still": 104,
+    "busy": 268
+   },
+   "alpha": {
+    "auroc_still": 0.8293107898812597,
+    "auroc_all": 0.878112145486036,
+    "sensitivity": 0.19463087248322147,
+    "false_positive_rate": 0.0,
+    "trials": 15,
+    "commands": 6,
+    "commands_veto": 6,
+    "key1_fired": 6,
+    "delay_s": 3.56640625,
+    "unintended": 0,
+    "unintended_veto": 0
+   },
+   "bands_lr": {
+    "auroc_still": 0.6563629323696438,
+    "auroc_all": 0.5678177094609224,
+    "sensitivity": 0.1342281879194631,
+    "false_positive_rate": 0.11827956989247312,
+    "trials": 15,
+    "commands": 5,
+    "commands_veto": 5,
+    "key1_fired": 7,
+    "delay_s": 3.078125,
+    "unintended": 6,
+    "unintended_veto": 0
+   },
+   "eegnet": {
+    "auroc_still": 0.6664300464636036,
+    "auroc_all": 0.47113372302807244,
+    "sensitivity": 0.2080536912751678,
+    "false_positive_rate": 0.2903225806451613,
+    "trials": 15,
+    "commands": 8,
+    "commands_veto": 8,
+    "key1_fired": 8,
+    "delay_s": 3.9375,
+    "unintended": 19,
+    "unintended_veto": 14
+   },
+   "ubm_lr": {
+    "auroc_still": 0.3821631388745483,
+    "auroc_all": 0.7334199321642492,
+    "sensitivity": 0.8322147651006712,
+    "false_positive_rate": 0.5161290322580645,
+    "trials": 15,
+    "commands": 9,
+    "commands_veto": 9,
+    "key1_fired": 11,
+    "delay_s": 0.3203125,
+    "unintended": 7,
+    "unintended_veto": 1
+   }
+  }
+ },
+ "within": {
+  "P01": {
+   "systems": {
+    "EEGNet + cổng (pipeline)": {
+     "balanced_accuracy": 0.8852216748768473,
+     "coverage": 0.984375,
+     "accuracy_when_guessing": 0.8999999999999999,
+     "segments": 64,
+     "false_per_min": 0.6642066420664207,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 2.278481012658228,
+      "talk": 0.0,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3166666666666667,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6956521739130435,
+     "median_delay_s": 4.729191695805639,
+     "matched_false_per_min": 0.0,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 0.6642066420664207,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 0.6642066420664207,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 0.6642066420664207,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 0.6642066420664207,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 0.6642066420664207,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 0.6642066420664207,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.44280442804428044,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.44280442804428044,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.44280442804428044,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.0,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.0,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.0,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.43478260869565216
+      }
+     ]
+    },
+    "ShallowConvNet + cổng": {
+     "balanced_accuracy": 0.7990147783251231,
+     "coverage": 0.984375,
+     "accuracy_when_guessing": 0.8107142857142857,
+     "segments": 64,
+     "false_per_min": 0.8856088560885609,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 3.037974683544304,
+      "talk": 0.0,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3166666666666667,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6521739130434783,
+     "median_delay_s": 4.814154653809965,
+     "matched_false_per_min": 0.8856088560885609,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.44280442804428044,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.22140221402214022,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.22140221402214022,
+       "hit_rate": 0.43478260869565216
+      }
+     ]
+    },
+    "PSD 8-12 Hz + LDA + cổng": {
+     "balanced_accuracy": 0.9684729064039409,
+     "coverage": 0.984375,
+     "accuracy_when_guessing": 0.9857142857142858,
+     "segments": 64,
+     "false_per_min": 0.22140221402214022,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 0.759493670886076,
+      "talk": 0.0,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3166666666666667,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6956521739130435,
+     "median_delay_s": 4.729191695805639,
+     "matched_false_per_min": 0.0,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 0.22140221402214022,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 0.22140221402214022,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 0.22140221402214022,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 0.22140221402214022,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 0.22140221402214022,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 0.22140221402214022,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.22140221402214022,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.0,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.0,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.0,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.0,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.0,
+       "hit_rate": 0.34782608695652173
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.2608695652173913
+      }
+     ]
+    },
+    "EEGNet, không cổng": {
+     "balanced_accuracy": 0.9167487684729063,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.9167487684729063,
+     "segments": 64,
+     "false_per_min": 2.878228782287823,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 6.428571428571429,
+      "free": 5.172413793103448,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 0.759493670886076,
+      "talk": 4.285714285714286,
+      "yawn": 4.285714285714286
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3166666666666667,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6956521739130435,
+     "median_delay_s": 4.729191695805639,
+     "matched_false_per_min": 1.1070110701107012,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 3.321033210332103,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 3.321033210332103,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 3.321033210332103,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 3.321033210332103,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 3.0996309963099633,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.878228782287823,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.4354243542435423,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.7712177121771218,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.7712177121771218,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.5498154981549817,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.5498154981549817,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.44280442804428044,
+       "hit_rate": 0.4782608695652174
+      }
+     ]
+    },
+    "Baseline Muse (5 dải tần thô + LDA)": {
+     "balanced_accuracy": 0.8822660098522168,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8822660098522168,
+     "segments": 64,
+     "false_per_min": 4.206642066420664,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 4.285714285714286,
+      "free": 6.206896551724138,
+      "head": 0.0,
+      "jaw": 2.0,
+      "rest": 3.037974683544304,
+      "talk": 6.428571428571429,
+      "yawn": 6.428571428571429
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3166666666666667,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6956521739130435,
+     "median_delay_s": 4.729191695805639,
+     "matched_false_per_min": 3.0996309963099633,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 4.870848708487085,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 4.870848708487085,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 4.870848708487085,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 4.870848708487085,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 4.649446494464945,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 4.206642066420664,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 4.206642066420664,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 3.985239852398524,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 3.5424354243542435,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 3.0996309963099633,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 2.878228782287823,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.992619926199262,
+       "hit_rate": 0.43478260869565216
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.7712177121771218,
+       "hit_rate": 0.30434782608695654
+      }
+     ]
+    },
+    "Đối chứng: chỉ mắt, cơ, chuyển động": {
+     "balanced_accuracy": 0.7586206896551724,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.7586206896551724,
+     "segments": 64,
+     "false_per_min": 2.4354243542435423,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 4.137931034482759,
+      "head": 0.0,
+      "jaw": 4.0,
+      "rest": 3.79746835443038,
+      "talk": 0.0,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3166666666666667,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.7391304347826086,
+     "median_delay_s": 4.736767017282546,
+     "matched_false_per_min": 1.5498154981549817,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 3.321033210332103,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 3.321033210332103,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 3.321033210332103,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 3.321033210332103,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 3.0996309963099633,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.4354243542435423,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.992619926199262,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.5498154981549817,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.5498154981549817,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.3284132841328413,
+       "hit_rate": 0.43478260869565216
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.391304347826087
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.17391304347826086
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.08695652173913043
+      }
+     ]
+    },
+    "UBM + LDA + cổng": {
+     "balanced_accuracy": 0.8305418719211823,
+     "coverage": 0.984375,
+     "accuracy_when_guessing": 0.8428571428571429,
+     "segments": 64,
+     "false_per_min": 1.1070110701107012,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 3.79746835443038,
+      "talk": 0.0,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3166666666666667,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.7391304347826086,
+     "median_delay_s": 4.736767017282546,
+     "matched_false_per_min": 0.6642066420664207,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.6642066420664207,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.6642066420664207,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.6642066420664207,
+       "hit_rate": 0.6521739130434783
+      }
+     ]
+    },
+    "UBM + logistic + cổng": {
+     "balanced_accuracy": 0.7960591133004926,
+     "coverage": 0.984375,
+     "accuracy_when_guessing": 0.8071428571428572,
+     "segments": 64,
+     "false_per_min": 1.1070110701107012,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 3.79746835443038,
+      "talk": 0.0,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3166666666666667,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6956521739130435,
+     "median_delay_s": 4.729191695805639,
+     "matched_false_per_min": 0.0,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.6642066420664207,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.6642066420664207,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.6642066420664207,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.44280442804428044,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.44280442804428044,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.0,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.4782608695652174
+      }
+     ]
+    },
+    "UBM 2 s cuối + LDA + cổng": {
+     "balanced_accuracy": 0.8620689655172413,
+     "coverage": 0.984375,
+     "accuracy_when_guessing": 0.875,
+     "segments": 64,
+     "false_per_min": 1.1070110701107012,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 3.79746835443038,
+      "talk": 0.0,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3166666666666667,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.7391304347826086,
+     "median_delay_s": 4.736767017282546,
+     "matched_false_per_min": 0.8856088560885609,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6521739130434783
+      }
+     ]
+    },
+    "UBM 2 s cuối + logistic + cổng": {
+     "balanced_accuracy": 0.8103448275862069,
+     "coverage": 0.984375,
+     "accuracy_when_guessing": 0.8214285714285714,
+     "segments": 64,
+     "false_per_min": 1.1070110701107012,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 3.79746835443038,
+      "talk": 0.0,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3166666666666667,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6956521739130435,
+     "median_delay_s": 4.729191695805639,
+     "matched_false_per_min": 0.22140221402214022,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.1070110701107012,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.8856088560885609,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.6642066420664207,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.6642066420664207,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.22140221402214022,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.22140221402214022,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.22140221402214022,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.43478260869565216
+      }
+     ]
+    },
+    "UBM + LDA, không cổng": {
+     "balanced_accuracy": 0.8305418719211823,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8305418719211823,
+     "segments": 64,
+     "false_per_min": 3.985239852398524,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 2.142857142857143,
+      "free": 5.172413793103448,
+      "head": 0.0,
+      "jaw": 6.0,
+      "rest": 3.79746835443038,
+      "talk": 2.142857142857143,
+      "yawn": 6.428571428571429
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3166666666666667,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.7391304347826086,
+     "median_delay_s": 4.736767017282546,
+     "matched_false_per_min": 1.992619926199262,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 4.206642066420664,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 4.206642066420664,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 4.206642066420664,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 4.206642066420664,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 3.985239852398524,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 3.985239852398524,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 3.5424354243542435,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 3.0996309963099633,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 2.6568265682656826,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 2.6568265682656826,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 2.2140221402214024,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 2.2140221402214024,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.992619926199262,
+       "hit_rate": 0.6521739130434783
+      }
+     ]
+    },
+    "Baseline Muse, cùng ngữ cảnh": {
+     "balanced_accuracy": 0.8305418719211823,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8305418719211823,
+     "segments": 64,
+     "false_per_min": 4.428044280442805,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 6.428571428571429,
+      "free": 7.241379310344827,
+      "head": 0.0,
+      "jaw": 2.0,
+      "rest": 2.278481012658228,
+      "talk": 6.428571428571429,
+      "yawn": 6.428571428571429
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3166666666666667,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6956521739130435,
+     "median_delay_s": 4.729191695805639,
+     "matched_false_per_min": 3.985239852398524,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 4.649446494464945,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 4.649446494464945,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 4.649446494464945,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 4.649446494464945,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 4.649446494464945,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 4.428044280442805,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 4.428044280442805,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 4.428044280442805,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 4.206642066420664,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 4.206642066420664,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 4.206642066420664,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 3.985239852398524,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 3.985239852398524,
+       "hit_rate": 0.6086956521739131
+      }
+     ]
+    },
+    "Đối chứng, cùng ngữ cảnh": {
+     "balanced_accuracy": 0.8275862068965517,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8275862068965517,
+     "segments": 64,
+     "false_per_min": 2.2140221402214024,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 4.137931034482759,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 3.037974683544304,
+      "talk": 2.142857142857143,
+      "yawn": 2.142857142857143
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3166666666666667,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.7391304347826086,
+     "median_delay_s": 4.736767017282546,
+     "matched_false_per_min": 1.5498154981549817,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 2.4354243542435423,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 2.4354243542435423,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 2.4354243542435423,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 2.4354243542435423,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.4354243542435423,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.2140221402214024,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.992619926199262,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.992619926199262,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.992619926199262,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.992619926199262,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.7712177121771218,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.5498154981549817,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.5498154981549817,
+       "hit_rate": 0.43478260869565216
+      }
+     ]
+    }
+   },
+   "windows": 788,
+   "folds": 5,
+   "warnings": [],
+   "session": "volunteer_20261228_113118"
+  },
+  "P02": {
+   "systems": {
+    "EEGNet + cổng (pipeline)": {
+     "balanced_accuracy": 0.9399014778325123,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.9399014778325123,
+     "segments": 64,
+     "false_per_min": 0.6691449814126395,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 0.0,
+      "talk": 2.142857142857143,
+      "yawn": 4.285714285714286
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.2833333333333334,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6086956521739131,
+     "median_delay_s": 4.825520607642829,
+     "matched_false_per_min": 0.22304832713754646,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 0.8921933085501859,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 0.8921933085501859,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 0.8921933085501859,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 0.8921933085501859,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 0.8921933085501859,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 0.6691449814126395,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.6691449814126395,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.44609665427509293,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.44609665427509293,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.44609665427509293,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.44609665427509293,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.22304832713754646,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.22304832713754646,
+       "hit_rate": 0.5217391304347826
+      }
+     ]
+    },
+    "ShallowConvNet + cổng": {
+     "balanced_accuracy": 0.9054187192118226,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.9054187192118226,
+     "segments": 64,
+     "false_per_min": 1.1152416356877324,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 1.5584415584415583,
+      "talk": 2.142857142857143,
+      "yawn": 4.285714285714286
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.2833333333333334,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6086956521739131,
+     "median_delay_s": 4.825520607642829,
+     "matched_false_per_min": 0.0,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.8921933085501859,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.6691449814126395,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.6691449814126395,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.22304832713754646,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.5652173913043478
+      }
+     ]
+    },
+    "PSD 8-12 Hz + LDA + cổng": {
+     "balanced_accuracy": 0.8881773399014778,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8881773399014778,
+     "segments": 64,
+     "false_per_min": 1.1152416356877324,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 1.5584415584415583,
+      "talk": 2.142857142857143,
+      "yawn": 4.285714285714286
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.2833333333333334,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6086956521739131,
+     "median_delay_s": 4.825520607642829,
+     "matched_false_per_min": 0.8921933085501859,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.8921933085501859,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.8921933085501859,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.8921933085501859,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.8921933085501859,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.44609665427509293,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.22304832713754646,
+       "hit_rate": 0.391304347826087
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.30434782608695654
+      }
+     ]
+    },
+    "EEGNet, không cổng": {
+     "balanced_accuracy": 0.8911330049261084,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8911330049261084,
+     "segments": 64,
+     "false_per_min": 2.899628252788104,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 6.428571428571429,
+      "free": 2.0689655172413794,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 1.5584415584415583,
+      "talk": 6.428571428571429,
+      "yawn": 6.428571428571429
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.2833333333333334,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6956521739130435,
+     "median_delay_s": 4.809862771537155,
+     "matched_false_per_min": 1.338289962825279,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 3.1226765799256504,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 3.1226765799256504,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 3.1226765799256504,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 3.1226765799256504,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.899628252788104,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.899628252788104,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.899628252788104,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 2.453531598513011,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.7843866171003717,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.7843866171003717,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.6086956521739131
+      }
+     ]
+    },
+    "Baseline Muse (5 dải tần thô + LDA)": {
+     "balanced_accuracy": 0.8911330049261084,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8911330049261084,
+     "segments": 64,
+     "false_per_min": 1.338289962825279,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 2.142857142857143,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 1.5584415584415583,
+      "talk": 0.0,
+      "yawn": 6.428571428571429
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.2833333333333334,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6521739130434783,
+     "median_delay_s": 4.816243230365217,
+     "matched_false_per_min": 0.44609665427509293,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.6691449814126395,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.44609665427509293,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.44609665427509293,
+       "hit_rate": 0.5652173913043478
+      }
+     ]
+    },
+    "Đối chứng: chỉ mắt, cơ, chuyển động": {
+     "balanced_accuracy": 0.6990147783251232,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.6990147783251232,
+     "segments": 64,
+     "false_per_min": 2.2304832713754648,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 4.285714285714286,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 2.0,
+      "rest": 1.5584415584415583,
+      "talk": 4.285714285714286,
+      "yawn": 6.428571428571429
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.2833333333333334,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6086956521739131,
+     "median_delay_s": 4.825520607642829,
+     "matched_false_per_min": 1.5613382899628252,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 2.899628252788104,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 2.899628252788104,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 2.899628252788104,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 2.899628252788104,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.676579925650558,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.2304832713754648,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.2304832713754648,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.34782608695652173
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.21739130434782608
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.8921933085501859,
+       "hit_rate": 0.13043478260869565
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.8921933085501859,
+       "hit_rate": 0.043478260869565216
+      }
+     ]
+    },
+    "UBM + LDA + cổng": {
+     "balanced_accuracy": 0.7591133004926109,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.7591133004926109,
+     "segments": 64,
+     "false_per_min": 1.5613382899628252,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 2.3376623376623376,
+      "talk": 4.285714285714286,
+      "yawn": 4.285714285714286
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.2833333333333334,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.5652173913043478,
+     "median_delay_s": 4.834797984920442,
+     "matched_false_per_min": 1.5613382899628252,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.4782608695652174
+      }
+     ]
+    },
+    "UBM + logistic + cổng": {
+     "balanced_accuracy": 0.8049261083743842,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8049261083743842,
+     "segments": 64,
+     "false_per_min": 1.338289962825279,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 1.5584415584415583,
+      "talk": 4.285714285714286,
+      "yawn": 4.285714285714286
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.2833333333333334,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.5652173913043478,
+     "median_delay_s": 4.816243230365217,
+     "matched_false_per_min": 1.338289962825279,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.4782608695652174
+      }
+     ]
+    },
+    "UBM 2 s cuối + LDA + cổng": {
+     "balanced_accuracy": 0.7733990147783252,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.7733990147783252,
+     "segments": 64,
+     "false_per_min": 1.5613382899628252,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 2.3376623376623376,
+      "talk": 4.285714285714286,
+      "yawn": 4.285714285714286
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.2833333333333334,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6086956521739131,
+     "median_delay_s": 4.84471300104633,
+     "matched_false_per_min": 1.5613382899628252,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.4782608695652174
+      }
+     ]
+    },
+    "UBM 2 s cuối + logistic + cổng": {
+     "balanced_accuracy": 0.8019704433497536,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8019704433497536,
+     "segments": 64,
+     "false_per_min": 1.5613382899628252,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 2.3376623376623376,
+      "talk": 4.285714285714286,
+      "yawn": 4.285714285714286
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.2833333333333334,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6086956521739131,
+     "median_delay_s": 4.825520607642829,
+     "matched_false_per_min": 1.1152416356877324,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.1152416356877324,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.8921933085501859,
+       "hit_rate": 0.4782608695652174
+      }
+     ]
+    },
+    "UBM + LDA, không cổng": {
+     "balanced_accuracy": 0.7763546798029557,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.7763546798029557,
+     "segments": 64,
+     "false_per_min": 3.345724907063197,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 6.428571428571429,
+      "free": 2.0689655172413794,
+      "head": 0.0,
+      "jaw": 2.0,
+      "rest": 2.3376623376623376,
+      "talk": 6.428571428571429,
+      "yawn": 6.428571428571429
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.2833333333333334,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6086956521739131,
+     "median_delay_s": 4.825520607642829,
+     "matched_false_per_min": 2.899628252788104,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 3.345724907063197,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 3.345724907063197,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 3.345724907063197,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 3.345724907063197,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 3.345724907063197,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 3.345724907063197,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 3.345724907063197,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 3.345724907063197,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 3.345724907063197,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 3.345724907063197,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 3.1226765799256504,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 2.899628252788104,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 2.899628252788104,
+       "hit_rate": 0.5652173913043478
+      }
+     ]
+    },
+    "Baseline Muse, cùng ngữ cảnh": {
+     "balanced_accuracy": 0.8394088669950739,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8394088669950739,
+     "segments": 64,
+     "false_per_min": 1.338289962825279,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 2.0,
+      "rest": 1.5584415584415583,
+      "talk": 0.0,
+      "yawn": 6.428571428571429
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.2833333333333334,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6521739130434783,
+     "median_delay_s": 4.816243230365217,
+     "matched_false_per_min": 1.338289962825279,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.5613382899628252,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.6086956521739131
+      }
+     ]
+    },
+    "Đối chứng, cùng ngữ cảnh": {
+     "balanced_accuracy": 0.7073891625615764,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.7073891625615764,
+     "segments": 64,
+     "false_per_min": 3.1226765799256504,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 2.142857142857143,
+      "free": 3.103448275862069,
+      "head": 0.0,
+      "jaw": 6.0,
+      "rest": 2.3376623376623376,
+      "talk": 2.142857142857143,
+      "yawn": 6.428571428571429
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.2833333333333334,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6086956521739131,
+     "median_delay_s": 4.825520607642829,
+     "matched_false_per_min": 1.338289962825279,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 3.7918215613382897,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 3.7918215613382897,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 3.7918215613382897,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 3.7918215613382897,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 3.345724907063197,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 3.1226765799256504,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.899628252788104,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 2.2304832713754648,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 2.2304832713754648,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 2.007434944237918,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.338289962825279,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.8921933085501859,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.8921933085501859,
+       "hit_rate": 0.391304347826087
+      }
+     ]
+    }
+   },
+   "windows": 786,
+   "folds": 5,
+   "warnings": [
+    "Cắn hàm không rõ (nghỉ 10 µV, cắn 6 µV). Chỉnh TP9/TP10 sát da rồi hiệu chuẩn lại.",
+    "Cử động đầu không khác lúc ngồi yên. Kiểm tra luồng ACC/GYRO."
+   ],
+   "session": "volunteer_20261228_115113"
+  },
+  "P03": {
+   "systems": {
+    "EEGNet + cổng (pipeline)": {
+     "balanced_accuracy": 0.8881773399014778,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8881773399014778,
+     "segments": 64,
+     "false_per_min": 1.1029411764705883,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 4.285714285714286,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 0.75,
+      "talk": 2.142857142857143,
+      "yawn": 2.142857142857143
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3333333333333333,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6956521739130435,
+     "median_delay_s": 4.7102083982899785,
+     "matched_false_per_min": 0.4411764705882353,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.5441176470588236,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.5441176470588236,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.5441176470588236,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.5441176470588236,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.1029411764705883,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.1029411764705883,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.1029411764705883,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.4411764705882353,
+       "hit_rate": 0.5217391304347826
+      }
+     ]
+    },
+    "ShallowConvNet + cổng": {
+     "balanced_accuracy": 0.9226600985221675,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.9226600985221675,
+     "segments": 64,
+     "false_per_min": 0.6617647058823529,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 4.285714285714286,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 0.0,
+      "talk": 0.0,
+      "yawn": 2.142857142857143
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3333333333333333,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6956521739130435,
+     "median_delay_s": 4.7102083982899785,
+     "matched_false_per_min": 0.4411764705882353,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.4411764705882353,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.4411764705882353,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.4411764705882353,
+       "hit_rate": 0.43478260869565216
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.22058823529411764,
+       "hit_rate": 0.43478260869565216
+      }
+     ]
+    },
+    "PSD 8-12 Hz + LDA + cổng": {
+     "balanced_accuracy": 0.9256157635467981,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.9256157635467981,
+     "segments": 64,
+     "false_per_min": 1.1029411764705883,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 4.285714285714286,
+      "free": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 0.75,
+      "talk": 4.285714285714286,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3333333333333333,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6521739130434783,
+     "median_delay_s": 4.74207032751292,
+     "matched_false_per_min": 0.8823529411764706,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.3235294117647058,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.3235294117647058,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.3235294117647058,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.3235294117647058,
+       "hit_rate": 0.7391304347826086
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.3235294117647058,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.1029411764705883,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.43478260869565216
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.30434782608695654
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.22058823529411764,
+       "hit_rate": 0.21739130434782608
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.22058823529411764,
+       "hit_rate": 0.13043478260869565
+      }
+     ]
+    },
+    "EEGNet, không cổng": {
+     "balanced_accuracy": 0.8852216748768473,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8852216748768473,
+     "segments": 64,
+     "false_per_min": 2.4264705882352944,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 6.428571428571429,
+      "free": 4.137931034482759,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 0.0,
+      "talk": 2.142857142857143,
+      "yawn": 6.428571428571429
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3333333333333333,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6956521739130435,
+     "median_delay_s": 4.7102083982899785,
+     "matched_false_per_min": 1.1029411764705883,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 3.308823529411765,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 3.308823529411765,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 3.308823529411765,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 3.308823529411765,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.6470588235294117,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.4264705882352944,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.2058823529411766,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.7647058823529411,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.7647058823529411,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.7647058823529411,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.1029411764705883,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.43478260869565216
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.4411764705882353,
+       "hit_rate": 0.43478260869565216
+      }
+     ]
+    },
+    "Baseline Muse (5 dải tần thô + LDA)": {
+     "balanced_accuracy": 0.9256157635467981,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.9256157635467981,
+     "segments": 64,
+     "false_per_min": 0.6617647058823529,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 2.142857142857143,
+      "free": 2.0689655172413794,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 0.0,
+      "talk": 0.0,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3333333333333333,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6521739130434783,
+     "median_delay_s": 4.703869117423892,
+     "matched_false_per_min": 0.0,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 0.6617647058823529,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.22058823529411764,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.0,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.0,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.0,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.0,
+       "hit_rate": 0.391304347826087
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.0,
+       "hit_rate": 0.2608695652173913
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.13043478260869565
+      }
+     ]
+    },
+    "Đối chứng: chỉ mắt, cơ, chuyển động": {
+     "balanced_accuracy": 0.5211822660098522,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.5211822660098522,
+     "segments": 64,
+     "false_per_min": 4.632352941176471,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 6.428571428571429,
+      "free": 6.206896551724138,
+      "head": 0.0,
+      "jaw": 8.0,
+      "rest": 3.75,
+      "talk": 4.285714285714286,
+      "yawn": 2.142857142857143
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3333333333333333,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.5652173913043478,
+     "median_delay_s": 4.703869117423892,
+     "matched_false_per_min": 4.632352941176471,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 5.294117647058823,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 5.294117647058823,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 5.294117647058823,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 5.294117647058823,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 4.852941176470589,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 4.632352941176471,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 3.75,
+       "hit_rate": 0.43478260869565216
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 2.8676470588235294,
+       "hit_rate": 0.391304347826087
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 2.4264705882352944,
+       "hit_rate": 0.34782608695652173
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 2.2058823529411766,
+       "hit_rate": 0.30434782608695654
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.9852941176470589,
+       "hit_rate": 0.30434782608695654
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.5441176470588236,
+       "hit_rate": 0.17391304347826086
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.1029411764705883,
+       "hit_rate": 0.043478260869565216
+      }
+     ]
+    },
+    "UBM + LDA + cổng": {
+     "balanced_accuracy": 0.8650246305418718,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8650246305418718,
+     "segments": 64,
+     "false_per_min": 2.2058823529411766,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 4.285714285714286,
+      "free": 1.0344827586206897,
+      "head": 0.0,
+      "jaw": 6.0,
+      "rest": 1.5,
+      "talk": 2.142857142857143,
+      "yawn": 2.142857142857143
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3333333333333333,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6521739130434783,
+     "median_delay_s": 4.703869117423892,
+     "matched_false_per_min": 1.7647058823529411,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 2.4264705882352944,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 2.4264705882352944,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 2.4264705882352944,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 2.4264705882352944,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.4264705882352944,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.2058823529411766,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.2058823529411766,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 2.2058823529411766,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 2.2058823529411766,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 2.2058823529411766,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 2.2058823529411766,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.9852941176470589,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.7647058823529411,
+       "hit_rate": 0.6086956521739131
+      }
+     ]
+    },
+    "UBM + logistic + cổng": {
+     "balanced_accuracy": 0.8192118226600985,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8192118226600985,
+     "segments": 64,
+     "false_per_min": 2.2058823529411766,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 4.285714285714286,
+      "free": 1.0344827586206897,
+      "head": 0.0,
+      "jaw": 6.0,
+      "rest": 1.5,
+      "talk": 2.142857142857143,
+      "yawn": 2.142857142857143
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3333333333333333,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6086956521739131,
+     "median_delay_s": 4.674081475008279,
+     "matched_false_per_min": 0.8823529411764706,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 2.6470588235294117,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 2.6470588235294117,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 2.6470588235294117,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 2.6470588235294117,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.4264705882352944,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.2058823529411766,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.9852941176470589,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.9852941176470589,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.7647058823529411,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.3235294117647058,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.3235294117647058,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.1029411764705883,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.5217391304347826
+      }
+     ]
+    },
+    "UBM 2 s cuối + LDA + cổng": {
+     "balanced_accuracy": 0.8995073891625616,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8995073891625616,
+     "segments": 64,
+     "false_per_min": 2.6470588235294117,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 4.285714285714286,
+      "free": 1.0344827586206897,
+      "head": 0.0,
+      "jaw": 8.0,
+      "rest": 1.5,
+      "talk": 4.285714285714286,
+      "yawn": 2.142857142857143
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3333333333333333,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6956521739130435,
+     "median_delay_s": 4.7102083982899785,
+     "matched_false_per_min": 1.7647058823529411,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 2.6470588235294117,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 2.6470588235294117,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 2.6470588235294117,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 2.6470588235294117,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.6470588235294117,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.6470588235294117,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.4264705882352944,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.9852941176470589,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.9852941176470589,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.9852941176470589,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.9852941176470589,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.9852941176470589,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.7647058823529411,
+       "hit_rate": 0.5217391304347826
+      }
+     ]
+    },
+    "UBM 2 s cuối + logistic + cổng": {
+     "balanced_accuracy": 0.822167487684729,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.822167487684729,
+     "segments": 64,
+     "false_per_min": 2.2058823529411766,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 4.285714285714286,
+      "free": 1.0344827586206897,
+      "head": 0.0,
+      "jaw": 6.0,
+      "rest": 1.5,
+      "talk": 2.142857142857143,
+      "yawn": 2.142857142857143
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3333333333333333,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6521739130434783,
+     "median_delay_s": 4.703869117423892,
+     "matched_false_per_min": 0.22058823529411764,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 2.8676470588235294,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 2.8676470588235294,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 2.8676470588235294,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 2.8676470588235294,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.4264705882352944,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.2058823529411766,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.2058823529411766,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.5441176470588236,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.1029411764705883,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.1029411764705883,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.1029411764705883,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.1029411764705883,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.22058823529411764,
+       "hit_rate": 0.5217391304347826
+      }
+     ]
+    },
+    "UBM + LDA, không cổng": {
+     "balanced_accuracy": 0.8679802955665025,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8679802955665025,
+     "segments": 64,
+     "false_per_min": 4.852941176470589,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 6.428571428571429,
+      "free": 7.241379310344827,
+      "head": 0.0,
+      "jaw": 10.0,
+      "rest": 1.5,
+      "talk": 4.285714285714286,
+      "yawn": 6.428571428571429
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3333333333333333,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6521739130434783,
+     "median_delay_s": 4.703869117423892,
+     "matched_false_per_min": 3.5294117647058822,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 4.852941176470589,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 4.852941176470589,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 4.852941176470589,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 4.852941176470589,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 4.852941176470589,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 4.852941176470589,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 4.411764705882353,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 4.411764705882353,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 4.411764705882353,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 4.411764705882353,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 4.1911764705882355,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 3.9705882352941178,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 3.5294117647058822,
+       "hit_rate": 0.5652173913043478
+      }
+     ]
+    },
+    "Baseline Muse, cùng ngữ cảnh": {
+     "balanced_accuracy": 0.9399014778325123,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.9399014778325123,
+     "segments": 64,
+     "false_per_min": 0.4411764705882353,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 1.0344827586206897,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 0.0,
+      "talk": 0.0,
+      "yawn": 2.142857142857143
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3333333333333333,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6956521739130435,
+     "median_delay_s": 4.7102083982899785,
+     "matched_false_per_min": 0.0,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 0.8823529411764706,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 0.4411764705882353,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.4411764705882353,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.4411764705882353,
+       "hit_rate": 0.6956521739130435
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.4411764705882353,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.22058823529411764,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.22058823529411764,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.0,
+       "hit_rate": 0.6521739130434783
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.6521739130434783
+      }
+     ]
+    },
+    "Đối chứng, cùng ngữ cảnh": {
+     "balanced_accuracy": 0.5669950738916256,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.5669950738916256,
+     "segments": 64,
+     "false_per_min": 4.1911764705882355,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 5.172413793103448,
+      "head": 0.0,
+      "jaw": 12.0,
+      "rest": 3.75,
+      "talk": 4.285714285714286,
+      "yawn": 2.142857142857143
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.3333333333333333,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.5217391304347826,
+     "median_delay_s": 4.674081475008279,
+     "matched_false_per_min": 4.1911764705882355,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 4.852941176470589,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 4.852941176470589,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 4.852941176470589,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 4.852941176470589,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 4.852941176470589,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 4.1911764705882355,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 4.1911764705882355,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 4.1911764705882355,
+       "hit_rate": 0.43478260869565216
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 3.9705882352941178,
+       "hit_rate": 0.43478260869565216
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 3.5294117647058822,
+       "hit_rate": 0.43478260869565216
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 2.6470588235294117,
+       "hit_rate": 0.34782608695652173
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.9852941176470589,
+       "hit_rate": 0.30434782608695654
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.3235294117647058,
+       "hit_rate": 0.21739130434782608
+      }
+     ]
+    }
+   },
+   "windows": 791,
+   "folds": 5,
+   "warnings": [
+    "Cắn hàm không rõ (nghỉ 9 µV, cắn 7 µV). Chỉnh TP9/TP10 sát da rồi hiệu chuẩn lại."
+   ],
+   "session": "volunteer_20261229_111311"
+  },
+  "P04": {
+   "systems": {
+    "EEGNet + cổng (pipeline)": {
+     "balanced_accuracy": 0.7502463054187192,
+     "coverage": 0.96875,
+     "accuracy_when_guessing": 0.771957671957672,
+     "segments": 64,
+     "false_per_min": 2.430939226519337,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 2.0689655172413794,
+      "head": 0.0,
+      "jaw": 6.0,
+      "rest": 2.2641509433962264,
+      "talk": 6.428571428571429,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.325,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.5652173913043478,
+     "median_delay_s": 4.867071498185396,
+     "matched_false_per_min": 1.1049723756906076,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.430939226519337,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.209944751381215,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.5469613259668507,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.3259668508287292,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.1049723756906076,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.1049723756906076,
+       "hit_rate": 0.391304347826087
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.6629834254143646,
+       "hit_rate": 0.34782608695652173
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.4419889502762431,
+       "hit_rate": 0.21739130434782608
+      }
+     ]
+    },
+    "ShallowConvNet + cổng": {
+     "balanced_accuracy": 0.767487684729064,
+     "coverage": 0.96875,
+     "accuracy_when_guessing": 0.7904761904761904,
+     "segments": 64,
+     "false_per_min": 2.209944751381215,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 2.0689655172413794,
+      "head": 0.0,
+      "jaw": 4.0,
+      "rest": 2.2641509433962264,
+      "talk": 6.428571428571429,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.325,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.5652173913043478,
+     "median_delay_s": 4.867071498185396,
+     "matched_false_per_min": 1.5469613259668507,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.209944751381215,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.209944751381215,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.9889502762430937,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.7679558011049723,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.5469613259668507,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.1049723756906076,
+       "hit_rate": 0.43478260869565216
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.1049723756906076,
+       "hit_rate": 0.43478260869565216
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.8839779005524862,
+       "hit_rate": 0.34782608695652173
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.4419889502762431,
+       "hit_rate": 0.17391304347826086
+      }
+     ]
+    },
+    "PSD 8-12 Hz + LDA + cổng": {
+     "balanced_accuracy": 0.7733990147783252,
+     "coverage": 0.96875,
+     "accuracy_when_guessing": 0.7989417989417988,
+     "segments": 64,
+     "false_per_min": 1.3259668508287292,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 1.0344827586206897,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 1.509433962264151,
+      "talk": 6.428571428571429,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.325,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.5217391304347826,
+     "median_delay_s": 4.811720028053969,
+     "matched_false_per_min": 1.3259668508287292,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.7679558011049723,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.7679558011049723,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.7679558011049723,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.7679558011049723,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.5469613259668507,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.3259668508287292,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.3259668508287292,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.6629834254143646,
+       "hit_rate": 0.391304347826087
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.6629834254143646,
+       "hit_rate": 0.2608695652173913
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.6629834254143646,
+       "hit_rate": 0.08695652173913043
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.6629834254143646,
+       "hit_rate": 0.043478260869565216
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.4419889502762431,
+       "hit_rate": 0.043478260869565216
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.4419889502762431,
+       "hit_rate": 0.0
+      }
+     ]
+    },
+    "EEGNet, không cổng": {
+     "balanced_accuracy": 0.7645320197044334,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.7645320197044334,
+     "segments": 64,
+     "false_per_min": 3.5359116022099446,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 6.206896551724138,
+      "head": 0.0,
+      "jaw": 4.0,
+      "rest": 3.7735849056603774,
+      "talk": 6.428571428571429,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.325,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6086956521739131,
+     "median_delay_s": 4.787030677311122,
+     "matched_false_per_min": 2.430939226519337,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 3.9779005524861875,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 3.9779005524861875,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 3.9779005524861875,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 3.9779005524861875,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 3.9779005524861875,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 3.5359116022099446,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 3.5359116022099446,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 2.430939226519337,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 2.209944751381215,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.9889502762430937,
+       "hit_rate": 0.43478260869565216
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.7679558011049723,
+       "hit_rate": 0.2608695652173913
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.7679558011049723,
+       "hit_rate": 0.21739130434782608
+      }
+     ]
+    },
+    "Baseline Muse (5 dải tần thô + LDA)": {
+     "balanced_accuracy": 0.7507389162561576,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.7507389162561576,
+     "segments": 64,
+     "false_per_min": 1.3259668508287292,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 4.137931034482759,
+      "head": 0.0,
+      "jaw": 2.0,
+      "rest": 0.7547169811320755,
+      "talk": 0.0,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.325,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6086956521739131,
+     "median_delay_s": 4.787030677311122,
+     "matched_false_per_min": 0.6629834254143646,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.9889502762430937,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.9889502762430937,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.9889502762430937,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.9889502762430937,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.7679558011049723,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.3259668508287292,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.6629834254143646,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.6629834254143646,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.6629834254143646,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.6629834254143646,
+       "hit_rate": 0.43478260869565216
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.4419889502762431,
+       "hit_rate": 0.391304347826087
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.0,
+       "hit_rate": 0.17391304347826086
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.0
+      }
+     ]
+    },
+    "Đối chứng: chỉ mắt, cơ, chuyển động": {
+     "balanced_accuracy": 0.5783251231527093,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.5783251231527093,
+     "segments": 64,
+     "false_per_min": 2.87292817679558,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 2.0689655172413794,
+      "head": 0.0,
+      "jaw": 16.0,
+      "rest": 2.2641509433962264,
+      "talk": 0.0,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.325,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.5652173913043478,
+     "median_delay_s": 4.756368557922542,
+     "matched_false_per_min": 1.9889502762430937,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 3.3149171270718227,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 3.3149171270718227,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 3.3149171270718227,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 3.3149171270718227,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 3.3149171270718227,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 2.209944751381215,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.9889502762430937,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.1049723756906076,
+       "hit_rate": 0.391304347826087
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.6629834254143646,
+       "hit_rate": 0.391304347826087
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.22099447513812154,
+       "hit_rate": 0.2608695652173913
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.08695652173913043
+      }
+     ]
+    },
+    "UBM + LDA + cổng": {
+     "balanced_accuracy": 0.6123152709359606,
+     "coverage": 0.96875,
+     "accuracy_when_guessing": 0.6238095238095238,
+     "segments": 64,
+     "false_per_min": 2.6519337016574585,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 2.0689655172413794,
+      "head": 0.0,
+      "jaw": 4.0,
+      "rest": 4.528301886792453,
+      "talk": 4.285714285714286,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.325,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.5217391304347826,
+     "median_delay_s": 4.8367562224157155,
+     "matched_false_per_min": 1.9889502762430937,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.9889502762430937,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.9889502762430937,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.9889502762430937,
+       "hit_rate": 0.5217391304347826
+      }
+     ]
+    },
+    "UBM + logistic + cổng": {
+     "balanced_accuracy": 0.5492610837438423,
+     "coverage": 0.96875,
+     "accuracy_when_guessing": 0.5582010582010581,
+     "segments": 64,
+     "false_per_min": 2.6519337016574585,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 3.103448275862069,
+      "head": 0.0,
+      "jaw": 4.0,
+      "rest": 4.528301886792453,
+      "talk": 2.142857142857143,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.325,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.5217391304347826,
+     "median_delay_s": 4.8367562224157155,
+     "matched_false_per_min": 2.6519337016574585,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 2.430939226519337,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 2.430939226519337,
+       "hit_rate": 0.30434782608695654
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 2.430939226519337,
+       "hit_rate": 0.21739130434782608
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.5469613259668507,
+       "hit_rate": 0.21739130434782608
+      }
+     ]
+    },
+    "UBM 2 s cuối + LDA + cổng": {
+     "balanced_accuracy": 0.5866995073891625,
+     "coverage": 0.96875,
+     "accuracy_when_guessing": 0.5994708994708995,
+     "segments": 64,
+     "false_per_min": 2.6519337016574585,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 2.0689655172413794,
+      "head": 0.0,
+      "jaw": 4.0,
+      "rest": 4.528301886792453,
+      "talk": 4.285714285714286,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.325,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.5652173913043478,
+     "median_delay_s": 4.867071498185396,
+     "matched_false_per_min": 2.209944751381215,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.430939226519337,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 2.209944751381215,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 2.209944751381215,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 2.209944751381215,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.9889502762430937,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.9889502762430937,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.9889502762430937,
+       "hit_rate": 0.43478260869565216
+      }
+     ]
+    },
+    "UBM 2 s cuối + logistic + cổng": {
+     "balanced_accuracy": 0.5635467980295567,
+     "coverage": 0.96875,
+     "accuracy_when_guessing": 0.5724867724867725,
+     "segments": 64,
+     "false_per_min": 2.6519337016574585,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 3.103448275862069,
+      "head": 0.0,
+      "jaw": 4.0,
+      "rest": 4.528301886792453,
+      "talk": 2.142857142857143,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.325,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.5652173913043478,
+     "median_delay_s": 4.867071498185396,
+     "matched_false_per_min": 2.6519337016574585,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 3.0939226519337013,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 3.0939226519337013,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 3.0939226519337013,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 3.0939226519337013,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.5217391304347826
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 2.209944751381215,
+       "hit_rate": 0.43478260869565216
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.7679558011049723,
+       "hit_rate": 0.30434782608695654
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.3259668508287292,
+       "hit_rate": 0.17391304347826086
+      }
+     ]
+    },
+    "UBM + LDA, không cổng": {
+     "balanced_accuracy": 0.68128078817734,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.68128078817734,
+     "segments": 64,
+     "false_per_min": 3.0939226519337013,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 3.103448275862069,
+      "head": 0.0,
+      "jaw": 4.0,
+      "rest": 4.528301886792453,
+      "talk": 4.285714285714286,
+      "yawn": 2.142857142857143
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.325,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.5652173913043478,
+     "median_delay_s": 4.756368557922542,
+     "matched_false_per_min": 2.430939226519337,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 3.5359116022099446,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 3.5359116022099446,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 3.5359116022099446,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 3.5359116022099446,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 3.3149171270718227,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 3.0939226519337013,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 2.430939226519337,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 2.430939226519337,
+       "hit_rate": 0.4782608695652174
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 2.209944751381215,
+       "hit_rate": 0.4782608695652174
+      }
+     ]
+    },
+    "Baseline Muse, cùng ngữ cảnh": {
+     "balanced_accuracy": 0.8251231527093597,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8251231527093597,
+     "segments": 64,
+     "false_per_min": 1.7679558011049723,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 4.137931034482759,
+      "head": 0.0,
+      "jaw": 2.0,
+      "rest": 0.7547169811320755,
+      "talk": 4.285714285714286,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.325,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6086956521739131,
+     "median_delay_s": 4.787030677311122,
+     "matched_false_per_min": 1.1049723756906076,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 2.209944751381215,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 2.209944751381215,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 2.209944751381215,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 2.209944751381215,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.9889502762430937,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.7679558011049723,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.5469613259668507,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.5469613259668507,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.5469613259668507,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.5469613259668507,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.3259668508287292,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.3259668508287292,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.1049723756906076,
+       "hit_rate": 0.5217391304347826
+      }
+     ]
+    },
+    "Đối chứng, cùng ngữ cảnh": {
+     "balanced_accuracy": 0.6502463054187192,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.6502463054187192,
+     "segments": 64,
+     "false_per_min": 2.6519337016574585,
+     "by_activity": {
+      "blink": 0.0,
+      "chew": 0.0,
+      "free": 4.137931034482759,
+      "head": 0.0,
+      "jaw": 12.0,
+      "rest": 1.509433962264151,
+      "talk": 0.0,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "blink": 0.16666666666666666,
+      "chew": 0.4666666666666667,
+      "free": 0.9666666666666667,
+      "head": 0.16666666666666666,
+      "jaw": 0.5,
+      "rest": 1.325,
+      "talk": 0.4666666666666667,
+      "yawn": 0.4666666666666667
+     },
+     "hit_rate": 0.6086956521739131,
+     "median_delay_s": 4.787030677311122,
+     "matched_false_per_min": 0.8839779005524862,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 3.0939226519337013,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 3.0939226519337013,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 3.0939226519337013,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 3.0939226519337013,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.87292817679558,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.6519337016574585,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.209944751381215,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.9889502762430937,
+       "hit_rate": 0.6086956521739131
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 1.5469613259668507,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.8839779005524862,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.8839779005524862,
+       "hit_rate": 0.5652173913043478
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.4419889502762431,
+       "hit_rate": 0.43478260869565216
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.34782608695652173
+      }
+     ]
+    }
+   },
+   "windows": 784,
+   "folds": 5,
+   "warnings": [
+    "Cắn hàm không rõ (nghỉ 48 µV, cắn 9 µV). Chỉnh TP9/TP10 sát da rồi hiệu chuẩn lại."
+   ],
+   "session": "volunteer_20261229_112556"
+  },
+  "P00": {
+   "session": "alpha_20261227_103335",
+   "systems": {
+    "EEGNet + cổng (pipeline)": {
+     "balanced_accuracy": 0.8,
+     "coverage": 0.9666666666666667,
+     "accuracy_when_guessing": 0.8273809523809523,
+     "segments": 60,
+     "false_per_min": 0.7407407407407407,
+     "by_activity": {
+      "chew": 1.8461538461538463,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 1.3846153846153848,
+      "talk": 0.0,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "chew": 1.0833333333333333,
+      "head": 1.0833333333333333,
+      "jaw": 0.25,
+      "rest": 2.1666666666666665,
+      "talk": 1.0833333333333333,
+      "yawn": 1.0833333333333333
+     },
+     "hit_rate": 0.8,
+     "median_delay_s": 5.330753105692565,
+     "matched_false_per_min": 0.0,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 0.7407407407407407,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 0.7407407407407407,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.5925925925925926,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.4444444444444444,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.4444444444444444,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.14814814814814814,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.14814814814814814,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.14814814814814814,
+       "hit_rate": 0.7
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.6
+      }
+     ]
+    },
+    "ShallowConvNet + cổng": {
+     "balanced_accuracy": 0.8500000000000001,
+     "coverage": 0.9666666666666667,
+     "accuracy_when_guessing": 0.8797619047619047,
+     "segments": 60,
+     "false_per_min": 1.037037037037037,
+     "by_activity": {
+      "chew": 4.615384615384616,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 0.9230769230769231,
+      "talk": 0.0,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "chew": 1.0833333333333333,
+      "head": 1.0833333333333333,
+      "jaw": 0.25,
+      "rest": 2.1666666666666665,
+      "talk": 1.0833333333333333,
+      "yawn": 1.0833333333333333
+     },
+     "hit_rate": 0.8,
+     "median_delay_s": 5.330753105692565,
+     "matched_false_per_min": 0.0,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.3333333333333333,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.3333333333333333,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.3333333333333333,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.3333333333333333,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.1851851851851851,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.5925925925925926,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.4444444444444444,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.4444444444444444,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.2962962962962963,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.0,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.0,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.8
+      }
+     ]
+    },
+    "PSD 8-12 Hz + LDA + cổng": {
+     "balanced_accuracy": 0.8500000000000001,
+     "coverage": 0.9666666666666667,
+     "accuracy_when_guessing": 0.8797619047619047,
+     "segments": 60,
+     "false_per_min": 1.7777777777777777,
+     "by_activity": {
+      "chew": 5.538461538461539,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 1.3846153846153848,
+      "talk": 2.7692307692307696,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "chew": 1.0833333333333333,
+      "head": 1.0833333333333333,
+      "jaw": 0.25,
+      "rest": 2.1666666666666665,
+      "talk": 1.0833333333333333,
+      "yawn": 1.0833333333333333
+     },
+     "hit_rate": 0.8,
+     "median_delay_s": 5.888816963881254,
+     "matched_false_per_min": 0.2962962962962963,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 2.074074074074074,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 2.074074074074074,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 2.074074074074074,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 2.074074074074074,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.074074074074074,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.7777777777777777,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.6296296296296295,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.8888888888888888,
+       "hit_rate": 0.7
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.4444444444444444,
+       "hit_rate": 0.7
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.2962962962962963,
+       "hit_rate": 0.5
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.2962962962962963,
+       "hit_rate": 0.3
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.0
+      }
+     ]
+    },
+    "EEGNet, không cổng": {
+     "balanced_accuracy": 0.8500000000000001,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8500000000000001,
+     "segments": 60,
+     "false_per_min": 3.7037037037037037,
+     "by_activity": {
+      "chew": 6.461538461538462,
+      "head": 2.7692307692307696,
+      "jaw": 12.0,
+      "rest": 0.9230769230769231,
+      "talk": 4.615384615384616,
+      "yawn": 4.615384615384616
+     },
+     "idle_minutes": {
+      "chew": 1.0833333333333333,
+      "head": 1.0833333333333333,
+      "jaw": 0.25,
+      "rest": 2.1666666666666665,
+      "talk": 1.0833333333333333,
+      "yawn": 1.0833333333333333
+     },
+     "hit_rate": 0.9,
+     "median_delay_s": 4.875708787702024,
+     "matched_false_per_min": 0.5925925925925926,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 4.7407407407407405,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 4.7407407407407405,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 4.7407407407407405,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 4.7407407407407405,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 4.148148148148148,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 3.7037037037037037,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.814814814814815,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 2.5185185185185186,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 2.5185185185185186,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 2.074074074074074,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.4814814814814814,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.5925925925925926,
+       "hit_rate": 0.8
+      }
+     ]
+    },
+    "Baseline Muse (5 dải tần thô + LDA)": {
+     "balanced_accuracy": 0.8333333333333333,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8333333333333333,
+     "segments": 60,
+     "false_per_min": 1.9259259259259258,
+     "by_activity": {
+      "chew": 0.0,
+      "head": 3.6923076923076925,
+      "jaw": 0.0,
+      "rest": 0.9230769230769231,
+      "talk": 3.6923076923076925,
+      "yawn": 2.7692307692307696
+     },
+     "idle_minutes": {
+      "chew": 1.0833333333333333,
+      "head": 1.0833333333333333,
+      "jaw": 0.25,
+      "rest": 2.1666666666666665,
+      "talk": 1.0833333333333333,
+      "yawn": 1.0833333333333333
+     },
+     "hit_rate": 0.8,
+     "median_delay_s": 4.973594241775572,
+     "matched_false_per_min": 0.14814814814814814,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 2.962962962962963,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 2.962962962962963,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 2.962962962962963,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 2.962962962962963,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.2222222222222223,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 1.9259259259259258,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 1.3333333333333333,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 1.1851851851851851,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.7407407407407407,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.5925925925925926,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.4444444444444444,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.14814814814814814,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.14814814814814814,
+       "hit_rate": 0.5
+      }
+     ]
+    },
+    "Đối chứng: chỉ mắt, cơ, chuyển động": {
+     "balanced_accuracy": 0.6,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.6,
+     "segments": 60,
+     "false_per_min": 3.111111111111111,
+     "by_activity": {
+      "chew": 1.8461538461538463,
+      "head": 2.7692307692307696,
+      "jaw": 0.0,
+      "rest": 3.230769230769231,
+      "talk": 2.7692307692307696,
+      "yawn": 5.538461538461539
+     },
+     "idle_minutes": {
+      "chew": 1.0833333333333333,
+      "head": 1.0833333333333333,
+      "jaw": 0.25,
+      "rest": 2.1666666666666665,
+      "talk": 1.0833333333333333,
+      "yawn": 1.0833333333333333
+     },
+     "hit_rate": 0.7,
+     "median_delay_s": 4.759659412316978,
+     "matched_false_per_min": 1.037037037037037,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 4.592592592592593,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 4.592592592592593,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 4.592592592592593,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 4.592592592592593,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 4.0,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 3.111111111111111,
+       "hit_rate": 0.7
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.962962962962963,
+       "hit_rate": 0.7
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 2.6666666666666665,
+       "hit_rate": 0.7
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 2.074074074074074,
+       "hit_rate": 0.7
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.3333333333333333,
+       "hit_rate": 0.6
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.5
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.5925925925925926,
+       "hit_rate": 0.3
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.4444444444444444,
+       "hit_rate": 0.2
+      }
+     ]
+    },
+    "UBM + LDA + cổng": {
+     "balanced_accuracy": 0.8333333333333334,
+     "coverage": 0.9666666666666667,
+     "accuracy_when_guessing": 0.8607142857142858,
+     "segments": 60,
+     "false_per_min": 0.8888888888888888,
+     "by_activity": {
+      "chew": 0.9230769230769231,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 1.3846153846153848,
+      "talk": 1.8461538461538463,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "chew": 1.0833333333333333,
+      "head": 1.0833333333333333,
+      "jaw": 0.25,
+      "rest": 2.1666666666666665,
+      "talk": 1.0833333333333333,
+      "yawn": 1.0833333333333333
+     },
+     "hit_rate": 0.8,
+     "median_delay_s": 5.473509003408253,
+     "matched_false_per_min": 0.14814814814814814,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 0.8888888888888888,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.8888888888888888,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.8888888888888888,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.5925925925925926,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.4444444444444444,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.14814814814814814,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.14814814814814814,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.14814814814814814,
+       "hit_rate": 0.8
+      }
+     ]
+    },
+    "UBM + logistic + cổng": {
+     "balanced_accuracy": 0.8333333333333333,
+     "coverage": 0.9666666666666667,
+     "accuracy_when_guessing": 0.8595238095238096,
+     "segments": 60,
+     "false_per_min": 0.7407407407407407,
+     "by_activity": {
+      "chew": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 0.9230769230769231,
+      "talk": 2.7692307692307696,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "chew": 1.0833333333333333,
+      "head": 1.0833333333333333,
+      "jaw": 0.25,
+      "rest": 2.1666666666666665,
+      "talk": 1.0833333333333333,
+      "yawn": 1.0833333333333333
+     },
+     "hit_rate": 0.8,
+     "median_delay_s": 5.473509003408253,
+     "matched_false_per_min": 0.0,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 0.8888888888888888,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 0.7407407407407407,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.4444444444444444,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.2962962962962963,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.2962962962962963,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.2962962962962963,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.14814814814814814,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.14814814814814814,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.8
+      }
+     ]
+    },
+    "UBM 2 s cuối + LDA + cổng": {
+     "balanced_accuracy": 0.8500000000000001,
+     "coverage": 0.9666666666666667,
+     "accuracy_when_guessing": 0.8773809523809524,
+     "segments": 60,
+     "false_per_min": 0.7407407407407407,
+     "by_activity": {
+      "chew": 0.9230769230769231,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 0.46153846153846156,
+      "talk": 2.7692307692307696,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "chew": 1.0833333333333333,
+      "head": 1.0833333333333333,
+      "jaw": 0.25,
+      "rest": 2.1666666666666665,
+      "talk": 1.0833333333333333,
+      "yawn": 1.0833333333333333
+     },
+     "hit_rate": 0.8,
+     "median_delay_s": 5.473509003408253,
+     "matched_false_per_min": 0.14814814814814814,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 0.8888888888888888,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 0.7407407407407407,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.5925925925925926,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.5925925925925926,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.4444444444444444,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.4444444444444444,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.2962962962962963,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.2962962962962963,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.14814814814814814,
+       "hit_rate": 0.8
+      }
+     ]
+    },
+    "UBM 2 s cuối + logistic + cổng": {
+     "balanced_accuracy": 0.8166666666666667,
+     "coverage": 0.9666666666666667,
+     "accuracy_when_guessing": 0.844047619047619,
+     "segments": 60,
+     "false_per_min": 0.7407407407407407,
+     "by_activity": {
+      "chew": 0.0,
+      "head": 0.0,
+      "jaw": 0.0,
+      "rest": 0.9230769230769231,
+      "talk": 2.7692307692307696,
+      "yawn": 0.0
+     },
+     "idle_minutes": {
+      "chew": 1.0833333333333333,
+      "head": 1.0833333333333333,
+      "jaw": 0.25,
+      "rest": 2.1666666666666665,
+      "talk": 1.0833333333333333,
+      "yawn": 1.0833333333333333
+     },
+     "hit_rate": 0.8,
+     "median_delay_s": 5.6455392288044095,
+     "matched_false_per_min": 0.0,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 1.1851851851851851,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 1.1851851851851851,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 1.1851851851851851,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 1.1851851851851851,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 1.037037037037037,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 0.7407407407407407,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 0.7407407407407407,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 0.5925925925925926,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 0.4444444444444444,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 0.2962962962962963,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 0.14814814814814814,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 0.0,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.0,
+       "hit_rate": 0.8
+      }
+     ]
+    },
+    "UBM + LDA, không cổng": {
+     "balanced_accuracy": 0.8500000000000001,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8500000000000001,
+     "segments": 60,
+     "false_per_min": 2.962962962962963,
+     "by_activity": {
+      "chew": 1.8461538461538463,
+      "head": 7.384615384615385,
+      "jaw": 8.0,
+      "rest": 0.9230769230769231,
+      "talk": 2.7692307692307696,
+      "yawn": 2.7692307692307696
+     },
+     "idle_minutes": {
+      "chew": 1.0833333333333333,
+      "head": 1.0833333333333333,
+      "jaw": 0.25,
+      "rest": 2.1666666666666665,
+      "talk": 1.0833333333333333,
+      "yawn": 1.0833333333333333
+     },
+     "hit_rate": 0.8,
+     "median_delay_s": 4.7456414215266705,
+     "matched_false_per_min": 1.9259259259259258,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 3.4074074074074074,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 3.4074074074074074,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 3.4074074074074074,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 3.4074074074074074,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.962962962962963,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.962962962962963,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.814814814814815,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 2.814814814814815,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 2.6666666666666665,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 2.5185185185185186,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 2.3703703703703702,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 2.074074074074074,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.9259259259259258,
+       "hit_rate": 0.8
+      }
+     ]
+    },
+    "Baseline Muse, cùng ngữ cảnh": {
+     "balanced_accuracy": 0.8166666666666667,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.8166666666666667,
+     "segments": 60,
+     "false_per_min": 2.6666666666666665,
+     "by_activity": {
+      "chew": 0.0,
+      "head": 5.538461538461539,
+      "jaw": 0.0,
+      "rest": 1.8461538461538463,
+      "talk": 4.615384615384616,
+      "yawn": 2.7692307692307696
+     },
+     "idle_minutes": {
+      "chew": 1.0833333333333333,
+      "head": 1.0833333333333333,
+      "jaw": 0.25,
+      "rest": 2.1666666666666665,
+      "talk": 1.0833333333333333,
+      "yawn": 1.0833333333333333
+     },
+     "hit_rate": 0.9,
+     "median_delay_s": 6.74667726829648,
+     "matched_false_per_min": 0.8888888888888888,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 3.111111111111111,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 3.111111111111111,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 3.111111111111111,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 3.111111111111111,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 2.6666666666666665,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 2.6666666666666665,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 2.5185185185185186,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 2.2222222222222223,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 2.2222222222222223,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 1.9259259259259258,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 1.6296296296296295,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 1.4814814814814814,
+       "hit_rate": 0.9
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 0.8888888888888888,
+       "hit_rate": 0.8
+      }
+     ]
+    },
+    "Đối chứng, cùng ngữ cảnh": {
+     "balanced_accuracy": 0.6333333333333333,
+     "coverage": 1.0,
+     "accuracy_when_guessing": 0.6333333333333333,
+     "segments": 60,
+     "false_per_min": 3.8518518518518516,
+     "by_activity": {
+      "chew": 1.8461538461538463,
+      "head": 3.6923076923076925,
+      "jaw": 0.0,
+      "rest": 4.153846153846154,
+      "talk": 3.6923076923076925,
+      "yawn": 6.461538461538462
+     },
+     "idle_minutes": {
+      "chew": 1.0833333333333333,
+      "head": 1.0833333333333333,
+      "jaw": 0.25,
+      "rest": 2.1666666666666665,
+      "talk": 1.0833333333333333,
+      "yawn": 1.0833333333333333
+     },
+     "hit_rate": 0.7,
+     "median_delay_s": 4.74539643060416,
+     "matched_false_per_min": 1.7777777777777777,
+     "curve": [
+      {
+       "threshold": 0.35,
+       "false_per_min": 4.0,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.4,
+       "false_per_min": 4.0,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.45,
+       "false_per_min": 4.0,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.5,
+       "false_per_min": 4.0,
+       "hit_rate": 0.8
+      },
+      {
+       "threshold": 0.55,
+       "false_per_min": 4.0,
+       "hit_rate": 0.7
+      },
+      {
+       "threshold": 0.6,
+       "false_per_min": 3.8518518518518516,
+       "hit_rate": 0.7
+      },
+      {
+       "threshold": 0.65,
+       "false_per_min": 3.7037037037037037,
+       "hit_rate": 0.7
+      },
+      {
+       "threshold": 0.7,
+       "false_per_min": 3.4074074074074074,
+       "hit_rate": 0.7
+      },
+      {
+       "threshold": 0.75,
+       "false_per_min": 3.111111111111111,
+       "hit_rate": 0.7
+      },
+      {
+       "threshold": 0.8,
+       "false_per_min": 3.111111111111111,
+       "hit_rate": 0.7
+      },
+      {
+       "threshold": 0.85,
+       "false_per_min": 2.814814814814815,
+       "hit_rate": 0.7
+      },
+      {
+       "threshold": 0.9,
+       "false_per_min": 2.074074074074074,
+       "hit_rate": 0.7
+      },
+      {
+       "threshold": 0.95,
+       "false_per_min": 1.7777777777777777,
+       "hit_rate": 0.5
+      }
+     ]
+    }
+   },
+   "windows": 1070,
+   "folds": 5,
+   "warnings": []
+  }
+ }
+}

@@ -16,6 +16,7 @@
 \usepackage{url}
 
 \input{generated/numbers.tex}
+\input{generated/numbers_pilot.tex}
 \newcommand{\ubm}{UBM}
 \newcommand{\perm}{\,min$^{-1}$}
 
@@ -57,9 +58,14 @@ alone issues while the eyes are open. With calibration, \ubm{} followed by a cle
 more unintended commands, mostly during head turns, which the available recordings cannot gate
 because they contain no motion data. The jaw-clench detector finds \ClenchHigh{} of \ClenchN{}
 people's clenches almost perfectly and finds at most a fifth in \ClenchLow, whose ear electrodes are noisy at rest.
-We conclude that \ubm{} is a better Key~1 where raw alpha is weak and at least as good as EEGNet
-without any training of the encoder, but not a uniform improvement, and we state what must be
-recorded to settle the open points.
+In a pilot of \PilotSessions{} sessions with our own headband, EEGNet trained on the wearer was more
+accurate than \ubm{} in \PilotOwnEegnetAhead{} sessions and asked fewer false questions in
+\PilotOwnUbmMoreFalse; with decoders trained on public data only the two were close (AUROC
+\PilotAucUbm{} for \ubm, \PilotAucEegnet{} for EEGNet) and raw alpha was best in every session
+(\PilotAucAlpha). We conclude that \ubm{} leads EEGNet only where no data from the wearer are
+available, by a margin that is not yet statistically secured, that EEGNet is the better choice once
+the wearer has been recorded, and that neither replaces raw alpha on our headband; raw alpha is a
+hand-written rule for this one task, so that last result does not rank the decoders in general.
 \end{abstract}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -80,11 +86,13 @@ corpus; it accepts any electrode layout and returns an embedding of a short wind
 asks one question: \emph{does the pipeline improve when \ubm{} with a small trained head replaces
 EEGNet or the raw-alpha threshold as Key~1, with Key~2 unchanged?}
 
-Recording our own volunteers has only begun, so the answer is sought in public Muse~2 data. The
+Recording our own volunteers has only begun, so the answer is sought mainly in public Muse~2 data
+and checked on a pilot of \PilotSessions{} sessions with our own headband. The
 contributions are (i) a reproducible offline benchmark of both keys and of their combination on two
 public datasets, (ii) four train/test designs that separate a new session, a new person, a
 calibrated person and a new dataset, and (iii) the finding that the clench detector's failures are
-predicted by resting high-frequency noise, which becomes an entry check for our own recordings.
+predicted by resting high-frequency noise, which becomes an entry check for our own recordings,
+and (iv) a first comparison on our own headband with and without data from the wearer.
 All conclusions below are restricted to what these data can show; Section~\ref{sec:limits} lists
 what they cannot.
 
@@ -97,7 +105,12 @@ one score every 0.5~s. Three window lengths are tested (1, 2 and 4~s); 2~s is th
 
 \textit{Raw alpha (baseline, live decoder).} The score is the power in 8--13~Hz divided by the power in
 4--30~Hz, from the unfiltered window, averaged over TP9 and TP10. This is the formula of the running
-system; a test checks that the benchmark and the live code return the same value.
+system; a test checks that the benchmark and the live code return the same value. Raw alpha is not
+a learned decoder: the rule was written by hand from the known effect of eye closure, and only its
+threshold is set from data. It never sees the labels of the windows it is scored on, but it starts
+with knowledge of the task that the trained decoders must acquire from examples. It is in the
+comparison because it is what the arm runs today, as a reference for what a learned decoder must
+beat to be worth installing, not as a competitor on equal terms.
 
 \textit{Raw band powers + LR.} Log power in five bands (1--4, 4--8, 7.5--13, 13--30, 30--44~Hz) of
 each channel, standardised, with L2 logistic regression \cite{pedregosa2011sklearn} ($C=0.1$, balanced classes). It shows what a
@@ -178,6 +191,14 @@ task), jaw clenches (BT; eyes closed throughout), and head turns with the eyes o
 authors had already removed the noisiest. BT is the command of our pipeline, eyes closed and then a
 clench, repeated twenty times. Everything else is a period in which no command is intended.
 
+\emph{Pilot.} \PilotSessions{} people each wore the project's Muse~2 for one session; EEG and
+motion sensors were recorded. \PilotKeySessions{} of them (P01--P04) followed a cued protocol of
+about 11.5~minutes: two 30~s periods each of rest with the eyes open and closed, ten
+clenches with the eyes open, fifteen command trials (eyes closed for 4--6~s, then a clench), six eye
+closures without a clench, 30~s each of talking, chewing and yawning, cued blinks and head turns,
+and one minute of free behaviour. One (P00) followed an earlier protocol of 15~s cues with the same
+states and activities but no command trials. These recordings are in the project repository.
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{METHOD}
 
@@ -196,6 +217,16 @@ recording of dataset B.
 In dataset A training uses the two rest states only, as a calibration would; the oddball task is
 an unseen eyes-open activity at test time. Windows that start less than 2~s after a change of state
 are not scored at window level but remain in the simulated stream.
+
+\textit{Pilot.} The pilot sessions are scored in three ways. \emph{No data from the wearer:} every
+decoder and its threshold are trained on all of dataset A, as in A$\rightarrow$B, and applied to
+each session. \emph{Trained on the wearer:} the project's own offline comparison trains EEGNet and
+the \ubm{} head on four fifths of the session's cues, including the eyes-open activities, and tests
+on the rest, five times. Raw alpha enters this comparison as its trained form, a linear discriminant
+on 8--12~Hz power (Alpha+LDA). A \emph{false question} is a proposal that passes the pipeline's gates and
+its averaging rule while no command is cued. \emph{Both keys:} raw alpha with the 95th percentile
+of the wearer's first eyes-open rest as threshold, then the clench detector, with and without the
+pipeline's motion veto. With so few sessions the pilot is reported per session, without tests.
 
 \subsection{Measures}
 \textit{Key~1.} The area under the ROC curve (AUROC) for eyes closed against eyes open does not depend on
@@ -220,7 +251,8 @@ Holm-corrected; the other $p$-values are uncorrected and are reported as such.
 
 \subsection{Environment}
 Table~\ref{tab:env} lists the hardware and software. Everything ran on the CPU of one laptop. The
-benchmark is one script with four steps (download, embed, train EEGNet, evaluate); fourteen
+benchmark is one script with four steps (download, embed, train EEGNet, evaluate) and a second
+script for the pilot; fourteen
 automated tests cover the window bookkeeping, the two-key rule, the thresholds and the separation of
 training and test data. Repeated runs of the evaluation gave identical results for the three
 feature-based decoders; the roughly 300 EEGNet networks were trained once, with a fixed seed.
@@ -243,6 +275,7 @@ Braindecode & \VerBraindecode{} (EEGNet) \\
 scikit-learn / SciPy & \VerSklearn{} / \VerScipy \\
 NumPy / MNE & \VerNumpy{} / \VerMne \\
 EEG device (data) & Muse 2, 4 channels, 256 Hz \\
+Pilot recordings & project's Muse 2, EEG and motion \\
 Robot & none connected (offline) \\
 \bottomrule
 \end{tabular}
@@ -422,6 +455,50 @@ the \ubm{} curve in both designs, and the EEGNet and \ubm{} curves lie close tog
 baseline (\MatchRateAToB\perm), raw alpha carries out \MatchAToBAlpha{} of the commands and \ubm{}
 \MatchAToBUbm.
 
+\subsection{Pilot with the project's headband}
+
+\begin{table*}[t]
+\caption{Pilot sessions: Key 1 decoders without and with data from the wearer. AUROC: eyes closed against all eyes-open cues, 2 s windows}
+\label{tab:pilot}
+\centering
+\resizebox{\textwidth}{!}{\input{generated/table_pilot.tex}}
+\end{table*}
+
+\begin{table}[t]
+\caption{Pilot, both keys: commands carried out of \PilotTrials{} cued in \PilotKeySessions{} sessions, and unintended commands in \PilotMinutes{} minutes}
+\label{tab:pilotkeys}
+\centering
+\resizebox{\columnwidth}{!}{\input{generated/table_pilot_keys.tex}}
+\end{table}
+
+\textit{No data from the wearer.} Table~\ref{tab:pilot} (left) repeats the A$\rightarrow$B design
+on our headband. Raw alpha has the highest AUROC in all \PilotBestAlpha{} sessions (mean
+\PilotAucAlpha). \ubm{} and EEGNet are close on average (\PilotAucUbm{} and \PilotAucEegnet);
+\ubm{} is the higher of the two in \PilotUbmAboveEegnet{} of \PilotSessions{} sessions. Against
+rest with the eyes open alone, without the other activities, the means are \PilotAucStillAlpha{}
+(raw alpha), \PilotAucStillEegnet{} (EEGNet) and \PilotAucStillUbm{} (\ubm): the \ubm{} head
+trained on dataset A separates closed eyes from activity better than from quiet rest. With the
+clench detector as Key~2 (Table~\ref{tab:pilotkeys}), \ubm{} carries out \PilotCmdUbm{} of the
+\PilotTrials{} cued commands and EEGNet \PilotCmdEegnet, with \PilotUnUbm{} and \PilotUnEegnet{}
+unintended commands (\PilotUnVetoUbm{} and \PilotUnVetoEegnet{} with the motion veto). Raw alpha
+at the threshold of dataset A carries out \PilotCmdAlpha{} with \PilotUnAlpha{} unintended.
+
+\textit{Trained on the wearer.} EEGNet has the higher balanced accuracy in \PilotOwnEegnetAhead{} of
+\PilotSessions{} sessions (mean \PilotOwnAccEegnet{} against \PilotOwnAccUbm) and \ubm{} asks more
+false questions per idle minute in \PilotOwnUbmMoreFalse{} of \PilotSessions{} (mean
+\PilotOwnFalseUbm{} against \PilotOwnFalseEegnet). Alpha power with a linear discriminant reaches
+\PilotOwnAccAlpha{} and \PilotOwnFalseAlpha{} false questions per idle minute; it is at least as
+accurate as EEGNet in \PilotOwnAlphaVsEegnetAcc{} sessions and asks no more false questions in
+\PilotOwnAlphaFewerFalse. In P04, whose ear electrodes were still
+settling during the first minutes, \ubm{} is close to chance.
+
+\textit{Both keys as the live system runs them.} With raw alpha calibrated on the wearer's own
+first block, \PilotCmdOwnAlpha{} of \PilotTrials{} cued commands are carried out and
+\PilotClenchFound{} of \PilotClenchCues{} cued clenches with the eyes open are found.
+\PilotUnintended{} unintended commands occur in \PilotMinutes{} minutes that include talking,
+chewing, yawning, head turns and free behaviour, and \PilotUnintendedVeto{} remain with the motion
+veto.
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{DISCUSSION}
 
@@ -436,13 +513,28 @@ without supervision, and raw alpha fails for several people. There \ubm{} raises
 eye closure seconds earlier. Of the dataset A comparisons, only the one with raw alpha on a new person remains
 significant after correction for twelve tests.
 
-\emph{\ubm{} is at least as good as EEGNet, and not shown to be better.} Without any training of
-its encoder, \ubm{} has the higher mean AUROC than the end-to-end EEGNet in all four designs and at
-all three window lengths, by \DiffASesEegnet{} to \DiffAToBEegnet. The lead is largest where the
-test person or dataset was not in the training data. None of the four differences survives
-correction, and in two-key operation the two carry out the same share of commands and issue
-unintended commands at the same rate. The data therefore support equivalence in use, with a
-possible advantage for unseen people that needs more participants to confirm.
+\emph{\ubm{} leads EEGNet only where no data from the wearer exist, and the lead is not secured.}
+Without any training of its encoder, \ubm{} has the higher mean AUROC than the end-to-end EEGNet in
+all four public designs and at all three window lengths, by \DiffASesEegnet{} to \DiffAToBEegnet.
+The lead is largest where the test person or dataset was not in the training data, but none of the
+four differences survives correction, and in two-key operation on dataset B the two perform alike.
+The pilot agrees in direction only in part: without data from the wearer \ubm{} has the slightly
+higher mean AUROC, is ahead in \PilotUbmAboveEegnet{} of \PilotSessions{} sessions, and with the
+second key carries out more commands with fewer unintended ones, yet it is the weaker of the two
+against quiet rest. No-data operation is thus the one setting in which the evidence leans towards
+\ubm, and it needs more participants to confirm.
+
+\textit{Once the wearer has been recorded, EEGNet is better than \ubm{} on our headband.} Trained
+on the wearer's own session, EEGNet was more accurate in \PilotOwnEegnetAhead{} of
+\PilotSessions{} pilot sessions and asked fewer false questions in \PilotOwnUbmMoreFalse. A frozen encoder with
+a linear head gains less from a short session than a small network trained on it. Alpha power with
+a linear discriminant was as accurate as EEGNet, so the wearer's data did not make either trained
+decoder better than the alpha rhythm alone.
+
+\textit{On our headband raw alpha is still the best Key~1.} It had the highest AUROC in every pilot
+session without any training, and with a one-minute calibration and the second key it carried out
+\PilotCmdOwnAlpha{} of \PilotTrials{} commands with few unintended ones. The pilot sessions were
+supervised, like dataset B, where raw alpha is also strong.
 
 \emph{\ubm{} is not better where raw alpha is already strong.} In the laboratory recordings of
 dataset B raw alpha reaches \AucBCalAlpha, and \ubm{} equals it with calibration and falls behind it
@@ -460,8 +552,51 @@ be tested without motion data.
 \textit{Contact quality decides Key~2.} The clench detector is close to perfect or close to useless,
 and resting high-frequency power at the ear electrodes tells which.
 
+\subsection{Why the decoders may rank this way}
+This subsection is interpretation. It names the mechanisms we think produce the ranking and, for
+each, the result above that is consistent with it; none was tested in isolation.
+
+\textit{Alpha is a physiological prior.} Closing the eyes raises 8--13~Hz power over the posterior
+scalp in almost everyone \cite{berger1929,barry2007eyes}, and TP9 and TP10 are the Muse electrodes
+nearest to it. The live score is a ratio of two powers in the same window, so it does not change
+with the gain of an electrode or amplifier. A rule with one number and no trained weights has
+nothing to carry over wrongly to a new person or device, which fits its first place in dataset B
+and in every pilot session. It fails where the rhythm itself is not visible, as in several
+unsupervised home sessions of dataset A.
+
+\textit{Few independent examples against many dimensions.} A calibration holds a handful of cues;
+windows cut from one cue overlap and are not independent examples. The \ubm{} head weighs
+\UbmWidth{} embedding dimensions, the raw-alpha rule one. With so few examples a linear head can
+separate the calibration cues by incidental differences, such as slow drift or muscle tone, and
+these do not hold later. Consistent with this, band powers with the same head show most of the gain
+and of the loss of \ubm{} against raw alpha, and in the pilot the head trained on dataset A
+separates closed eyes from quiet rest worse than from activity.
+
+\textit{A frozen encoder cannot adapt to the device.} Four dry electrodes on a consumer amplifier
+are probably far from most of what the encoder was pretrained on. Its weights are fixed, so the
+shift between devices and datasets reaches the head unchanged: the scores keep their order better
+than their level, which is what the fall in sensitivity at an unchanged threshold in
+A$\rightarrow$B shows. EEGNet is small enough to be trained on one session, and its first layers
+are temporal filters and electrode weights fitted to that wearer and headband; trained with the
+wearer's talking and chewing as counter-examples, it learns to reject them. This fits its lead once
+wearer data exist and the loss of that lead when it is trained on other people only, where the
+pretraining of \ubm{} may supply the variety that thirteen training people do not.
+
+\textit{Two keys multiply only while they fail independently.} If the keys erred independently, the
+rate of unintended commands would be the clench detector's false-onset rate times the share of time
+Key~1 is positive. Key~1 is a slow rhythm at rest and Key~2 a fast muscle burst, so most
+disturbances reach one of them only, which is why the combination removes most unintended commands.
+A head turn disturbs both at once; there the product rule does not hold, and that is where the
+unintended commands of the trained decoders concentrate and where the motion veto is needed.
+
 \subsection{Limitations}
 \label{sec:limits}
+The comparison with raw alpha is not one between like methods. Eye closure was chosen as Key~1
+because a known rhythm marks it, so the task favours the hand-written rule, and its first place on
+our headband says that this task does not need a learned decoder, not that \ubm{} or EEGNet are
+weaker decoders in general. Only the comparison between \ubm{} and EEGNet is one between methods
+that learn the task from the same examples. Tasks without a known marker, such as imagined movement,
+are outside this report. Further:
 (i)~The intended command is approximated: in BT the eyes stay closed through twenty clenches, so
 the benchmark lets every positive Key~1 window arm the system, whereas the live code arms once per
 eye closure. (ii)~No recording contains motion-sensor data, so the motion veto was absent and
@@ -471,10 +606,14 @@ head-turn results are an upper bound. (iii)~Neither dataset contains talking, ch
 would calibrate. (vi)~Only the smallest encoder and one causal preprocessing were tested, and the
 per-recording scaling of the \ubm{} input uses the whole recording, which a live stream cannot do.
 (vii)~EEGNet was trained with the pipeline's fixed recipe, without tuning, and its threshold in
-dataset A rests on one held-out fold. In three pilot sessions with our own headband, analysed with a
-different protocol and not part of this report, EEGNet was level with or ahead of \ubm, so the
-ordering found here may not hold on our data. (viii)~Dataset A has \APeople{} people, so its intervals are wide. (ix)~The two datasets come from
-other laboratories and other software; neither is our headband on our participants.
+dataset A rests on one held-out fold. (viii)~The pilot has \PilotSessions{} people with one session
+each, too few for a test; one of them followed a different protocol; for the trained-on-the-wearer
+comparison the cue names were mapped onto those of the earlier protocol, cues shorter than the
+question rule cannot trigger a question, and the gates ran at default thresholds in most sessions;
+every pilot network was trained once, and an earlier run of P00 with other settings of the same
+code gave EEGNet 0.82 and 0.59 false questions per idle minute, so differences of that size between
+single sessions carry no weight. (ix)~Dataset A has \APeople{} people, so its intervals are wide. (x)~The two public datasets come from
+other laboratories and other software.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{CONCLUSION}
@@ -483,13 +622,18 @@ On public Muse~2 data, a frozen Universal Brain encoder with a logistic-regressi
 eyes-closed detector than the raw-alpha threshold in unsupervised home recordings and for people it
 has not seen, equal to it after per-person calibration in laboratory recordings, and worse when
 moved to a new dataset without calibration. Against EEGNet, the decoder of the current pipeline, it
-has the higher mean AUROC in every design, but the differences are not significant after correction
-and the two perform alike in two-key operation. In two-key operation with calibration it carries out
+has the higher mean AUROC in every public design, most clearly for people and data it was not
+trained on, but the differences are not significant after correction and the two perform alike in
+two-key operation. On our own headband EEGNet was the better decoder once trained on the wearer,
+the two were close without data from the wearer, and raw alpha, a hand-written rule for exactly this
+task and not a learned decoder, was better than both. \ubm{} is
+therefore a candidate only for use without calibration, and that advantage remains to be confirmed.
+In two-key operation with calibration it carries out
 more of the intended commands than the raw-alpha baseline and issues more unintended ones, chiefly during
 head turns. The two-key rule itself removes most unintended commands for either decoder. The
-evidence does not justify replacing the live Key~1 decoder yet. It does justify recording our own
-participants with motion sensors, a per-person calibration and an ear-electrode noise check, and
-repeating this benchmark on those recordings.
+evidence does not justify replacing the live Key~1 decoder. It does justify recording more of our
+own participants, on more than one day each, with motion sensors, a per-person calibration and an
+ear-electrode noise check, and repeating both analyses on those recordings.
 
 \begin{thebibliography}{9}
 \bibitem{krigolson2017muse}
@@ -512,6 +656,15 @@ doi:10.5281/zenodo.11493897.
 Y.~Lee, D.~Gwon, K.~Kim, S.~Park, S.~Sohn, M.~Choi, M.~Choi, J.~H. Bae, and M.~Ahn, ``EEG dataset
 of consumer- and research-grade systems,'' \emph{Sci. Data}, vol.~13, p.~595, 2026. Data: Figshare,
 doi:10.6084/m9.figshare.30162868.
+
+\bibitem{berger1929}
+H.~Berger, ``\"Uber das Elektrenkephalogramm des Menschen,'' \emph{Archiv f\"ur Psychiatrie und
+Nervenkrankheiten}, vol.~87, pp.~527--570, 1929.
+
+\bibitem{barry2007eyes}
+R.~J. Barry, A.~R. Clarke, S.~J. Johnstone, C.~A. Magee, and J.~A. Rushby, ``EEG differences
+between eyes-closed and eyes-open resting conditions,'' \emph{Clinical Neurophysiology}, vol.~118,
+no.~12, pp.~2765--2773, 2007.
 
 \bibitem{lawhern2018eegnet}
 V.~J. Lawhern, A.~J. Solon, N.~R. Waytowich, S.~M. Gordon, C.~P. Hung, and B.~J. Lance, ``EEGNet: a

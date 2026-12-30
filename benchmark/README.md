@@ -27,6 +27,19 @@ cd paper
 tectonic main.tex        # or: pdflatex main.tex (twice)
 ```
 
+## Pilot recordings with our own headband
+
+`volunteer_pilot.py` scores the sessions in `data/` (run it after the public benchmark, it reuses dataset A):
+
+```powershell
+& $py benchmark\volunteer_pilot.py transfer   # decoders trained on dataset A only, applied to every session; about 5 min
+& $py benchmark\volunteer_pilot.py within     # EEGNet, alpha + LDA and UBM trained on the wearer (telekinetic.ablation); about 3 min a session, finished sessions are kept
+& $py benchmark\volunteer_pilot.py keys       # raw alpha calibrated on block 1, then the live clench detector
+& $py benchmark\volunteer_pilot.py report     # paper/generated/table_pilot*.tex and numbers_pilot.tex
+```
+
+Results go to `results/pilot.json`. A new session in `data/` is picked up by rerunning the four steps. For `within`, the volunteer cue names are mapped onto those of the `ablation` recorder inside the script; `UBM/` is not changed.
+
 ## Data
 
 | | Dataset A | Dataset B |
@@ -43,6 +56,7 @@ The HEROIC archive lists 14 people, but the four sessions under `sub005` are exa
 | File | Purpose |
 |---|---|
 | `twokey_benchmark.py` | Loaders, features, the four train/test designs, scoring |
+| `volunteer_pilot.py` | The pilot sessions in `data/`: no data from the wearer, trained on the wearer, both keys |
 | `make_report.py` | Statistics, LaTeX tables, figures, `paper/generated/numbers.tex` |
 | `tests/test_twokey_benchmark.py` | Window bookkeeping, two-key rule, thresholds, train/test separation |
 | `results/` | `results.json` and `summary.md` of the reported run |
