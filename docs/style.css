@@ -198,7 +198,9 @@ th,td{text-align:right;padding:9px 12px;border-top:1px solid var(--line);white-s
 .drawer.open{grid-template-rows:1fr;visibility:visible}.drawer>div{overflow:hidden;margin-inline:-14px;padding-inline:14px} /* room for the border and its glitch */
 #person{margin:26px 0 14px;background:var(--ground);padding:clamp(20px,3vw,36px);display:grid;grid-template-columns:minmax(180px,3fr) 9fr;gap:20px clamp(24px,4vw,56px);clip-path:var(--cut)}
 .who h3{font-size:clamp(24px,2.4vw,32px)}.who p{color:var(--soft);margin:6px 0 0}
-.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:22px 36px}
+/* Columns are sized by what they hold: lists get the most room, links only what they need. */
+.about{display:flex;flex-wrap:wrap;gap:22px 32px}.about section{flex:1 1 140px;min-width:0}.about .has-list{flex:3 1 240px}.about .has-links{flex:0 1 100px}
+.about .stack{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 .about h4{font-size:17px;font-weight:600;margin-bottom:6px}.about p{margin:0}.about ul{margin:0;padding-left:1.1em}.todo{color:var(--soft)}
 /* sparkle: true in content.js. The gradient turns, so its colours and one white glint run along the border. */
 @property --turn{syntax:"<angle>";inherits:false;initial-value:0deg}

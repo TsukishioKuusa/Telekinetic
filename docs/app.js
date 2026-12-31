@@ -537,9 +537,10 @@ const fireworks = (() => {
   const todo = '<p class="todo">To be added</p>', mail = u => /^[^/:]+@[^/]+$/.test(u) ? "mailto:" + u : u;
   const value = v => {
     if (Array.isArray(v)) { v = v.filter(Boolean); return v.length ? `<ul>${v.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : todo; }
-    if (v && typeof v === "object") { v = Object.entries(v).filter(([, u]) => u && safe(mail(u))); return v.length ? `<p class="row">${v.map(([n, u]) => `<a href="${safe(mail(u))}" ${out}>${esc(n)}</a>`).join("")}</p>` : todo; }
+    if (v && typeof v === "object") { v = Object.entries(v).filter(([, u]) => u && safe(mail(u))); return v.length ? `<p class="stack">${v.map(([n, u]) => `<a href="${safe(mail(u))}" ${out}>${esc(n)}</a>`).join("")}</p>` : todo; }
     return v ? `<p>${esc(v)}</p>` : todo;
   };
+  const kind = v => Array.isArray(v) ? "has-list" : v && typeof v === "object" ? "has-links" : "has-text";
   $("#people").innerHTML = team.map((p, i) => `<button class="avatar${p.sparkle ? " shiny" : ""}" data-p="${i}" data-tip="${esc(p.name)}" aria-label="${esc(p.name)}" aria-expanded="false" aria-controls="person">${face(p, i)}${badge(p)}${p.rank && safe(p.rank) ? `<img class="rank" src="${safe(p.rank)}" alt="">` : ""}${p.sparkle ? glitter(8, 0) : ""}</button>`).join("");
   let openOne = -1;
   function show(i) {
@@ -549,7 +550,7 @@ const fireworks = (() => {
     if (i < 0) return;
     const p = team[i];
     const border = [...$("#person").querySelectorAll(":scope > .edge")];
-    $("#person").innerHTML = `<div class="who"><h3>${esc(p.name)}</h3><p>${esc(p.role) || "Role to be added"}</p></div><div class="about">${Object.entries(p.details || {}).map(([h, v]) => `<section><h4>${esc(h)}</h4>${value(v)}</section>`).join("")}</div>`;
+    $("#person").innerHTML = `<div class="who"><h3>${esc(p.name)}</h3><p>${esc(p.role) || "Role to be added"}</p></div><div class="about">${Object.entries(p.details || {}).map(([h, v]) => `<section class="${kind(v)}"><h4>${esc(h)}</h4>${value(v)}</section>`).join("")}</div>`;
     $("#person").classList.toggle("shiny", !!p.sparkle);
     if (p.sparkle) $("#person").insertAdjacentHTML("beforeend", glitter(18, 34));
     $("#person").prepend(...border);
