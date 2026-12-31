@@ -14,7 +14,7 @@ From the repo root, with the Python of `UBM/.venv` (Python 3.13, `universal-brai
 $py = "UBM\.venv\Scripts\python.exe"
 & $py benchmark\twokey_benchmark.py fetch              # downloads about 490 MB into datasets/
 & $py benchmark\twokey_benchmark.py embed --workers 3  # frozen encoder over all recordings, CPU, roughly 20 min
-& $py benchmark\twokey_benchmark.py eegnet --workers 6 --threads 1  # trains EEGNet for every design, CPU, roughly 2.5 h; cached per training set
+& $py benchmark\twokey_benchmark.py eegnet --workers 6 --threads 1  # trains EEGNet for every design, CPU, about 1 h; cached per training set
 & $py benchmark\twokey_benchmark.py run                # writes benchmark/results/results.json
 & $py benchmark\make_report.py                         # tables, figures and numbers for the paper
 & $py -m pytest benchmark\tests -q                     # 14 tests, synthetic data
@@ -65,4 +65,4 @@ The benchmark imports the live `ClenchDetector` (from `muse-mycobot-bci`), and t
 
 ## Known limits
 
-See section VI-B of the paper. The main ones: no motion-sensor data in either dataset, so the motion veto is untested; the eyes stay closed through all twenty clenches of the public clench task, so Key 1 re-arms on every positive window instead of once per eye closure; no talking, chewing or yawning.
+See section VI-C of the paper. The main ones: no motion-sensor data in either public dataset, so the motion veto is untested; the eyes stay closed through all twenty clenches of the public clench task, so Key 1 re-arms on every positive window instead of once per eye closure; no talking, chewing or yawning.

@@ -1,15 +1,15 @@
-\begin{tabular}{@{}lccc@{}}
+\begin{tabular}{@{}lcccc@{}}
 \toprule
-System & Commands done & \shortstack{False/min,\\eyes open} & \shortstack{False/min, eyes\\open, head still} \\
+System & Commands done & \shortstack{False/min,\\eyes open} & \shortstack{Head\\still} & \shortstack{Head\\turns} \\
 \midrule
-Clench only (no Key 1) & 0.69 [0.52, 0.84] & 2.60 [1.73, 3.50] & 0.44 [0.00, 1.04] \\
-Raw alpha only (no Key 2) & -- & 4.75 [3.89, 5.66] & 5.17 [4.27, 6.10] \\
-EEGNet only (no Key 2) & -- & 5.74 [4.69, 6.76] & 6.17 [4.85, 7.44] \\
-UBM only (no Key 2) & -- & 5.77 [4.59, 6.91] & 5.75 [4.44, 6.96] \\
+Clench only (no Key 1) & 0.69 [0.53, 0.85] & 2.60 [1.75, 3.50] & 0.44 [0.00, 1.04] & 6.71 \\
+Raw alpha only (no Key 2) & -- & 4.75 [3.91, 5.63] & 5.17 [4.25, 6.10] & 3.97 \\
+EEGNet only (no Key 2) & -- & 5.74 [4.69, 6.72] & 6.17 [4.85, 7.42] & 4.92 \\
+UBM only (no Key 2) & -- & 5.77 [4.58, 6.90] & 5.75 [4.48, 6.98] & 5.79 \\
 \midrule
-Raw alpha $\rightarrow$ clench (baseline) & 0.60 [0.45, 0.75] & 0.46 [0.18, 0.89] & 0.10 [0.00, 0.23] \\
-Raw bands + LR $\rightarrow$ clench & 0.68 [0.51, 0.83] & 1.19 [0.63, 1.82] & 0.19 [0.00, 0.42] \\
-EEGNet $\rightarrow$ clench (pipeline) & 0.64 [0.47, 0.80] & 1.46 [0.82, 2.20] & 0.25 [0.00, 0.54] \\
-UBM $\rightarrow$ clench (new) & 0.65 [0.49, 0.80] & 1.42 [0.82, 2.13] & 0.23 [0.00, 0.50] \\
+Raw alpha $\rightarrow$ clench (baseline) & 0.60 [0.45, 0.75] & 0.46 [0.18, 0.90] & 0.10 [0.00, 0.23] & 1.15 \\
+Raw bands + LR $\rightarrow$ clench & 0.68 [0.51, 0.82] & 1.19 [0.63, 1.80] & 0.19 [0.00, 0.42] & 3.10 \\
+EEGNet $\rightarrow$ clench (pipeline) & 0.64 [0.48, 0.80] & 1.46 [0.82, 2.20] & 0.25 [0.00, 0.56] & 3.77 \\
+UBM $\rightarrow$ clench (new) & 0.65 [0.49, 0.81] & 1.42 [0.82, 2.12] & 0.23 [0.00, 0.50] & 3.69 \\
 \bottomrule
 \end{tabular}

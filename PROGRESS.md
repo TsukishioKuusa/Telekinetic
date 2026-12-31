@@ -1,15 +1,15 @@
 # Telekinetic: progress so far
 
-Status of `main` on 2026-12-26, after merging `abstract2-control` (commit `85173c5`).
+Status on 2026-12-31. Sections 1 to 3, 4.1 to 4.3 and 6 describe `main` on 2026-12-26, after merging `abstract2-control` (commit `85173c5`).
 
 **Goal:** control a myCobot robot arm from a Muse 2 EEG headband (4 electrodes: TP9, AF7, AF8, TP10), using a "two-key" rule. Key 1 is a brain signal that proposes an action. Key 2 is a separate confirmation, normally a jaw clench. The arm should move only when both agree.
 
 ## Where we stand
 
-- **The software chain exists end to end**, from headband to arm command, and all 218 automated tests pass (section 6).
-- **Meta's Universal Brain Model (UBM) is implemented as an offline comparison only.** It cannot move the arm. The code runs, but there is no eyes-closed recording of a real person in the repo or on this computer, so its main question is still open. Recordings are not stored in Git, so check whether a teammate has one.
+- **The software chain exists end to end**, from headband to arm command, and all 218 automated tests passed on 26 Dec (section 6).
+- **Meta's Universal Brain Model (UBM) is implemented as an offline comparison only.** It cannot move the arm. It has now been compared with EEGNet and raw alpha on public data and on five eyes-closed recordings of four of our own people (in `data/`; sections 4.4 to 4.6). The question of false questions is not settled.
 - **No decoder has been shown to read imagined movement reliably.** On public Muse 2 data, no decoder clearly beats a control that sees only eye, muscle and movement signals.
-- **The most useful next step is recording real people** (section 7).
+- **The most useful next step is recording more real people** (section 7).
 
 ## 1. What is in the repo
 
@@ -136,7 +136,7 @@ New-session cells show both directions: 24 to 25 Dec, then 25 to 24 Dec.
 
 ### 4.3 First run of the new comparison
 
-Run for this summary with the default settings (`tiny`, up to 4 s of context).
+Run for this summary on 26 Dec with the default settings (`tiny`, up to 4 s of context). The networks are retrained in every run, so their rows move: the saved report of 25 Dec (`UBM/results/ubm_public_tiny_grow.md`) has EEGNet at 0.57 and 1.86 and ShallowConvNet at 0.64 and 2.34; the UBM and control rows are the same.
 
 **Three real public recordings, imagined movement** (average; chance is 0.33):
 
@@ -176,7 +176,7 @@ Universal Brain as Key 1 (eyes closed), then the live jaw-clench detector as Key
 
 - **Two keys work, but unevenly** (eyes open): the clench removes 75 % of the unintended commands UBM alone would issue after calibration (EEGNet 75 %, raw alpha 90 %; without calibration 57 %, 49 %, 81 %). The other way round, UBM removes only 45 % to 50 % of the clench detector's own unintended commands and EEGNet 35 % to 44 %; raw alpha removes 82 % to 92 %.
 - **UBM is the better Key 1 where raw alpha is weak** (home recordings, unseen people), level with it after calibration in lab recordings, and worse when moved to a new dataset.
-- **UBM against EEGNet:** higher mean AUROC in all four tests (+0.02 to +0.07), but none of the differences survives correction for multiple tests (smallest Holm p = 0.12), and with both keys the two are level. On our own first five sessions (P00 to P04, four people) EEGNet was level or ahead, so the ordering is not settled.
+- **UBM against EEGNet:** higher mean AUROC in all four tests (+0.02 to +0.07), but none of the differences survives correction for multiple tests (smallest Holm p = 0.12), and with both keys the two are level. On our own first five sessions (P00 to P04, four people) EEGNet was more accurate in four once trained on the wearer, so the ordering is not settled.
 - **UBM carries out more commands than raw alpha but issues more unintended ones**, mostly during head turns. The cause is mainly the clench detector, which misfires when the head turns (6.7 against 0.4 per minute at rest); the calibrated UBM proposes equally often at rest and while turning (5.8 per minute), so it stops too few of those misfires. The public data have no motion-sensor signals, so the motion veto could not be applied.
 - **The clench detector is all or nothing per person:** at least 90 % of clenches found for 17 of 26 people, at most 20 % for 7. Resting noise at the ear electrodes predicts which.
 - Not enough to replace the live Key 1 yet. Next: our own recordings, see [VOLUNTEER_RECORDING_GUIDE.md](VOLUNTEER_RECORDING_GUIDE.md).
@@ -230,7 +230,7 @@ Our own recordings, trained on the wearer (the project's comparison, five folds 
 - **Trained on the wearer:** EEGNet is more accurate than UBM in 4 of 5 sessions and UBM asks more false questions in 4 of 5 (equal on P00). On P04, whose ear contact was poor for the first minutes, UBM was close to chance (0.55) while EEGNet kept 0.75.
 - **Raw alpha:** highest AUROC in all five sessions without any training, and as accurate as EEGNet when trained on the wearer (0.88 against 0.85).
 - **Raw alpha is not a like-for-like competitor.** It is a hand-written rule built on the known effect of eye closure; only its threshold comes from data. It never sees the answers it is scored on, so the result is valid, but the task was chosen because alpha marks it. Its first place means closed-eye detection does not need a learned decoder, not that UBM or EEGNet are weaker in general. Only UBM against EEGNet compares two methods that learn from the same examples. For imagined movement (section 4.1) there is no such rule.
-- **Open question:** why our recordings go the other way when trained on the wearer. The public tests that train on the wearer (+0.02 new session, +0.04 calibrated) favour UBM. The two are not directly comparable: ours train and test within one session, include talking and chewing in training, and score balanced accuracy after the gates, not AUROC. Five sessions from four people (P00 and P01 are the same person) are too few to tell whether the headband, the people or the protocol is the cause.
+- **Open question:** why our recordings go the other way when trained on the wearer. The public tests that train on the wearer (+0.02 new session, +0.04 calibrated) favour UBM. The two are not directly comparable: ours train and test within one session and score balanced accuracy after the gates, not AUROC. They also compare closed eyes with quiet rest only (talking, chewing and the other activities are scored for false questions but never trained on), and quiet rest is where UBM is weak on our headband. Five sessions from four people (P00 and P01 are the same person) are too few to tell whether the headband, the people or the protocol is the cause.
 - **Caveats on our own sessions:** all of this is produced by [benchmark/volunteer_pilot.py](benchmark/volunteer_pilot.py), which maps the volunteer cue names onto the comparison's inside the script; short cues cannot trigger a question; the gates ran on default thresholds for P02, P03 and P04; "rest" includes the pauses after commands; each network was trained once. P00's EEGNet row was 0.82 and 0.59 in an earlier run with other settings (`run.cmd ubm`), so differences of that size in one session mean nothing.
 - **Caveats on the public run:** EEGNet used the pipeline's recipe untuned and each network was trained once; in the dataset A tests its threshold comes from one held-out fold, not five (AUROC is unaffected).
 - **What the paper claims:** UBM is ahead of EEGNet throughout the public data, by a margin not yet secured; our own recordings are the exception once EEGNet is trained on the wearer; neither replaces raw alpha on our headband. More volunteers, on more than one day each, are what would settle it.
@@ -280,7 +280,8 @@ Not checked: the headband, the arm, and the `muse-eeg` smoke test. The figures i
 ## 7. Next steps
 
 - [x] Confirm the arm model: myCobot 280 Pi
-- [ ] Pilot `UBM\run.cmd volunteer` with one team member, then record 20 to 24 people on two days each ([VOLUNTEER_RECORDING_GUIDE.md](VOLUNTEER_RECORDING_GUIDE.md))
+- [x] First four short volunteer sessions (P01 to P04)
+- [ ] Record 20 to 24 people on two days each ([VOLUNTEER_RECORDING_GUIDE.md](VOLUNTEER_RECORDING_GUIDE.md))
 - [ ] Decide from those recordings whether UBM asks fewer false questions than EEGNet, and whether either beats the control (state after five sessions: section 4.5)
 - [x] Merge `85173c5`
 - [ ] Try the new combos and the 1.8 s held clench in practice mode, then on the arm
