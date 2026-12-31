@@ -26,6 +26,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parent), str(ROOT / "UBM"), str(ROO
 import twokey_benchmark as B  # noqa: E402
 
 FS, HOP = B.FS, B.HOP
+SAME_PERSON = dict(P00="P01")  # session code -> the person's code, where they differ
 PILOT, FILE = ROOT / "data", B.RESULTS / "pilot.json"
 OUT = ROOT / "paper" / "generated"
 CLOSED = ("closed", "closed_only", "cmd_close")          # still, eyes closed
@@ -52,7 +53,8 @@ def load():
         at = lambda s: int(np.searchsorted(t, s))  # noqa: E731
         raw = [(label, at(a), at(b), block) for label, a, b, block in cues]
         eyes = [("closed" if k in CLOSED else "open", lo, hi) for k, lo, hi, _ in raw if k in CLOSED + STILL + BUSY]
-        subject = "P00" if meta["subject"] == "viet" else meta["subject"]  # a code, not a name
+        # P00 is the person of P01 in an earlier session with the `ablation` recorder: five sessions, four people
+        subject = "P00" if meta["subject"] == "viet" else meta["subject"]
         recs.append(dict(id=f"V_{subject}", dataset="V", subject=subject, session=path.stem, task="pilot",
                          protocol=meta.get("protocol", "ablation"), path=path, eeg=eeg, t=t, imu=imu, imu_t=imu_t,
                          mains=50.0, gaps=np.flatnonzero(np.diff(t) > 0.25) + 1, raw=raw, segments=eyes,
@@ -278,6 +280,14 @@ def report():
     for k, name in zip(TRIO, ("Alpha", "Eegnet", "Ubm")):
         n[f"PilotOwnAcc{name}"] = f2(mean([own[p]["systems"][k]["balanced_accuracy"] for p in people]))
         n[f"PilotOwnFalse{name}"] = f2(mean([own[p]["systems"][k]["false_per_min"] for p in people]))
+    persons = sorted({SAME_PERSON.get(p, p) for p in people})
+    each = lambda get: mean([mean([get(p) for p in people if SAME_PERSON.get(p, p) == who]) for who in persons])  # noqa: E731
+    n["PilotPeople"] = len(persons)
+    for s in SYSTEMS:  # a person's sessions are averaged first, so nobody counts twice
+        n[f"PilotPersonAuc{tag[s]}"] = f2(each(lambda p: move[p][s]["auroc_all"]))
+    for k, name in zip(TRIO, ("Alpha", "Eegnet", "Ubm")):
+        n[f"PilotPersonAcc{name}"] = f2(each(lambda p: own[p]["systems"][k]["balanced_accuracy"]))
+        n[f"PilotPersonFalse{name}"] = f2(each(lambda p: own[p]["systems"][k]["false_per_min"]))
     e, u = PAIR
     best = lambda p, m, pick: pick(TRIO, key=lambda k: own[p]["systems"][k][m])  # noqa: E731
     n["PilotOwnAlphaBestAcc"] = sum(best(p, "balanced_accuracy", max) == ALPHA_OWN for p in people)

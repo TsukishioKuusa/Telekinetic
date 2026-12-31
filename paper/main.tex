@@ -8,6 +8,7 @@
 \IEEEoverridecommandlockouts
 \overrideIEEEmargins
 
+\usepackage[T1]{fontenc}  % without it XeTeX/Tectonic drops the class's Times fonts, bold and italic
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
@@ -25,11 +26,7 @@ A Frozen EEG Foundation Model as the First Key of a Two-Key Brain--Robot Interfa
 An Offline Benchmark on Public Muse~2 Recordings
 }
 
-% TODO before submission: author names and affiliations.
-\author{Telekinetic Project Team%
-\thanks{This is an internal benchmark report prepared in conference format. All data are public
-recordings made by other groups \cite{sugden2024heroic,lee2026consumer}; no participant was recorded
-for this report and no robot was moved.}}
+\author{Tran Khoa Tung, Ha Quoc Viet, Nguyen Huong Giang, and Bui Anh Duc}
 
 \begin{document}
 \maketitle
@@ -58,7 +55,7 @@ alone issues while the eyes are open. With calibration, \ubm{} followed by a cle
 more unintended commands, mostly during head turns, which the available recordings cannot gate
 because they contain no motion data. The jaw-clench detector finds \ClenchHigh{} of \ClenchN{}
 people's clenches almost perfectly and finds at most a fifth in \ClenchLow, whose ear electrodes are noisy at rest.
-In a pilot of \PilotSessions{} sessions with our own headband, EEGNet trained on the wearer was more
+In a pilot of \PilotSessions{} sessions from \PilotPeople{} people with our own headband, EEGNet trained on the wearer was more
 accurate than \ubm{} in \PilotOwnEegnetAhead{} sessions and asked fewer false questions in
 \PilotOwnUbmMoreFalse; with decoders trained on public data only the two were close (AUROC
 \PilotAucUbm{} for \ubm, \PilotAucEegnet{} for EEGNet) and raw alpha was best in every session
@@ -87,10 +84,10 @@ asks one question: \emph{does the pipeline improve when \ubm{} with a small trai
 EEGNet or the raw-alpha threshold as Key~1, with Key~2 unchanged?}
 
 Recording our own volunteers has only begun, so the answer is sought mainly in public Muse~2 data
-and checked on a pilot of \PilotSessions{} sessions with our own headband. The
+and checked on a pilot of \PilotSessions{} sessions from \PilotPeople{} people with our own headband. The
 contributions are (i) a reproducible offline benchmark of both keys and of their combination on two
 public datasets, (ii) four train/test designs that separate a new session, a new person, a
-calibrated person and a new dataset, and (iii) the finding that the clench detector's failures are
+calibrated person and a new dataset, (iii) the finding that the clench detector's failures are
 predicted by resting high-frequency noise, which becomes an entry check for our own recordings,
 and (iv) a first comparison on our own headband with and without data from the wearer.
 All conclusions below are restricted to what these data can show; Section~\ref{sec:limits} lists
@@ -191,12 +188,13 @@ task), jaw clenches (BT; eyes closed throughout), and head turns with the eyes o
 authors had already removed the noisiest. BT is the command of our pipeline, eyes closed and then a
 clench, repeated twenty times. Everything else is a period in which no command is intended.
 
-\emph{Pilot.} \PilotSessions{} people each wore the project's Muse~2 for one session; EEG and
-motion sensors were recorded. \PilotKeySessions{} of them (P01--P04) followed a cued protocol of
+\emph{Pilot.} \PilotPeople{} people (P01--P04) wore the project's Muse~2 in \PilotSessions{} sessions; EEG and
+motion sensors were recorded. Each person recorded one session that followed a cued protocol of
 about 11.5~minutes: two 30~s periods each of rest with the eyes open and closed, ten
 clenches with the eyes open, fifteen command trials (eyes closed for 4--6~s, then a clench), six eye
 closures without a clench, 30~s each of talking, chewing and yawning, cued blinks and head turns,
-and one minute of free behaviour. One (P00) followed an earlier protocol of 15~s cues with the same
+and one minute of free behaviour. The fifth session, labelled P00, is
+an earlier recording of the same person as P01. It followed an older protocol of 15~s cues with the same
 states and activities but no command trials. These recordings are in the project repository.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -276,7 +274,8 @@ scikit-learn / SciPy & \VerSklearn{} / \VerScipy \\
 NumPy / MNE & \VerNumpy{} / \VerMne \\
 EEG device (data) & Muse 2, 4 channels, 256 Hz \\
 Pilot recordings & project's Muse 2, EEG and motion \\
-Robot & none connected (offline) \\
+Robot (live system) & myCobot 280 Pi, via Tailscale; \\
+ & not used in these offline tests \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -606,8 +605,12 @@ head-turn results are an upper bound. (iii)~Neither dataset contains talking, ch
 would calibrate. (vi)~Only the smallest encoder and one causal preprocessing were tested, and the
 per-recording scaling of the \ubm{} input uses the whole recording, which a live stream cannot do.
 (vii)~EEGNet was trained with the pipeline's fixed recipe, without tuning, and its threshold in
-dataset A rests on one held-out fold. (viii)~The pilot has \PilotSessions{} people with one session
-each, too few for a test; one of them followed a different protocol; for the trained-on-the-wearer
+dataset A rests on one held-out fold. (viii)~The pilot has \PilotPeople{} people,
+too few for a test. One of them recorded two sessions (P00 and P01), the first with a different
+protocol, so the session means count that person twice; averaging per person first gives AUROCs of
+\PilotPersonAucAlpha{} (raw alpha), \PilotPersonAucEegnet{} (EEGNet) and \PilotPersonAucUbm{} (\ubm) without
+wearer data, and balanced accuracies of \PilotPersonAccEegnet{} (EEGNet) and \PilotPersonAccUbm{}
+(\ubm) with it; for the trained-on-the-wearer
 comparison the cue names were mapped onto those of the earlier protocol, cues shorter than the
 question rule cannot trigger a question, and the gates ran at default thresholds in most sessions;
 every pilot network was trained once, and an earlier run of P00 with other settings of the same
@@ -641,10 +644,23 @@ O.~E. Krigolson, C.~C. Williams, A.~Norton, C.~D. Hassall, and F.~L. Colino, ``C
 Validation of a low-cost, portable EEG system for ERP research,'' \textit{Front. Neurosci.}, vol.~11,
 p.~109, 2017.
 
+\bibitem{lawhern2018eegnet}
+V.~J. Lawhern, A.~J. Solon, N.~R. Waytowich, S.~M. Gordon, C.~P. Hung, and B.~J. Lance, ``EEGNet: a
+compact convolutional neural network for EEG-based brain--computer interfaces,'' \textit{J. Neural
+Eng.}, vol.~15, no.~5, p.~056013, 2018.
+
 \bibitem{ubm}
 Meta Platforms, Inc., ``Universal Brain,'' software and pretrained weights (weights under
 CC~BY-NC~4.0), Python package \texttt{universal-brain} version \VerUbm. [Online]. Available:
 \url{https://github.com/facebookresearch/universal-brain}
+
+\bibitem{pedregosa2011sklearn}
+F.~Pedregosa \textit{et al.}, ``Scikit-learn: Machine learning in Python,'' \textit{J. Mach. Learn.
+Res.}, vol.~12, pp.~2825--2830, 2011.
+
+\bibitem{schirrmeister2017braindecode}
+R.~T. Schirrmeister \textit{et al.}, ``Deep learning with convolutional neural networks for EEG
+decoding and visualization,'' \textit{Hum. Brain Mapp.}, vol.~38, no.~11, pp.~5391--5420, 2017.
 
 \bibitem{sugden2024heroic}
 R.~J. Sugden, I.~Campbell, V.-L.~L. Pham-Kim-Nghiem-Phu, R.~Higazy, E.~Dent, K.~Edelstein, A.~Leon,
@@ -665,19 +681,6 @@ Nervenkrankheiten}, vol.~87, pp.~527--570, 1929.
 R.~J. Barry, A.~R. Clarke, S.~J. Johnstone, C.~A. Magee, and J.~A. Rushby, ``EEG differences
 between eyes-closed and eyes-open resting conditions,'' \emph{Clinical Neurophysiology}, vol.~118,
 no.~12, pp.~2765--2773, 2007.
-
-\bibitem{lawhern2018eegnet}
-V.~J. Lawhern, A.~J. Solon, N.~R. Waytowich, S.~M. Gordon, C.~P. Hung, and B.~J. Lance, ``EEGNet: a
-compact convolutional neural network for EEG-based brain--computer interfaces,'' \textit{J. Neural
-Eng.}, vol.~15, no.~5, p.~056013, 2018.
-
-\bibitem{schirrmeister2017braindecode}
-R.~T. Schirrmeister \textit{et al.}, ``Deep learning with convolutional neural networks for EEG
-decoding and visualization,'' \textit{Hum. Brain Mapp.}, vol.~38, no.~11, pp.~5391--5420, 2017.
-
-\bibitem{pedregosa2011sklearn}
-F.~Pedregosa \textit{et al.}, ``Scikit-learn: Machine learning in Python,'' \textit{J. Mach. Learn.
-Res.}, vol.~12, pp.~2825--2830, 2011.
 \end{thebibliography}
 
 \end{document}

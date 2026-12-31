@@ -180,7 +180,8 @@ def style():
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.family": "serif", "font.size": 7, "axes.spines.top": False, "axes.spines.right": False,
+    plt.rcParams.update({"font.family": "serif", "font.serif": ["Times New Roman", "STIXGeneral"],
+                         "mathtext.fontset": "stix", "font.size": 8, "axes.spines.top": False, "axes.spines.right": False,
                          "axes.linewidth": 0.5, "xtick.major.width": 0.5, "ytick.major.width": 0.5,
                          "axes.edgecolor": "#666666", "xtick.color": "#666666", "ytick.color": "#666666",
                          "xtick.labelcolor": "#191919", "ytick.labelcolor": "#191919", "pdf.fonttype": 42,
@@ -199,14 +200,14 @@ def figure_key1(result, length=MAIN):
             ax.bar(i, v.mean(), 0.62, color=COLOURS[system], hatch=HATCH[system], edgecolor="white", linewidth=0.8)
             jitter = np.random.default_rng(i).uniform(-0.2, 0.2, len(v))
             ax.scatter(i + jitter, v, s=5, color="#191919", linewidths=0, alpha=0.55, zorder=3)
-            ax.text(i, 1.03, f"{v.mean():.2f}", ha="center", va="bottom", color="#191919", fontsize=6)
+            ax.text(i, 1.03, f"{v.mean():.2f}", ha="center", va="bottom", color="#191919", fontsize=7)
         ax.axhline(0.5, color="#666666", linewidth=0.5, linestyle=(0, (3, 3)))
-        ax.set_xticks(range(len(NAMES)), [SHORT[s] for s in NAMES], fontsize=6)
+        ax.set_xticks(range(len(NAMES)), [SHORT[s] for s in NAMES], fontsize=7)
         ax.set_title(title.replace("$\\rightarrow$", "→") + f" (n={len(block['alpha'])})", fontsize=7, pad=12)
         ax.set_ylim(0, 1.0)
         ax.tick_params(length=2)
     axes[0].set_ylabel("AUROC, eyes closed vs. open")
-    axes[0].text(-0.42, 0.45, "chance", color="#666666", ha="left", va="top", fontsize=6,
+    axes[0].text(-0.42, 0.45, "chance", color="#666666", ha="left", va="top", fontsize=7,
                  bbox=dict(facecolor="white", edgecolor="none", pad=0.6))
     fig.tight_layout(w_pad=0.6)
     fig.savefig(OUT / "fig_key1.pdf")
@@ -229,13 +230,13 @@ def figure_twokey(result, protocol="B_calibrated", length=MAIN):
         y = np.arange(len(acts)) + (j - 1.5) * height
         ax.barh(y, means, height * 0.9, color=colour, hatch=hatch, edgecolor="white", linewidth=0.6, label=title)
         for yy, m in zip(y, means):
-            ax.text(m + 0.08, yy, f"{m:.2f}", va="center", ha="left", fontsize=5.5, color="#191919")
+            ax.text(m + 0.08, yy, f"{m:.2f}", va="center", ha="left", fontsize=7, color="#191919")
     ax.set_yticks(range(len(acts)), [ACTIVITIES[a] for a in acts])
     ax.invert_yaxis()
     ax.set_xlabel("Unintended commands per minute")
     ax.tick_params(length=2)
     ax.margins(x=0.12)
-    fig.legend(loc="upper center", ncol=2, fontsize=6, handlelength=1.4, columnspacing=1.0)
+    fig.legend(loc="upper center", ncol=2, fontsize=7, handlelength=1.4, columnspacing=1.0)
     fig.tight_layout(rect=(0, 0, 1, 0.9))
     fig.savefig(OUT / "fig_twokey.pdf")
     fig.savefig(OUT / "fig_twokey.png", dpi=200)
@@ -274,7 +275,7 @@ def figure_tradeoff(result, length=MAIN):
         ax.tick_params(length=2)
     axes[0].set_ylabel("Commands carried out")
     handles, labels = axes[1].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=3, fontsize=5.5, handlelength=1.6, columnspacing=0.8,
+    fig.legend(handles, labels, loc="upper center", ncol=3, fontsize=7, handlelength=1.6, columnspacing=0.8,
                handletextpad=0.4)
     fig.tight_layout(w_pad=0.5, rect=(0, 0, 1, 0.86))
     fig.savefig(OUT / "fig_tradeoff.pdf")
