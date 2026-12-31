@@ -21,14 +21,14 @@ function bars(rows, max, unit) {
 /* 1. Headband */
 {
   const SITES = [["TP9", 52, 196, "behind the left ear", 1], ["AF7", 98, 86, "on the left forehead", 0], ["AF8", 202, 86, "on the right forehead", 0], ["TP10", 248, 196, "behind the right ear", 1]];
-  $("#scalp").innerHTML = `<path d="M132 34l18 -26l18 26" fill="#ffffff" stroke="#111416" stroke-width="2"/><path d="M36 146q-22 26 0 62M264 146q22 26 0 62" fill="none" stroke="#111416" stroke-width="2"/><ellipse cx="150" cy="164" rx="115" ry="136" fill="#ffffff" stroke="#111416" stroke-width="2"/>
+  $("#scalp").innerHTML = `<path d="M132 34l18 -26l18 26" fill="#f6f8f5" stroke="#111416" stroke-width="2"/><path d="M36 146q-22 26 0 62M264 146q22 26 0 62" fill="none" stroke="#111416" stroke-width="2"/><ellipse cx="150" cy="164" rx="115" ry="136" fill="#f6f8f5" stroke="#111416" stroke-width="2"/>
     <path d="M52 196C54 120 74 88 98 86Q150 58 202 86C226 88 246 120 248 196" fill="none" stroke="#111416" stroke-width="13" stroke-linecap="round" opacity=".9"/>
     ${SITES.map(([n, x, y], i) => `<g class="site" data-i="${i}" tabindex="0" role="button" aria-label="${n}"><circle cx="${x}" cy="${y}" r="15" stroke="#111416" stroke-width="3"/><text x="${x + (i < 2 ? 1 : -1) * (i % 3 ? 8 : 25)}" y="${y + (i % 3 ? 40 : 7)}" text-anchor="${i % 3 ? "middle" : i ? "end" : "start"}">${n}</text></g>`).join("")}<text x="150" y="262" text-anchor="middle" style="font:19px var(--body);fill:#111416">Back of the head</text>`;
   let on = 0;
   const groups = [...document.querySelectorAll(".site")], b = board($("#four"));
   const pick = i => {
     on = i; const [n, , , where, ear] = SITES[i];
-    groups.forEach((g, k) => { g.firstChild.setAttribute("fill", k === i ? "#ff3b55" : "#ffe600"); g.firstChild.setAttribute("r", k === i ? 19 : 13); g.setAttribute("aria-pressed", k === i); });
+    groups.forEach((g, k) => { g.firstChild.setAttribute("fill", k === i ? "#ff3b55" : "#f3e11a"); g.firstChild.setAttribute("r", k === i ? 19 : 13); g.setAttribute("aria-pressed", k === i); });
     $("#siteSay").textContent = `${n} sits ${where}. ` + (ear ? "It is one of the two closest to the back of the head, where the alpha rhythm is strongest, and close to the jaw muscles. Both the alpha rule and the clench detector listen here." : "Close to the eyes, so blinks show up strongly. The alpha rule leaves it out. The learned decoders use all four channels.");
     dirty();
   };
@@ -89,7 +89,7 @@ function bars(rows, max, unit) {
     shown = dt ? ease(shown, len, dt, .25) : len;
     const steps = (SPAN - 4) / .5 + 1, beat = t * .55, k = (beat | 0) % steps, moved = 4 + (k + (k === steps - 1 ? 0 : smooth(beat % 1, .55, 1))) * .5;
     const top = h * .1, base = h * .74;
-    g.fillStyle = "#ffe60088"; g.fillRect(X(moved - shown), top, X(shown), base - top);
+    g.fillStyle = "#fcee0a99"; g.fillRect(X(moved - shown), top, X(shown), base - top);
     g.strokeStyle = C.ink; g.lineWidth = 2; g.strokeRect(X(moved - shown), top, X(shown) - 1, base - top);
     g.strokeStyle = C.soft; g.lineWidth = 1.4; line(g, Math.ceil(w / 1.5), i => i * 1.5, i => (top + base) / 2 - eeg(i * 1.5 / w * SPAN, { alpha: smooth(i * 1.5 / w * SPAN, 3, 4.5), seed: 1 }) * h / 420);
     for (let i = 0; i < steps; i++) { const x = X(4 + i * .5), done = i <= k; g.fillStyle = done ? C.ink : C.line; g.beginPath(); g.arc(Math.min(x, w - 6), h * .84, done ? 5 : 4, 0, 7); g.fill(); }
@@ -120,7 +120,7 @@ function bars(rows, max, unit) {
       mix = dt ? ease(mix, +shut, dt, .4) : +shut;
       const { g, w, h } = b, X = f => (f - 2) / 30 * w, Y = v => h - 26 - v / 34 * (h - 50); g.clearRect(0, 0, w, h);
       const fill = (a, z, color) => { g.fillStyle = color; g.beginPath(); g.moveTo(X(a), Y(0)); for (let f = a; f <= z + .01; f += .1) g.lineTo(X(f), Y(P(f))); g.lineTo(X(z), Y(0)); g.fill(); };
-      fill(4, 30, "#dde3e4"); fill(8, 13, C.yellow);
+      fill(4, 30, "#d3d9d8"); fill(8, 13, C.yellow);
       g.strokeStyle = C.ink; g.lineWidth = 2; line(g, 301, i => X(2 + i / 10), i => Y(P(2 + i / 10)));
       g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(w, Y(0)); g.stroke();
       [4, 8, 13, 20, 30].forEach(f => label(g, f + (f === 30 ? " Hz" : ""), X(f), h - 6, C.soft, "center"));
@@ -203,9 +203,9 @@ function bars(rows, max, unit) {
   const POSES = { home: [0, 0, 0, 0], ready: [0, -20, -30, 45], wave_left: [25, -20, -30, 45], wave_right: [-25, -20, -30, 45] };
   const DEMO = ["ready", "wave_left", "wave_right", "wave_left", "ready", "home"];
   const svg = $("#arm"), log = $("#log");
-  svg.innerHTML = `<path d="M0 318h360v12H0z" fill="#cfd6d8"/>`;
+  svg.innerHTML = `<path d="M0 318h360v12H0z" fill="#b9c2c2"/>`;
   const pose = makeArm(svg, { x: 140, y: 318, k: .56 });
-  svg.insertAdjacentHTML("beforeend", `<g transform="translate(306 262)"><circle r="38" fill="#ffffff"/><path d="M0 0L-14.8 -31.7A35 35 0 0 1 14.8 -31.7z" fill="#cfd6d8"/><path id="dial" d="M-3.500 0L0 -34L3.500 0z" fill="#111416"/><circle r="5" fill="#111416"/><text y="-50" text-anchor="middle" style="font:19px var(--body);fill:#111416">Base turn</text></g>`);
+  svg.insertAdjacentHTML("beforeend", `<g transform="translate(306 262)"><circle r="38" fill="#f6f8f5"/><path d="M0 0L-14.8 -31.7A35 35 0 0 1 14.8 -31.7z" fill="#b9c2c2"/><path id="dial" d="M-3.500 0L0 -34L3.500 0z" fill="#111416"/><circle r="5" fill="#111416"/><text y="-50" text-anchor="middle" style="font:19px var(--body);fill:#111416">Base turn</text></g>`);
   const now = [0, 0, 0, 0]; let seq = 0, queue = [], linked = true, wait = 0;
   const lines = [];
   const write = s => { lines.push(s); log.textContent = lines.slice(-9).join("\n"); };

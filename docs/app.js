@@ -1,8 +1,10 @@
 "use strict";
 /* Shared helpers, hero, pipeline player, links, contributors. Step figures are in steps.js. */
 const $ = s => document.querySelector(s);
-const C = { ink: "#111416", soft: "#566065", line: "#cfd6d8", ground: "#f2f4f4", yellow: "#ffe600", cyan: "#0090a5", pink: "#d11a43",
-  alpha: "#b39600", eegnet: "#0090a5", ubm_lr: "#b80f35", bands_lr: "#8b9599", clench: "#8b9599", own: "#b39600" };
+const C = { ink: "#111416", soft: "#4a5559", line: "#b9c2c2", ground: "#ebeeec", yellow: "#f3e11a", cyan: "#00809a", pink: "#b00c32",
+  alpha: "#9c8300", eegnet: "#00809a", ubm_lr: "#a80a2e", bands_lr: "#7f898d", clench: "#7f898d", own: "#9c8300" };
+const LOOK = { sheet: "#dfe3e1", yellow: "#fcee0a", green: "#1dff8e", borderGlitch: 1, ...window.CONTENT.look };
+{ const root = document.documentElement.style; root.setProperty("--white", LOOK.sheet); root.setProperty("--g1", LOOK.yellow); root.setProperty("--g2", LOOK.green); }
 const NAMES = { alpha: "Alpha rule", eegnet: "EEGNet", ubm_lr: "Universal Brain", bands_lr: "Band powers", clench: "Clench only", own: "Alpha rule" };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -40,7 +42,7 @@ function showMotion() {
   $("#motion").setAttribute("aria-pressed", still);
   document.body.classList.toggle("still", still);
 }
-$("#motion").onclick = () => { still = !still; showMotion(); actors.forEach(a => a.dirty = true); };
+$("#motion").onclick = () => { still = !still; showMotion(); actors.forEach(a => a.dirty = true); if (still) showAll(); };
 showMotion();
 
 /* A canvas that follows its CSS size. Returns {g, w, h}, already scaled. */
@@ -110,7 +112,7 @@ document.addEventListener("scroll", () => { tip.hidden = true; }, { passive: tru
     const r = el.getBoundingClientRect(), x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
     for (let i = 0; i < 12; i++) {
       const s = document.createElement("i"), a = i / 12 * 6.283 + Math.random() * .5, far = 46 + Math.random() * 62, size = 5 + Math.random() * 9;
-      s.className = "shard"; s.style.cssText = `left:${x}px;top:${y}px;width:${size * (i % 3 ? 1 : 2.4)}px;height:${size * .7}px;background:${["#ffe600", "#19c8d8", "#ff3b55", "#111416"][i % 4]}`;
+      s.className = "shard"; s.style.cssText = `left:${x}px;top:${y}px;width:${size * (i % 3 ? 1 : 2.4)}px;height:${size * .7}px;background:${[LOOK.yellow, LOOK.green, "#111416"][i % 3]}`;
       document.body.append(s);
       s.animate([{ transform: "translate(-50%,-50%) scale(1.3)" }, { transform: `translate(${Math.cos(a) * far}px,${Math.sin(a) * far}px) rotate(${Math.random() * 200 - 100}deg) scale(0)` }], { duration: 480 + Math.random() * 260, easing: "cubic-bezier(.12,.7,.3,1)" }).onfinish = () => s.remove();
     }
@@ -151,7 +153,7 @@ function makeArm(svg, { x, y, k, front = "" }) {
 
 /* ---------- hero ---------- */
 {
-  $("#moon").innerHTML = `<circle cx="410" cy="250" r="200" fill="#fffdf0"/><circle cx="410" cy="250" r="222" fill="none" stroke="#111416" stroke-opacity=".14" stroke-width="10"/>
+  $("#moon").innerHTML = `<circle cx="410" cy="250" r="200" fill="#f4f0d3"/><circle cx="410" cy="250" r="222" fill="none" stroke="#111416" stroke-opacity=".14" stroke-width="10"/>
     <circle id="ring" cx="410" cy="250" r="222" fill="none" stroke="#ff3b55" stroke-width="10" pathLength="100" stroke-dasharray="0 200" transform="rotate(-90 410 250)"/>`;
   let r = 7; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647;
   const row = (color, low, high, wide, lit) => {
@@ -165,7 +167,7 @@ function makeArm(svg, { x, y, k, front = "" }) {
     }
     return `<path d="${s}" fill="${color}"/>${w}`;
   };
-  $("#city").innerHTML = row("#f0d400", 150, 400, 64, 0) + row("#d6ba00", 90, 290, 84, 0) + row("#111416", 40, 170, 110, .12);
+  $("#city").innerHTML = row("#e4cf08", 150, 400, 64, 0) + row("#c8b004", 90, 290, 84, 0) + row("#111416", 40, 170, 110, .12);
   const pose = makeArm($("#heroArm"), { x: 250, y: 640, k: 1, front: "" });
   $("#heroArm").insertAdjacentHTML("afterbegin", `<path d="M90 640h330v60H90z" fill="#111416"/><path d="M90 640h330v9H90z" fill="#566065"/>`);
 
@@ -303,7 +305,7 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
     const { g, w, h } = b; g.clearRect(0, 0, w, h);
     const X = s => 9 + s / LEN * (w - 18), row = h / 3, n = scene.score.length;
     const win = scene.state.map(s => s.win > 0);
-    for (let a = 0; a < n; a++) if (win[a] && !win[a - 1]) { let z = a; while (win[z]) z++; const from = a * HOP, to = Math.min(z * HOP, t); if (to > from) { g.fillStyle = "#ffe60088"; g.fillRect(X(from), 0, X(to) - X(from), h); } }
+    for (let a = 0; a < n; a++) if (win[a] && !win[a - 1]) { let z = a; while (win[z]) z++; const from = a * HOP, to = Math.min(z * HOP, t); if (to > from) { g.fillStyle = "#fcee0a99"; g.fillRect(X(from), 0, X(to) - X(from), h); } }
     [["Alpha score", scene.score, C.cyan, THR, .8, "your threshold", v => v], ["Jaw power", scene.power, C.pink, 8, 24, "8× resting level", v => v], ["Head movement", scene.motion, C.ink, 1, 2.4, "limit", v => v]].forEach(([name, data, color, thr, top, thrName], k) => {
       const base = row * (k + 1) - 8, Y = v => base - clamp(v / top) * (row - 34);
       g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath(); g.moveTo(X(0), base); g.lineTo(X(LEN), base); g.stroke();
@@ -376,7 +378,9 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
     $("#drawer").classList.toggle("open", i >= 0);
     if (i < 0) return;
     const p = team[i];
+    const border = [...$("#person").querySelectorAll(":scope > .edge")];
     $("#person").innerHTML = `<div class="who"><h3>${esc(p.name)}</h3><p>${esc(p.role) || "Role to be added"}</p></div><div class="about">${Object.entries(p.details || {}).map(([h, v]) => `<section><h4>${esc(h)}</h4>${value(v)}</section>`).join("")}</div>`;
+    $("#person").prepend(...border);
     if (!still) $("#person").animate([{ opacity: 0, transform: "translateX(-14px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.22,.8,.3,1)" });
   }
   document.addEventListener("click", e => {
@@ -386,6 +390,71 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
     if (fromTop) $("#team").scrollIntoView();
   });
 }
+
+/* ---------- boxes: a drawn border that glitches now and then ---------- */
+const boxes = new Map(), boxesInView = new Set();
+{
+  const NS = "http://www.w3.org/2000/svg";
+  const make = (cls, n) => { const s = document.createElementNS(NS, "svg"); s.setAttribute("class", "edge " + cls); s.setAttribute("aria-hidden", "true"); for (let i = 0; i < n; i++) s.append(document.createElementNS(NS, "path")); return s; };
+  const size = new ResizeObserver(list => list.forEach(({ target: el }) => {
+    const b = boxes.get(el), w = el.offsetWidth, h = el.offsetHeight, c = b.sheet ? (innerWidth <= 560 ? 24 : 44) : 22; if (!w || !h) return;
+    const d = b.sheet ? `M0 0H${w - c}L${w} ${c}V${h}H${c}L0 ${h - c}Z` : `M0 0H${w}V${h - c}L${w - c} ${h}H0Z`;
+    [b.fill, b.line, ...b.ghosts].forEach(p => p.setAttribute("d", d)); b.length = b.line.getTotalLength();
+  }));
+  const view = new IntersectionObserver(list => list.forEach(e => boxesInView[e.isIntersecting ? "add" : "delete"](e.target)));
+  document.querySelectorAll(".hero,.band:not(footer),.slab,.stage,figure,#person").forEach(el => {
+    const back = make("back", 1), front = make("front", 3), [line, ...ghosts] = front.children;
+    ghosts.forEach((g, i) => { g.style.stroke = [LOOK.yellow, LOOK.green][i]; });
+    boxes.set(el, { fill: back.firstChild, line, ghosts, sheet: el.matches(".hero,.band"), busy: false });
+    el.prepend(back, front); el.classList.add("framed"); size.observe(el); view.observe(el);
+  });
+}
+/* One burst: for a third of a second, pieces of the border on screen break off and jump. */
+function crackle(el) {
+  const b = boxes.get(el); if (!b || b.busy || !b.length || still) return;
+  b.busy = true; let n = 0;
+  const box = el.getBoundingClientRect();
+  const spot = () => { for (let i = 0; i < 24; i++) { const at = Math.random() * b.length, p = b.line.getPointAtLength(at); if (box.top + p.y > 70 && box.top + p.y < innerHeight - 20) return at; } return -1; };
+  const near = spot();
+  (function step() {
+    if (n++ > 6 || near < 0 || still) { b.line.style.strokeDasharray = ""; b.ghosts.forEach(g => { g.style.opacity = 0; }); b.busy = false; return; }
+    const from = Math.max(0, near + (Math.random() - .5) * 160), len = 50 + Math.random() * 170;
+    b.line.style.strokeDasharray = `${from} ${len} ${b.length}`;
+    b.ghosts.forEach((g, i) => {
+      const a = from + (Math.random() - .3) * len * .6, side = i ? 1 : -1;
+      g.style.strokeDasharray = `0 ${Math.max(0, a)} ${len * (.5 + Math.random() * .6)} ${b.length}`;
+      g.style.transform = `translate(${side * (2 + Math.random() * 8)}px,${side * (1 + Math.random() * 5)}px)`; g.style.opacity = 1;
+    });
+    setTimeout(step, 55);
+  })();
+}
+if (LOOK.borderGlitch > 0) (function again() {
+  setTimeout(() => {
+    const list = [...boxesInView].filter(el => !el.closest(".rv"));
+    if (list.length && !document.hidden) crackle(list[Math.random() * list.length | 0]);
+    again();
+  }, (450 + Math.random() * 1300) / LOOK.borderGlitch);
+})();
+
+/* ---------- parts appear as they scroll into view, once each ---------- */
+const PARTS = ".band:not(footer),.head,.slab,.prose,.facts div,#scenes,.stage,.swap,.step>h3,.step>.say,.step>figure,.two>div,.ends>div,.own>*,.links>h3,.works li,.cite,.avatar";
+const arrive = new IntersectionObserver(list => {
+  let k = 0;
+  for (const e of list) if (e.isIntersecting) appear(e.target, e.target.matches(".band") ? 0 : 120 + 75 * k++);
+}, { rootMargin: "0px 0px -11% 0px" });
+function appear(el, delay = 0) {
+  if (!el.classList.contains("rv")) return;
+  el.classList.remove("rv"); arrive.unobserve(el);
+  if (still) return;
+  const from = el.matches(".band") ? "0 90px" : el.matches(".step>figure") ? "48px 0" : el.matches(".step>.say,.step>h3") ? "-32px 0" : "0 36px";
+  el.animate([{ opacity: 0, translate: from }, { opacity: 1, translate: "0 0" }], { duration: 750, delay, fill: "backwards", easing: "cubic-bezier(.2,.75,.25,1)" });
+  el.querySelectorAll(".bar i").forEach((b, i) => b.animate([{ transform: "scaleX(0)" }, { transform: "none" }], { duration: 800, delay: delay + 200 + i * 70, fill: "backwards", easing: "cubic-bezier(.2,.75,.25,1)" }));
+  if (boxes.has(el)) setTimeout(crackle, delay + 520, el);
+}
+function showAll() { document.querySelectorAll(".rv").forEach(el => el.classList.remove("rv")); arrive.disconnect(); }
+if (!still) document.querySelectorAll(PARTS).forEach(el => { el.classList.add("rv"); arrive.observe(el); });
+// reached by keyboard before it was scrolled to: show it at once
+document.addEventListener("focusin", e => { for (let el = e.target.closest?.(".rv"); el; el = el.parentElement?.closest(".rv")) appear(el); });
 
 /* ---------- which section is on screen ---------- */
 {

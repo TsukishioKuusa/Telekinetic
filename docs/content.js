@@ -14,6 +14,14 @@ window.CONTENT = {
     blur: 0,              // softness in pixels, for example 6
   },
 
+  // How the page looks above the picture. Any hex colour works.
+  look: {
+    sheet: "#dfe3e1",     // the page itself; darker = calmer, for example "#d2d7d4"
+    yellow: "#fcee0a",    // glitch colour 1
+    green: "#1dff8e",     // glitch colour 2
+    borderGlitch: 1,      // how often box borders glitch: 0 = never, 1 = normal, 2 = twice as often
+  },
+
   // The project's own links. The first two also feed the buttons at the top of the page.
   links: [
     { name: "Paper", note: "Full benchmark report (PDF)", url: "https://github.com/TsukishioKuusa/Telekinetic/blob/main/paper/main.pdf" },
