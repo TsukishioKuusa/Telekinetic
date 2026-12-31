@@ -73,7 +73,7 @@ window.CONTENT = {
     {
       name: "Nguyen Huong Giang", photo: "", role: "",
       details: {
-        "About": "",
+        "About": "nerdy but cute girl",
         "What I did": ["Offline two-key benchmark on public Muse 2 data", "EEGNet and Universal Brain comparison", "Pilot analysis and the report"],
         "Find me": { GitHub: "", Email: "" },
       },
