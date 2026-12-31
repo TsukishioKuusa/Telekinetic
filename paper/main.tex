@@ -145,6 +145,7 @@ CC~BY~4.0.
 \caption{Public Muse 2 data used}
 \label{tab:data}
 \centering
+\renewcommand{\arraystretch}{0.92}
 \begin{tabular}{@{}lll@{}}
 \toprule
  & Dataset A \cite{sugden2024heroic} & Dataset B \cite{lee2026consumer} \\
@@ -259,6 +260,7 @@ feature-based decoders; the roughly 300 EEGNet networks were trained once, with 
 \caption{Environment of the experiment}
 \label{tab:env}
 \centering
+\renewcommand{\arraystretch}{0.92}
 \begin{tabular}{@{}ll@{}}
 \toprule
 Computer & Lenovo 83JC laptop \\
@@ -298,6 +300,7 @@ number above each bar is the mean. Alpha and EEGNet are the decoders in use toda
 false proposals per eyes-open minute.}
 \label{tab:key1}
 \centering
+\renewcommand{\arraystretch}{0.92}
 \input{generated/table_key1.tex}
 \end{table*}
 
@@ -349,7 +352,8 @@ on one CPU thread; a repeated run measured 15~ms, so this depends on the load of
 \caption{Mean AUROC by window length, and encoder time}
 \label{tab:length}
 \centering
-\input{generated/table_length.tex}
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{\input{generated/table_length.tex}}
 \end{table}
 
 \subsection{Key 2: jaw clench}
@@ -363,9 +367,10 @@ is one person.}
 \end{figure}
 
 \begin{table}[t]
-\caption{Clench detections where none was cued (mean [95\,\% interval])}
+\caption{Uncued clench detections (mean [95\,\% interval])}
 \label{tab:key2}
 \centering
+\renewcommand{\arraystretch}{0.92}
 \input{generated/table_key2.tex}
 \end{table}
 
@@ -393,7 +398,7 @@ interval])}
 \end{table}
 
 \begin{table}[t]
-\caption{Two-key operation on dataset B, Key 1 trained on dataset A only}
+\caption{Two-key operation on dataset B, Key 1 trained on A only}
 \label{tab:twokeyatob}
 \centering
 \resizebox{\columnwidth}{!}{\input{generated/table_twokey_A_to_B.tex}}
@@ -465,7 +470,7 @@ baseline (\MatchRateAToB\perm), raw alpha carries out \MatchAToBAlpha{} of the c
 \subsection{Pilot with the project's headband}
 
 \begin{table*}[t]
-\caption{Pilot sessions: Key 1 decoders without and with data from the wearer. AUROC: eyes closed against all eyes-open cues, 2 s windows}
+\caption{Pilot sessions: Key 1 without and with data from the wearer. AUROC: eyes closed against all eyes-open cues, 2 s windows}
 \label{tab:pilot}
 \centering
 \resizebox{\textwidth}{!}{\input{generated/table_pilot.tex}}
@@ -617,32 +622,30 @@ needed.
 \subsection{Limitations}
 \label{sec:limits}
 The comparison with raw alpha is not one between like methods. Eye closure was chosen as Key~1
-because a known rhythm marks it, so the task favours the hand-written rule, and its first place on
+because a known rhythm marks it, so the task favours the hand-written rule. Its first place on
 our headband says that this task does not need a learned decoder, not that \ubm{} or EEGNet are
-weaker decoders in general. Only the comparison between \ubm{} and EEGNet is one between methods
-that learn the task from the same examples. Tasks without a known marker, such as imagined movement,
-are outside this report. Further:
+weaker decoders in general; only the comparison between those two is one between methods that learn
+the task from the same examples. Tasks without a known marker, such as imagined movement, are not covered. Further:
 (i)~The intended command is approximated: in BT the eyes stay closed through twenty clenches, so
-the benchmark lets every positive Key~1 window arm the system, whereas the live code arms once per
-eye closure. (ii)~No public recording contains motion-sensor data, so the motion veto was absent and
+every positive Key~1 window arms the system, whereas the live code arms once per
+eye closure. (ii)~No public recording contains motion data, so the motion veto was absent and
 head-turn results on dataset B are an upper bound. (iii)~Neither public dataset contains talking, chewing or yawning.
 (iv)~The eye state in dataset B follows the published protocol, not a measurement.
-(v)~Calibration in design B uses a blink recording as the eyes-open example, which is not how we
-would calibrate. (vi)~Only the smallest encoder and one causal preprocessing were tested, and the
-per-recording scaling of the \ubm{} input uses the whole recording, which a live stream cannot do.
+(v)~Calibration in design B takes its eyes-open examples from a blink recording, whereas we
+would calibrate on quiet rest. (vi)~Only the smallest encoder and one causal preprocessing were tested, and the
+\ubm{} input is scaled over the whole recording, which a live stream cannot do.
 (vii)~EEGNet was trained with the pipeline's fixed recipe, without tuning, and its threshold in
 dataset A rests on one held-out fold. (viii)~The pilot has \PilotPeople{} people,
-too few for a test. One of them recorded two sessions (P00 and P01), the first with a different
-protocol, so the session means count that person twice; averaging per person first gives AUROCs of
+too few for a test. P00 and P01 are the same person, recorded with different protocols, so the
+session means count that person twice. Averaging per person first gives AUROCs of
 \PilotPersonAucAlpha{} (raw alpha), \PilotPersonAucEegnet{} (EEGNet) and \PilotPersonAucUbm{} (\ubm) without
 wearer data, and balanced accuracies of \PilotPersonAccEegnet{} (EEGNet) and \PilotPersonAccUbm{}
-(\ubm) with it; for the trained-on-the-wearer
-comparison the cue names were mapped onto those of the earlier protocol, cues shorter than the
-question rule cannot trigger a question, and the gates ran at default thresholds in most sessions;
-every pilot network was trained once, and an earlier run of P00 with other settings of the same
-code gave EEGNet 0.82 and 0.59 false questions per idle minute, so differences of that size between
-single sessions carry no weight. (ix)~Dataset A has \APeople{} people, so its intervals are wide. (x)~The two public datasets come from
-other laboratories and other software.
+(\ubm) with it. In the wearer-trained comparison, cue names were mapped onto those of the earlier
+protocol, cues too short for the question rule cannot trigger a question, and the gates ran at
+default thresholds in most sessions. Every pilot network was trained once, so small differences
+between single sessions carry no weight. (ix)~Dataset A has \APeople{} people, so its intervals are
+wide. (x)~The two public datasets come from different laboratories and software, so differences
+between them may reflect the recording setup as well as the people.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{CONCLUSION}

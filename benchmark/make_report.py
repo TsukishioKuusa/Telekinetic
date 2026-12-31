@@ -167,14 +167,20 @@ def twokey_table(result, protocol, length=MAIN):
 
 
 def length_table(result):
-    lines = ["\\begin{tabular}{@{}llccc@{}}", "\\toprule", "Design & Decoder & 1 s & 2 s & 4 s \\\\", "\\midrule"]
-    for protocol, title in PROTOCOLS.items():
-        for i, system in enumerate(NAMES):
-            cells = [fmt(mean_ci(values(result["key1"][length][protocol][system], "auroc")), ci=False)
-                     if length in result["key1"] else "--" for length in ("1", "2", "4")]
-            lines.append(f"{title if i == 0 else ''} & {SHORT[system]} & " + " & ".join(cells) + " \\\\")
-    cells = [f"{result['encoder_ms'][k]:.0f}" if k in result["encoder_ms"] else "--" for k in ("1", "2", "4")]
-    lines += ["\\midrule", "\\multicolumn{2}{@{}l}{Encoder time per window (ms)} & " + " & ".join(cells) + " \\\\"]
+    """One row per decoder and one column group per design, so the table stays short."""
+    lengths = ("1", "2", "4")
+    groups = len(PROTOCOLS)
+    lines = ["\\begin{tabular}{@{}l" + "ccc" * groups + "@{}}", "\\toprule",
+             " & " + " & ".join(f"\\multicolumn{{3}}{{c}}{{\\shortstack{{{title.replace(': ', ':' + chr(92) * 2)}}}}}" for title in PROTOCOLS.values()) + " \\\\",
+             "".join(f"\\cmidrule(lr){{{2 + 3 * g}-{4 + 3 * g}}}" for g in range(groups)),
+             "Decoder & " + " & ".join(f"{k} s" for k in lengths * groups) + " \\\\", "\\midrule"]
+    for system in NAMES:
+        cells = [fmt(mean_ci(values(result["key1"][length][protocol][system], "auroc")), ci=False)
+                 if length in result["key1"] else "--" for protocol in PROTOCOLS for length in lengths]
+        lines.append(f"{SHORT[system]} & " + " & ".join(cells) + " \\\\")
+    times = [f"{result['encoder_ms'][k]:.0f}" if k in result["encoder_ms"] else "--" for k in lengths]
+    lines += ["\\midrule", f"\\multicolumn{{{1 + 3 * groups}}}{{@{{}}l@{{}}}}{{Encoder time per window: "
+              + ", ".join(f"{ms}~ms ({k}~s)" for ms, k in zip(times, lengths)) + "} \\\\"]
     return "\n".join(lines + ["\\bottomrule", "\\end{tabular}"]) + "\n"
 
 

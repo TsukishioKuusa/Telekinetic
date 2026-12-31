@@ -1,24 +1,14 @@
-\begin{tabular}{@{}llccc@{}}
+\begin{tabular}{@{}lcccccccccccc@{}}
 \toprule
-Design & Decoder & 1 s & 2 s & 4 s \\
+ & \multicolumn{3}{c}{\shortstack{A:\\new session}} & \multicolumn{3}{c}{\shortstack{A:\\new person}} & \multicolumn{3}{c}{\shortstack{B:\\calibrated}} & \multicolumn{3}{c}{\shortstack{A$\rightarrow$B:\\new dataset}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+Decoder & 1 s & 2 s & 4 s & 1 s & 2 s & 4 s & 1 s & 2 s & 4 s & 1 s & 2 s & 4 s \\
 \midrule
-A: new session & Alpha & 0.69 & 0.74 & 0.79 \\
- & Bands & 0.83 & 0.85 & 0.87 \\
- & EEGNet & 0.80 & 0.82 & 0.83 \\
- & UBM & 0.83 & 0.84 & 0.86 \\
-A: new person & Alpha & 0.69 & 0.74 & 0.79 \\
- & Bands & 0.83 & 0.86 & 0.89 \\
- & EEGNet & 0.82 & 0.85 & 0.88 \\
- & UBM & 0.88 & 0.90 & 0.92 \\
-B: calibrated & Alpha & 0.84 & 0.88 & 0.90 \\
- & Bands & 0.82 & 0.83 & 0.86 \\
- & EEGNet & 0.81 & 0.83 & 0.85 \\
- & UBM & 0.83 & 0.87 & 0.91 \\
-A$\rightarrow$B: new dataset & Alpha & 0.86 & 0.90 & 0.92 \\
- & Bands & 0.61 & 0.63 & 0.65 \\
- & EEGNet & 0.69 & 0.71 & 0.73 \\
- & UBM & 0.72 & 0.78 & 0.79 \\
+Alpha & 0.69 & 0.74 & 0.79 & 0.69 & 0.74 & 0.79 & 0.84 & 0.88 & 0.90 & 0.86 & 0.90 & 0.92 \\
+Bands & 0.83 & 0.85 & 0.87 & 0.83 & 0.86 & 0.89 & 0.82 & 0.83 & 0.86 & 0.61 & 0.63 & 0.65 \\
+EEGNet & 0.80 & 0.82 & 0.83 & 0.82 & 0.85 & 0.88 & 0.81 & 0.83 & 0.85 & 0.69 & 0.71 & 0.73 \\
+UBM & 0.83 & 0.84 & 0.86 & 0.88 & 0.90 & 0.92 & 0.83 & 0.87 & 0.91 & 0.72 & 0.78 & 0.79 \\
 \midrule
-\multicolumn{2}{@{}l}{Encoder time per window (ms)} & 25 & 29 & 35 \\
+\multicolumn{13}{@{}l@{}}{Encoder time per window: 25~ms (1~s), 29~ms (2~s), 35~ms (4~s)} \\
 \bottomrule
 \end{tabular}
