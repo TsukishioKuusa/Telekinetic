@@ -145,7 +145,7 @@ const between = (a, b) => a + Math.random() * (b - a), neon = () => Math.random(
 }
 
 /* ---------- afterimages behind the mouse, set in content.js ---------- */
-const TRAIL = { on: true, life: 500, overlap: .5, opacity: 1, colors: ["#00e0c6", "#1f6bff", "#9a2bff", "#ff8a00", "#ff1430"], distance: 8000, danger: 1000, ...window.CONTENT.cursorTrail };
+const TRAIL = { on: true, life: 500, overlap: .5, opacity: 1, colors: ["#00e0c6", "#1f6bff", "#9a2bff", "#ff8a00", "#ff1430"], distance: 8000, rest: 150, danger: 1000, ...window.CONTENT.cursorTrail };
 const ghosts = [], heat = { now: 0, red: false };   // heat runs from 0 (first colour) to 1 (last colour)
 if (TRAIL.on && TRAIL.life > 0) {
   const cv = document.createElement("canvas"), g = cv.getContext("2d");
@@ -184,12 +184,14 @@ if (TRAIL.on && TRAIL.life > 0) {
     const fade = Math.min(.4, 180 / TRAIL.danger);
     veil.animate([{ opacity: 0 }, { opacity: 1, offset: fade }, { opacity: 1, offset: 1 - fade }, { opacity: 0 }], { duration: TRAIL.danger }).onfinish = reset;
   }
-  let last = null, over = null, shape = ARROW, frame = 0;
+  let last = null, over = null, shape = ARROW, frame = 0, moved = 0;
   const fit = () => { const d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0); };
   fit(); addEventListener("resize", fit);
   addEventListener("pointermove", e => {
     if (e.pointerType !== "mouse" || still) { last = null; return; }
     const now = performance.now(), x = e.clientX, y = e.clientY;
+    if (now - moved > TRAIL.rest && !heat.red) heat.now = 0;   // the mouse had stopped: back to the first colour
+    moved = now;
     if (e.target !== over) { over = e.target; shape = getComputedStyle(over).cursor === "pointer" ? HAND : ARROW; }
     if (!last) { last = { x, y, t: now }; return; }
     // Fill the gap since the last event evenly in space and time, so afterimages also leave one by one.

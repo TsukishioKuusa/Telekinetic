@@ -24,6 +24,7 @@ window.CONTENT = {
   },
 
   // The afterimages that follow the mouse. Their colour runs through the list below as the mouse moves.
+  // When the mouse stops, the colour goes back to the first one.
   // At the last colour the whole page turns red for a moment, then it all starts again.
   cursorTrail: {
     on: true,             // false switches the trail and the red filter off
@@ -32,6 +33,7 @@ window.CONTENT = {
     opacity: 1,           // 0 = invisible, 1 = solid
     colors: ["#00e0c6", "#1f6bff", "#9a2bff", "#ff8a00", "#ff1430"],  // teal, blue, purple, orange, red
     distance: 8000,       // how far the mouse travels, in pixels, from the first colour to the last
+    rest: 150,            // a pause this long, in milliseconds, counts as a stop and resets the colour
     danger: 1000,         // how long the red filter stays, in milliseconds; 0 = no red filter
   },
 
