@@ -321,9 +321,13 @@
 - eegnet minus alpha, false_per_min: +0.662, up/down 18/1, p=$<$0.001, n=27
 - eegnet minus alpha, false_per_min_open_still: +0.340, up/down 3/1, p=0.144, n=27
 - key2_only: 227 unintended commands in 104 eyes-open minutes; 360/520 commands done
+- alpha without the clench: 102 unintended commands, eyes open; the clench removes 81 %
 - alpha: 19 unintended commands in 104 eyes-open minutes; 190/520 commands done
+- bands_lr without the clench: 338 unintended commands, eyes open; the clench removes 59 %
 - bands_lr: 138 unintended commands in 104 eyes-open minutes; 99/520 commands done
+- eegnet without the clench: 286 unintended commands, eyes open; the clench removes 49 %
 - eegnet: 147 unintended commands in 104 eyes-open minutes; 183/520 commands done
+- ubm_lr without the clench: 264 unintended commands, eyes open; the clench removes 57 %
 - ubm_lr: 114 unintended commands in 104 eyes-open minutes; 150/520 commands done
 - at alpha's default false rate (0.17/min eyes open): commands done alpha 0.365, bands_lr 0.005, eegnet out of range, ubm_lr 0.056
 - head still only, at alpha's default rate (0.13/min): commands done alpha 0.365, bands_lr 0.070, eegnet out of range, ubm_lr 0.163
@@ -453,9 +457,13 @@
 - eegnet minus alpha, false_per_min: +0.420, up/down 15/3, p=0.004, n=26
 - eegnet minus alpha, false_per_min_open_still: +0.146, up/down 3/0, p=0.109, n=24
 - key2_only: 190 unintended commands in 73 eyes-open minutes; 360/520 commands done
+- alpha without the clench: 348 unintended commands, eyes open; the clench removes 90 %
 - alpha: 34 unintended commands in 73 eyes-open minutes; 313/520 commands done
+- bands_lr without the clench: 396 unintended commands, eyes open; the clench removes 78 %
 - bands_lr: 87 unintended commands in 73 eyes-open minutes; 351/520 commands done
+- eegnet without the clench: 420 unintended commands, eyes open; the clench removes 75 %
 - eegnet: 107 unintended commands in 73 eyes-open minutes; 335/520 commands done
+- ubm_lr without the clench: 422 unintended commands, eyes open; the clench removes 75 %
 - ubm_lr: 104 unintended commands in 73 eyes-open minutes; 340/520 commands done
 - at alpha's default false rate (0.46/min eyes open): commands done alpha 0.602, bands_lr out of range, eegnet out of range, ubm_lr out of range
 - head still only, at alpha's default rate (0.10/min): commands done alpha 0.602, bands_lr out of range, eegnet out of range, ubm_lr out of range
