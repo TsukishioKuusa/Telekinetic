@@ -176,7 +176,7 @@ Universal Brain as Key 1 (eyes closed), then the live jaw-clench detector as Key
 
 - **Two keys work:** they remove 45 % to 92 % of the unintended commands a clench detector alone issues with the eyes open.
 - **UBM is the better Key 1 where raw alpha is weak** (home recordings, unseen people), level with it after calibration in lab recordings, and worse when moved to a new dataset.
-- **UBM against EEGNet:** higher mean AUROC in all four tests (+0.02 to +0.07), but none of the differences survives correction for multiple tests (smallest Holm p = 0.12), and with both keys the two are level. On our own first five sessions (Viet, P01 to P04) EEGNet was level or ahead, so the ordering is not settled.
+- **UBM against EEGNet:** higher mean AUROC in all four tests (+0.02 to +0.07), but none of the differences survives correction for multiple tests (smallest Holm p = 0.12), and with both keys the two are level. On our own first five sessions (P00 to P04, four people) EEGNet was level or ahead, so the ordering is not settled.
 - **UBM carries out more commands than raw alpha but issues more unintended ones**, mostly during head turns. The public data have no motion-sensor signals, so the motion veto could not be applied.
 - **The clench detector is all or nothing per person:** at least 90 % of clenches found for 17 of 26 people, at most 20 % for 7. Resting noise at the ear electrodes predicts which.
 - Not enough to replace the live Key 1 yet. Next: our own recordings, see [VOLUNTEER_RECORDING_GUIDE.md](VOLUNTEER_RECORDING_GUIDE.md).
@@ -198,7 +198,7 @@ Our own recordings, no data from the wearer (decoders and thresholds trained on 
 
 | Session | Raw alpha | EEGNet | UBM |
 |---|---|---|---|
-| P00 (Viet) | 0.93 | 0.76 | 0.63 |
+| P00 (Viet, same person as P01, earlier session) | 0.93 | 0.76 | 0.63 |
 | P01 | 0.98 | 0.76 | 0.88 |
 | P02 | 0.92 | 0.90 | 0.80 |
 | P03 | 0.97 | 0.87 | 0.83 |
@@ -216,7 +216,7 @@ Our own recordings, trained on the wearer (the project's comparison, five folds 
 
 | Session | Balanced accuracy: alpha + LDA | EEGNet | UBM | False questions per idle minute: alpha + LDA | EEGNet | UBM |
 |---|---|---|---|---|---|---|
-| P00 (Viet, alpha protocol) | 0.85 | 0.80 | 0.83 | 1.78 | 0.74 | 0.74 |
+| P00 (Viet, same person as P01, earlier session, alpha protocol) | 0.85 | 0.80 | 0.83 | 1.78 | 0.74 | 0.74 |
 | P01 (short volunteer session) | 0.97 | 0.89 | 0.80 | 0.22 | 0.66 | 1.11 |
 | P02 (short volunteer session) | 0.89 | 0.94 | 0.80 | 1.12 | 0.67 | 1.34 |
 | P03 (short volunteer session) | 0.93 | 0.89 | 0.82 | 1.10 | 1.10 | 2.21 |
@@ -230,7 +230,7 @@ Our own recordings, trained on the wearer (the project's comparison, five folds 
 - **Trained on the wearer:** EEGNet is more accurate than UBM in 4 of 5 sessions and UBM asks more false questions in 4 of 5 (equal on P00). On P04, whose ear contact was poor for the first minutes, UBM was close to chance (0.55) while EEGNet kept 0.75.
 - **Raw alpha:** highest AUROC in all five sessions without any training, and as accurate as EEGNet when trained on the wearer (0.88 against 0.85).
 - **Raw alpha is not a like-for-like competitor.** It is a hand-written rule built on the known effect of eye closure; only its threshold comes from data. It never sees the answers it is scored on, so the result is valid, but the task was chosen because alpha marks it. Its first place means closed-eye detection does not need a learned decoder, not that UBM or EEGNet are weaker in general. Only UBM against EEGNet compares two methods that learn from the same examples. For imagined movement (section 4.1) there is no such rule.
-- **Reading that fits both:** UBM helps most when there is no data from the wearer, and EEGNet passes it once trained on the wearer's own session. Five sessions from five people, one day each, are too few to confirm this. Why this may be so is argued in the paper's discussion (marked there as interpretation).
+- **Reading that fits both:** UBM helps most when there is no data from the wearer, and EEGNet passes it once trained on the wearer's own session. Five sessions from four people (P00 and P01 are the same person) are too few to confirm this. Why this may be so is argued in the paper's discussion (marked there as interpretation).
 - **Caveats on our own sessions:** all of this is produced by [benchmark/volunteer_pilot.py](benchmark/volunteer_pilot.py), which maps the volunteer cue names onto the comparison's inside the script; short cues cannot trigger a question; the gates ran on default thresholds for P02, P03 and P04; "rest" includes the pauses after commands; each network was trained once. P00's EEGNet row was 0.82 and 0.59 in an earlier run with other settings (`run.cmd ubm`), so differences of that size in one session mean nothing.
 - **Caveats on the public run:** EEGNet used the pipeline's recipe untuned and each network was trained once; in the dataset A tests its threshold comes from one held-out fold, not five (AUROC is unaffected).
 - **What the paper claims:** UBM leads EEGNet only where no data from the wearer exist, by a margin not yet secured; EEGNet is the better of the two once the wearer has been recorded; neither replaces raw alpha on our headband. More volunteers, on more than one day each, are what would settle it.
