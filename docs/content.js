@@ -105,9 +105,9 @@ window.CONTENT = {
     {
       name: "Trần Công Minh", photo: "", role: "Sponsor & Mentor & Teacher", badge: "diamond", sparkle: true, rank: "immortal.png", fireworks: true,
       details: {
-        "About": "",
-        "What I did": [],
-        "Find me": { GitHub: "", Email: "" },
+        "About": "TOAT",
+        "What I did": ["Bought every hardware equipment", "Suggested Universal Brain model", "Helped raise ideas among the students"],
+        "Find me": { GitHub: "https://github.com/minhtcai", Email: "" },
       },
     },
   ],
