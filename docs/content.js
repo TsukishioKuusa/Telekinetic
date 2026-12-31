@@ -64,9 +64,9 @@ window.CONTENT = {
   // rank:    a picture in docs/ to pin on the top left corner of the avatar. immortal.png is the Dota 2 Immortal badge (Valve's artwork).
   //          Up to four pictures work too, one per corner: ["a.png", "b.png"] (top left, top right, bottom left, bottom right).
   //          The pictures in docs/ranks/ are Riot Games' artwork (League of Legends and Valorant).
-  // fireworks: true sets off fireworks across the whole screen each time the avatar is clicked.
-  // bigName: true shows the name across the whole screen with a glitch each time the avatar is clicked.
-  // glitchSound: true plays a burst of electric static, timed to bigName, each time the avatar is clicked.
+  // fireworks: true sets off fireworks across the whole screen when a click opens the details.
+  // bigName: true shows the name across the whole screen with a glitch when a click opens the details.
+  // glitchSound: true plays a burst of electric static, timed to bigName, when a click opens the details.
   // details: add, rename, reorder or delete headings freely. Three kinds of value work:
   //            "some text"                     a paragraph
   //            ["first thing", "second thing"]  a list

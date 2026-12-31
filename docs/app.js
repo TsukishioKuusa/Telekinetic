@@ -462,7 +462,7 @@ const fireworks = (() => {
     const n = 80, power = between(.75, 1.15) * clamp(Math.min(w, h) / 800, .5, 1.3) * 520, ring = Math.random() < .3, second = Math.random() < .5 ? r.hue : HUES[Math.random() * 8 | 0];
     for (let i = 0; i < n; i++) {
       const a = i / n * 6.283 + Math.random() * .08, v = power * (ring ? (i % 4 ? 1 : .45) : Math.sqrt(between(.04, 1)));
-      sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: between(1, 1.8), hue: i % 2 ? r.hue : second, size: between(1.6, 3) });
+      sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: between(.5, .9), hue: i % 2 ? r.hue : second, size: between(1.6, 3) });
     }
   }
   function line(x, y, dx, dy, width, color) { g.lineWidth = width; g.strokeStyle = color; g.beginPath(); g.moveTo(x, y); g.lineTo(x - dx, y - dy); g.stroke(); }
@@ -490,20 +490,21 @@ const fireworks = (() => {
     if (!busy && !sparks.length) return stop();
     requestAnimationFrame(frame);
   }
-  return () => {
+  const start = () => {
     if (still || queue.length > 16) return;   // many quick clicks do not pile up
     if (!cv) {
       cv = document.createElement("canvas"); cv.id = "fireworks"; cv.setAttribute("aria-hidden", "true"); document.body.append(cv);
       g = cv.getContext("2d"); fit(); addEventListener("resize", fit); clock = 0; last = performance.now(); requestAnimationFrame(frame);
     }
-    const n = 14, shift = Math.random() * n | 0;   // one rocket per slice of the width, in mixed order
-    for (let i = 0; i < n; i++) queue.push({ at: clock + i * .19 + Math.random() * .1, t: 0, rise: between(.55, .85), fx: ((i * 5 + shift) % n + between(.2, .8)) / n, top: between(.1, .55), hue: HUES[(i * 3 + shift) % 8] });
+    const n = 11, shift = Math.random() * n | 0;   // one rocket per slice of the width, in mixed order
+    for (let i = 0; i < n; i++) queue.push({ at: clock + i * .07 + Math.random() * .05, t: 0, rise: between(.35, .5), fx: ((i * 5 + shift) % n + between(.2, .8)) / n, top: between(.1, .55), hue: HUES[(i * 3 + shift) % 8] });
   };
+  return { start, stop: () => { if (cv) stop(); } };
 })();
 
 /* ---------- a name across the whole screen, glitching in and out, for contributors with bigName: true ---------- */
 const bigName = (() => {
-  const IN = 900, HOLD = 2300, OUT = 2700, STRIPS = 9;   // milliseconds: glitch in, stand, glitch out
+  const IN = 450, HOLD = 1150, OUT = 1400, STRIPS = 9;   // milliseconds: glitch in, stand, glitch out
   // Our own angular letters: [width, path], cap height 0 to 100. A name with any other letter uses the page's heading font.
   const LETTERS = {
     T: [66, "M-16 0H78L64 20H43V90L22 116V20H-4Z"],
@@ -539,7 +540,7 @@ const bigName = (() => {
     if (!night) { night = document.createElement("div"); night.id = "night"; night.setAttribute("aria-hidden", "true"); document.body.append(night); night.offsetWidth; }
     night.classList.toggle("on", on);
   };
-  return name => {
+  const show = name => {
     stop(); dusk(true);
     // On an upright phone each word gets its own line.
     const lines = innerWidth < innerHeight ? name.trim().split(/\s+/) : [name.trim()], text = draw(lines) || esc(lines.join("\n"));
@@ -568,7 +569,7 @@ const bigName = (() => {
       b.style.opacity = Math.random() < power * .8 ? 1 : 0;
       Object.assign(b.style, { left: between(-4, 92) + "%", top: between(4, 96) + "%", width: between(.15, 1.6) + "em", height: between(.02, .08) + "em", background: ["#fcee0a", "var(--cyan)", "var(--red)"][Math.random() * 3 | 0] });
     });
-    const from = performance.now(), pulses = [1350, 1900];
+    const from = performance.now(), pulses = [800];
     (function step() {
       const t = performance.now() - from;
       if (t >= OUT) return stop();
@@ -579,14 +580,15 @@ const bigName = (() => {
       timer = setTimeout(step, between(45, 80));   // uneven jumps, no smooth movement
     })();
   };
+  return { show, stop: () => { if (el) { stop(); dusk(false); } } };
 })();
 
 /* ---------- electric static on an avatar click, for contributors with glitchSound: true ---------- */
 const glitchSound = (() => {
-  const VOLUME = .3, LENGTH = 2.75;   // 0 to 1; seconds
+  const VOLUME = .3, LENGTH = 1.45;   // 0 to 1; seconds
   let ctx = null, now = null, off = false;
-  // Loud while the name glitches in and out, a faint hum with two short crackles while it stands (same times as bigName).
-  const power = t => t < .9 ? 1 - .7 * t / .9 : t > 2.3 ? .4 + .6 * Math.min(1, (t - 2.3) / .3) : [1.35, 1.9].some(p => t > p && t < p + .14) ? .6 : .07;
+  // Loud while the name glitches in and out, a faint hum with one short crackle while it stands (same times as bigName).
+  const power = t => t < .45 ? 1 - .7 * t / .45 : t > 1.15 ? .4 + .6 * Math.min(1, (t - 1.15) / .2) : t > .8 && t < .94 ? .6 : .07;
   function make(rate) {
     const out = new Float32Array(LENGTH * rate | 0);
     let next = 0, hold = 1, hz = 60, mix = .5, gate = 1, level = 0, held = 0, phase = 0, warm = 0, soft = 0;
@@ -613,7 +615,7 @@ const glitchSound = (() => {
     const data = make(ctx.sampleRate), b = ctx.createBuffer(1, data.length, ctx.sampleRate), g = ctx.createGain();
     b.copyToChannel(data, 0); g.gain.value = VOLUME; now = ctx.createBufferSource(); now.buffer = b; now.connect(g).connect(ctx.destination); now.start();
   };
-  return { play, make };
+  return { play, stop, make };
 })();
 
 /* ---------- links, related work, citation ---------- */
@@ -673,10 +675,12 @@ const glitchSound = (() => {
   }
   document.addEventListener("click", e => {
     const el = e.target.closest("[data-p]"); if (!el) return;
-    if (team[el.dataset.p].fireworks) fireworks();
-    if (team[el.dataset.p].bigName) bigName(team[el.dataset.p].name);
-    if (team[el.dataset.p].glitchSound) glitchSound.play();
-    show(+el.dataset.p === openOne ? -1 : +el.dataset.p);
+    const i = +el.dataset.p, p = team[i];
+    if (i === openOne) { fireworks.stop(); bigName.stop(); glitchSound.stop(); return show(-1); }   // closing is quiet
+    if (p.fireworks) fireworks.start();
+    if (p.bigName) bigName.show(p.name);
+    if (p.glitchSound) glitchSound.play();
+    show(i);
   });
 }
 
