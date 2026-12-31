@@ -74,8 +74,8 @@ window.CONTENT = {
       name: "Nguyen Huong Giang", photo: "", role: "",
       details: {
         "About": "nerdy but cute girl",
-        "What I did": ["Offline two-key benchmark on public Muse 2 data", "EEGNet and Universal Brain comparison", "Pilot analysis and the report"],
-        "Find me": { GitHub: "", Email: "" },
+        "What I did": ["Developed the two-key pipeline","Offline two-key benchmark on public Muse 2 data", "EEGNet and Universal Brain comparison", "Pilot analysis and the report", "Results quality check"],
+        "Find me": { GitHub: "https://github.com/NguyenHuongGiang1610", Email: "" },
       },
     },
     {
@@ -83,7 +83,7 @@ window.CONTENT = {
       details: {
         "About": "",
         "What I did": ["Two-key arm control and headband reconnection", "Raspberry Pi arm server and its safety stops", "Volunteer recordings P01 to P04"],
-        "Find me": { GitHub: "", Email: "" },
+        "Find me": { GitHub: "https://github.com/Anatralmao", Email: "" },
       },
     },
     {
