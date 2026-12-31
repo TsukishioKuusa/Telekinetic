@@ -101,8 +101,9 @@ window.CONTENT = {
     {
       name: "biay3x", photo: "", role: "Model Optimisation Specialist",
       details: {
-        "About": "Third place in North Vietnam AI Olympic",
-        "What I did": ["Improved the latency of Muse 2 recording with Muse-LSL"],
+        "About": "I'm a student interested in machine learning, applied mathematics, and signal processing. Third-place winner at the Northern Vietnam AI Olympiad.",
+        "What I did": ["Set up real-time EEG data acquisition from Muse 2 using Muse-LSL and reduced recording script latency",
+  "Implemented noise reduction and signal filtering to reject false responses"],
         "Find me": { GitHub: "https://github.com/biay3x", Email: "" },
       },
     },
@@ -110,7 +111,7 @@ window.CONTENT = {
       name: "Trần Công Minh", photo: "", role: "Sponsor & Mentor & Teacher", badge: "diamond", sparkle: true, rank: ["immortal.png", "ranks/thong-thao-7.png", "ranks/thach-dau.png", "ranks/radiant.png"], fireworks: true, bigName: true, glitchSound: true,
       details: {
         "About": "TOAT, GOAT",
-        "What I did": ["Bought every hardware equipment", "Suggested Universal Brain model", "Helped raise ideas among the students"],
+        "What I did": ["Bought crucial hardware equipment", "Suggested Universal Brain model", "Helped raise ideas among the students"],
         "Find me": { GitHub: "https://github.com/minhtcai", Email: "" },
       },
     },
