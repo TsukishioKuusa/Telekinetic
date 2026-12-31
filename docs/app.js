@@ -440,6 +440,57 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
   document.fonts?.ready.then(() => { route(); dirty(); });
 }
 
+/* ---------- fireworks over the whole screen, for contributors with fireworks: true ---------- */
+const fireworks = (() => {
+  const HUES = [350, 28, 50, 135, 188, 222, 275, 318];
+  let cv = null, g, w, h, last, clock, dim, queue = [], rockets = [], sparks = [];
+  const fit = () => { const r = Math.min(devicePixelRatio || 1, 1.5); w = innerWidth; h = innerHeight; cv.width = w * r; cv.height = h * r; g.setTransform(r, 0, 0, r, 0, 0); };
+  const stop = () => { removeEventListener("resize", fit); cv.remove(); cv = null; queue = []; rockets = []; sparks = []; };
+  function burst(r) {
+    const n = 80, power = between(.75, 1.15) * clamp(Math.min(w, h) / 800, .5, 1.3) * 520, ring = Math.random() < .3, second = Math.random() < .5 ? r.hue : HUES[Math.random() * 8 | 0];
+    for (let i = 0; i < n; i++) {
+      const a = i / n * 6.283 + Math.random() * .08, v = power * (ring ? (i % 4 ? 1 : .45) : Math.sqrt(between(.04, 1)));
+      sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: between(1, 1.8), hue: i % 2 ? r.hue : second, size: between(1.6, 3) });
+    }
+  }
+  function line(x, y, dx, dy, width, color) { g.lineWidth = width; g.strokeStyle = color; g.beginPath(); g.moveTo(x, y); g.lineTo(x - dx, y - dy); g.stroke(); }
+  function frame(now) {
+    if (!cv) return;
+    if (still) return stop();   // "Pause motion" ends the show
+    const dt = Math.min(.04, Math.max(0, (now - last) / 1000)); last = now; clock += dt;
+    queue = queue.filter(r => r.at > clock || !rockets.push(r));
+    const busy = queue.length || rockets.length;
+    dim = clamp(dim + (busy ? dt * 2 : -dt * .5), 0, .6);   // the page darkens a little so the colours stand out
+    g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, w, h); g.fillStyle = `rgba(6,10,24,${dim})`; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = "lighter"; g.lineCap = "round";
+    rockets = rockets.filter(r => {
+      r.t += dt / r.rise; const k = 1 - (1 - Math.min(1, r.t)) ** 2, y = h + (r.top * h - h) * k;
+      line(r.fx * w, y, 0, -46 * (1.1 - k), 3, `hsl(${r.hue} 100% 80%)`);
+      if (r.t < 1) return true;
+      burst({ x: r.fx * w, y, hue: r.hue }); return false;
+    });
+    sparks = sparks.filter(p => {
+      p.age += dt; if (p.age >= p.life) return false;
+      const drag = Math.exp(-2.1 * dt); p.vx *= drag; p.vy = p.vy * drag + 130 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      const left = 1 - p.age / p.life, a = Math.min(1, left * 1.8) * (left < .4 ? between(.35, 1) : 1), dx = p.vx * .07, dy = p.vy * .07;
+      line(p.x, p.y, dx, dy, p.size * 3.2, `hsl(${p.hue} 100% 55% / ${a * .22})`);
+      line(p.x, p.y, dx, dy, p.size, `hsl(${p.hue} 100% ${55 + 35 * left}% / ${a})`);
+      return true;
+    });
+    if (!busy && !sparks.length && dim <= 0) return stop();
+    requestAnimationFrame(frame);
+  }
+  return () => {
+    if (still || queue.length > 16) return;   // many quick clicks do not pile up
+    if (!cv) {
+      cv = document.createElement("canvas"); cv.id = "fireworks"; cv.setAttribute("aria-hidden", "true"); document.body.append(cv);
+      g = cv.getContext("2d"); fit(); addEventListener("resize", fit); clock = dim = 0; last = performance.now(); requestAnimationFrame(frame);
+    }
+    const n = 14, shift = Math.random() * n | 0;   // one rocket per slice of the width, in mixed order
+    for (let i = 0; i < n; i++) queue.push({ at: clock + i * .19 + Math.random() * .1, t: 0, rise: between(.55, .85), fx: ((i * 5 + shift) % n + between(.2, .8)) / n, top: between(.1, .55), hue: HUES[(i * 3 + shift) % 8] });
+  };
+})();
+
 /* ---------- links, related work, citation ---------- */
 {
   const { links, related } = window.CONTENT;
@@ -479,7 +530,7 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
     if (v && typeof v === "object") { v = Object.entries(v).filter(([, u]) => u && safe(mail(u))); return v.length ? `<p class="row">${v.map(([n, u]) => `<a href="${safe(mail(u))}" ${out}>${esc(n)}</a>`).join("")}</p>` : todo; }
     return v ? `<p>${esc(v)}</p>` : todo;
   };
-  $("#people").innerHTML = team.map((p, i) => `<button class="avatar${p.sparkle ? " shiny" : ""}" data-p="${i}" data-tip="${esc(p.name)}" aria-label="${esc(p.name)}" aria-expanded="false" aria-controls="person">${face(p, i)}${badge(p)}${p.sparkle ? glitter(8, 0) : ""}</button>`).join("");
+  $("#people").innerHTML = team.map((p, i) => `<button class="avatar${p.sparkle ? " shiny" : ""}" data-p="${i}" data-tip="${esc(p.name)}" aria-label="${esc(p.name)}" aria-expanded="false" aria-controls="person">${face(p, i)}${badge(p)}${p.rank && safe(p.rank) ? `<img class="rank" src="${safe(p.rank)}" alt="">` : ""}${p.sparkle ? glitter(8, 0) : ""}</button>`).join("");
   let openOne = -1;
   function show(i) {
     openOne = i;
@@ -496,6 +547,7 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
   }
   document.addEventListener("click", e => {
     const el = e.target.closest("[data-p]"); if (!el) return;
+    if (team[el.dataset.p].fireworks) fireworks();
     show(+el.dataset.p === openOne ? -1 : +el.dataset.p);
   });
 }

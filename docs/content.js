@@ -61,6 +61,8 @@ window.CONTENT = {
   // photo:   put a square picture in docs/team/ and write "team/name.jpg". Without one, a pattern is drawn.
   // badge:   "diamond" puts a small diamond in the bottom right corner of the avatar. Leave it out for none.
   // sparkle: true gives the avatar and the details box a flowing rainbow border and twinkling stars.
+  // rank:    a picture in docs/ to pin on the top left corner of the avatar. immortal.png is the Dota 2 Immortal badge (Valve's artwork).
+  // fireworks: true sets off fireworks across the whole screen each time the avatar is clicked.
   // details: add, rename, reorder or delete headings freely. Three kinds of value work:
   //            "some text"                     a paragraph
   //            ["first thing", "second thing"]  a list
@@ -101,7 +103,7 @@ window.CONTENT = {
       },
     },
     {
-      name: "Trần Công Minh", photo: "", role: "", badge: "diamond", sparkle: true,
+      name: "Trần Công Minh", photo: "", role: "", badge: "diamond", sparkle: true, rank: "immortal.png", fireworks: true,
       details: {
         "About": "",
         "What I did": [],
