@@ -64,6 +64,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 #settings[hidden]{display:none}
 #trail{position:fixed;inset:0;width:100%;height:100%;max-width:none;z-index:50;pointer-events:none}
 #fireworks{position:fixed;inset:0;width:100%;height:100%;max-width:none;z-index:44;pointer-events:none}
+/* bigName: true in content.js. The strips together make up the name; .size only gives the box its size. */
+#bigname{position:fixed;inset:0;z-index:46;display:grid;place-items:center;overflow:hidden;pointer-events:none}
+#bigname>div{position:relative;font:700 100px/1.25 var(--head);white-space:pre;text-align:center;text-transform:uppercase}
+#bigname span{display:block}#bigname svg{max-width:none;overflow:visible;fill:currentColor}
+#bigname .strip,#bigname .ghost,#bigname .shade{position:absolute;inset:0;color:#fcee0a}
+#bigname .shade{color:#00b8c8;transform:translate(.045em,.045em)}
+#bigname .cy{color:#19e6f5}#bigname .rd{color:var(--red)}
+#bigname .size{visibility:hidden}#bigname i{position:absolute;opacity:0}
+#night{position:fixed;inset:0;z-index:43;pointer-events:none;background:#060a18;opacity:0;transition:opacity .4s}
+#night.on{opacity:.82;transition-duration:.15s}
 #danger{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0;mix-blend-mode:multiply;background:radial-gradient(ellipse at center,#ff6a62 25%,#f01024 100%)}
 .shard{position:fixed;z-index:40;pointer-events:none}
 
@@ -191,6 +201,12 @@ th,td{text-align:right;padding:9px 12px;border-top:1px solid var(--line);white-s
 .avatar .badge{position:absolute;right:4px;bottom:4px;width:34%;height:auto;filter:drop-shadow(0 0 2px #fff)}
 .avatar:has(.rank){overflow:visible}
 .avatar .rank{position:absolute;z-index:6;left:-20%;top:-20%;width:62%;max-width:none;height:auto;pointer-events:none;filter:drop-shadow(0 1px 2px #0009)}
+/* several ranks: one per corner (top left, top right, bottom left, bottom right); the diamond moves to the middle */
+.avatar .rank[class*=" at"]{width:52%;height:52%;object-fit:contain}
+.avatar .rank.at1{left:auto;right:-20%}
+.avatar .rank.at2{top:auto;bottom:-20%}
+.avatar .rank.at3{left:auto;right:-20%;top:auto;bottom:-20%}
+.avatar:has(.at3) .badge{right:33%}
 .avatar:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--ink)}
 .avatar:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
 .avatar[aria-expanded=true]{outline-color:var(--red)}.avatar:focus-visible{outline-color:#0090a5}
