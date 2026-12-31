@@ -9,7 +9,7 @@
 
 Data (both CC BY 4.0, downloaded by `fetch`):
   A  HEROIC, Zenodo 11493897: 13 people, 61 sessions (one duplicated person left out); 1 min eyes closed, 1 min eyes open, oddball task
-  B  Lee et al. 2026, Figshare 30162868: Muse 2 part, 26 people; blinks (EB), jaw clenches with the eyes
+  B  Lee et al. 2026, Figshare 30162868: Muse 2 part, 27 people; blinks (EB), jaw clenches with the eyes
      closed (BT), head turns with the eyes open (MVO) and closed (MVC), each between two rest minutes
 
 Steps (run with the Python of UBM/.venv):

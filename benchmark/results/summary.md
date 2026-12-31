@@ -2,118 +2,118 @@
 
 ## Key 1, 2 s windows (mean [95 % CI] over participants)
 
-- A_session alpha auroc: 0.741 [0.623, 0.845] (n=13)
-- A_session alpha balanced_accuracy: 0.652 [0.572, 0.732] (n=13)
-- A_session alpha sensitivity: 0.364 [0.205, 0.528] (n=13)
-- A_session alpha false_positive_rate: 0.060 [0.046, 0.074] (n=13)
-- A_session alpha false_per_min: 2.529 [1.990, 3.045] (n=13)
-- A_session alpha delay_s: 5.500 [2.478, 9.349] (n=13)
+- A_session alpha auroc: 0.741 [0.626, 0.847] (n=13)
+- A_session alpha balanced_accuracy: 0.652 [0.573, 0.734] (n=13)
+- A_session alpha sensitivity: 0.364 [0.206, 0.528] (n=13)
+- A_session alpha false_positive_rate: 0.060 [0.046, 0.075] (n=13)
+- A_session alpha false_per_min: 2.529 [1.996, 3.051] (n=13)
+- A_session alpha delay_s: 5.500 [2.523, 9.204] (n=13)
 - A_session alpha detected_10s: 0.660 [0.508, 0.808] (n=13)
-- A_session alpha false/min during open: 2.849 [2.419, 3.318]
-- A_session alpha false/min during oddball: 2.408 [1.770, 3.020]
-- A_session bands_lr auroc: 0.853 [0.782, 0.916] (n=13)
-- A_session bands_lr balanced_accuracy: 0.688 [0.612, 0.767] (n=13)
-- A_session bands_lr sensitivity: 0.428 [0.265, 0.598] (n=13)
+- A_session alpha false/min during open: 2.849 [2.405, 3.329]
+- A_session alpha false/min during oddball: 2.408 [1.783, 3.047]
+- A_session bands_lr auroc: 0.853 [0.784, 0.915] (n=13)
+- A_session bands_lr balanced_accuracy: 0.688 [0.610, 0.766] (n=13)
+- A_session bands_lr sensitivity: 0.428 [0.262, 0.596] (n=13)
 - A_session bands_lr false_positive_rate: 0.051 [0.031, 0.079] (n=13)
-- A_session bands_lr false_per_min: 1.955 [1.461, 2.552] (n=13)
-- A_session bands_lr delay_s: 2.446 [0.798, 4.835] (n=13)
-- A_session bands_lr detected_10s: 0.754 [0.577, 0.915] (n=13)
-- A_session bands_lr false/min during open: 2.179 [1.665, 2.682]
-- A_session bands_lr false/min during oddball: 1.868 [1.264, 2.689]
-- A_session eegnet auroc: 0.821 [0.720, 0.911] (n=13)
-- A_session eegnet balanced_accuracy: 0.664 [0.591, 0.740] (n=13)
-- A_session eegnet sensitivity: 0.459 [0.304, 0.624] (n=13)
-- A_session eegnet false_positive_rate: 0.131 [0.081, 0.186] (n=13)
-- A_session eegnet false_per_min: 2.011 [1.513, 2.498] (n=13)
-- A_session eegnet delay_s: 3.729 [0.819, 8.645] (n=13)
-- A_session eegnet detected_10s: 0.725 [0.560, 0.877] (n=13)
-- A_session eegnet false/min during open: 2.550 [1.878, 3.254]
-- A_session eegnet false/min during oddball: 1.811 [1.304, 2.279]
-- A_session ubm_lr auroc: 0.839 [0.756, 0.915] (n=13)
-- A_session ubm_lr balanced_accuracy: 0.678 [0.597, 0.765] (n=13)
-- A_session ubm_lr sensitivity: 0.426 [0.259, 0.602] (n=13)
-- A_session ubm_lr false_positive_rate: 0.070 [0.042, 0.102] (n=13)
-- A_session ubm_lr false_per_min: 1.669 [1.242, 2.233] (n=13)
-- A_session ubm_lr delay_s: 4.563 [1.723, 7.834] (n=13)
+- A_session bands_lr false_per_min: 1.955 [1.465, 2.559] (n=13)
+- A_session bands_lr delay_s: 2.446 [0.794, 4.832] (n=13)
+- A_session bands_lr detected_10s: 0.754 [0.581, 0.912] (n=13)
+- A_session bands_lr false/min during open: 2.179 [1.656, 2.679]
+- A_session bands_lr false/min during oddball: 1.868 [1.286, 2.674]
+- A_session eegnet auroc: 0.821 [0.719, 0.914] (n=13)
+- A_session eegnet balanced_accuracy: 0.664 [0.594, 0.740] (n=13)
+- A_session eegnet sensitivity: 0.459 [0.306, 0.623] (n=13)
+- A_session eegnet false_positive_rate: 0.131 [0.082, 0.186] (n=13)
+- A_session eegnet false_per_min: 2.011 [1.508, 2.498] (n=13)
+- A_session eegnet delay_s: 3.729 [0.822, 8.583] (n=13)
+- A_session eegnet detected_10s: 0.725 [0.558, 0.877] (n=13)
+- A_session eegnet false/min during open: 2.550 [1.884, 3.258]
+- A_session eegnet false/min during oddball: 1.811 [1.313, 2.285]
+- A_session ubm_lr auroc: 0.839 [0.755, 0.915] (n=13)
+- A_session ubm_lr balanced_accuracy: 0.678 [0.596, 0.764] (n=13)
+- A_session ubm_lr sensitivity: 0.426 [0.262, 0.598] (n=13)
+- A_session ubm_lr false_positive_rate: 0.070 [0.042, 0.103] (n=13)
+- A_session ubm_lr false_per_min: 1.669 [1.240, 2.225] (n=13)
+- A_session ubm_lr delay_s: 4.563 [1.722, 7.830] (n=13)
 - A_session ubm_lr detected_10s: 0.698 [0.525, 0.863] (n=13)
-- A_session ubm_lr false/min during open: 1.654 [1.194, 2.095]
-- A_session ubm_lr false/min during oddball: 1.671 [1.171, 2.318]
-- A_subject alpha auroc: 0.741 [0.626, 0.846] (n=13)
-- A_subject alpha balanced_accuracy: 0.623 [0.546, 0.705] (n=13)
-- A_subject alpha sensitivity: 0.300 [0.148, 0.467] (n=13)
+- A_session ubm_lr false/min during open: 1.654 [1.199, 2.102]
+- A_session ubm_lr false/min during oddball: 1.671 [1.181, 2.351]
+- A_subject alpha auroc: 0.741 [0.626, 0.847] (n=13)
+- A_subject alpha balanced_accuracy: 0.623 [0.547, 0.705] (n=13)
+- A_subject alpha sensitivity: 0.300 [0.146, 0.470] (n=13)
 - A_subject alpha false_positive_rate: 0.055 [0.020, 0.098] (n=13)
-- A_subject alpha false_per_min: 1.704 [0.815, 2.678] (n=13)
-- A_subject alpha delay_s: 8.118 [4.069, 13.259] (n=13)
-- A_subject alpha detected_10s: 0.531 [0.342, 0.715] (n=13)
-- A_subject alpha false/min during open: 1.864 [0.953, 2.837]
-- A_subject alpha false/min during oddball: 1.648 [0.740, 2.664]
+- A_subject alpha false_per_min: 1.704 [0.805, 2.661] (n=13)
+- A_subject alpha delay_s: 8.118 [3.995, 13.123] (n=13)
+- A_subject alpha detected_10s: 0.531 [0.342, 0.719] (n=13)
+- A_subject alpha false/min during open: 1.864 [0.944, 2.884]
+- A_subject alpha false/min during oddball: 1.648 [0.726, 2.632]
 - A_subject bands_lr auroc: 0.859 [0.809, 0.905] (n=13)
-- A_subject bands_lr balanced_accuracy: 0.595 [0.564, 0.633] (n=13)
-- A_subject bands_lr sensitivity: 0.215 [0.147, 0.292] (n=13)
-- A_subject bands_lr false_positive_rate: 0.025 [0.009, 0.047] (n=13)
-- A_subject bands_lr false_per_min: 1.092 [0.597, 1.620] (n=13)
-- A_subject bands_lr delay_s: 3.323 [1.528, 5.651] (n=13)
-- A_subject bands_lr detected_10s: 0.731 [0.592, 0.850] (n=13)
-- A_subject bands_lr false/min during open: 1.533 [0.858, 2.255]
-- A_subject bands_lr false/min during oddball: 0.932 [0.483, 1.423]
-- A_subject eegnet auroc: 0.848 [0.785, 0.908] (n=13)
-- A_subject eegnet balanced_accuracy: 0.659 [0.601, 0.725] (n=13)
-- A_subject eegnet sensitivity: 0.370 [0.245, 0.506] (n=13)
-- A_subject eegnet false_positive_rate: 0.052 [0.023, 0.090] (n=13)
-- A_subject eegnet false_per_min: 1.230 [0.660, 1.886] (n=13)
-- A_subject eegnet delay_s: 4.277 [0.858, 9.887] (n=12)
-- A_subject eegnet detected_10s: 0.746 [0.565, 0.896] (n=13)
-- A_subject eegnet false/min during open: 1.680 [0.903, 2.573]
-- A_subject eegnet false/min during oddball: 1.067 [0.568, 1.643]
-- A_subject ubm_lr auroc: 0.899 [0.859, 0.939] (n=13)
-- A_subject ubm_lr balanced_accuracy: 0.672 [0.618, 0.735] (n=13)
-- A_subject ubm_lr sensitivity: 0.373 [0.262, 0.496] (n=13)
-- A_subject ubm_lr false_positive_rate: 0.028 [0.014, 0.048] (n=13)
-- A_subject ubm_lr false_per_min: 1.236 [0.748, 1.791] (n=13)
-- A_subject ubm_lr delay_s: 1.811 [0.775, 3.106] (n=13)
+- A_subject bands_lr balanced_accuracy: 0.595 [0.564, 0.632] (n=13)
+- A_subject bands_lr sensitivity: 0.215 [0.148, 0.292] (n=13)
+- A_subject bands_lr false_positive_rate: 0.025 [0.009, 0.046] (n=13)
+- A_subject bands_lr false_per_min: 1.092 [0.595, 1.621] (n=13)
+- A_subject bands_lr delay_s: 3.323 [1.548, 5.558] (n=13)
+- A_subject bands_lr detected_10s: 0.731 [0.596, 0.850] (n=13)
+- A_subject bands_lr false/min during open: 1.533 [0.855, 2.235]
+- A_subject bands_lr false/min during oddball: 0.932 [0.486, 1.425]
+- A_subject eegnet auroc: 0.848 [0.784, 0.908] (n=13)
+- A_subject eegnet balanced_accuracy: 0.659 [0.600, 0.724] (n=13)
+- A_subject eegnet sensitivity: 0.370 [0.245, 0.504] (n=13)
+- A_subject eegnet false_positive_rate: 0.052 [0.023, 0.089] (n=13)
+- A_subject eegnet false_per_min: 1.230 [0.670, 1.867] (n=13)
+- A_subject eegnet delay_s: 4.277 [0.838, 9.803] (n=12)
+- A_subject eegnet detected_10s: 0.746 [0.565, 0.892] (n=13)
+- A_subject eegnet false/min during open: 1.680 [0.893, 2.582]
+- A_subject eegnet false/min during oddball: 1.067 [0.571, 1.627]
+- A_subject ubm_lr auroc: 0.899 [0.859, 0.938] (n=13)
+- A_subject ubm_lr balanced_accuracy: 0.672 [0.617, 0.735] (n=13)
+- A_subject ubm_lr sensitivity: 0.373 [0.262, 0.498] (n=13)
+- A_subject ubm_lr false_positive_rate: 0.028 [0.014, 0.047] (n=13)
+- A_subject ubm_lr false_per_min: 1.236 [0.750, 1.774] (n=13)
+- A_subject ubm_lr delay_s: 1.811 [0.796, 3.121] (n=13)
 - A_subject ubm_lr detected_10s: 0.850 [0.762, 0.935] (n=13)
-- A_subject ubm_lr false/min during open: 1.820 [1.103, 2.647]
-- A_subject ubm_lr false/min during oddball: 1.025 [0.576, 1.525]
-- B_calibrated alpha auroc: 0.879 [0.847, 0.909] (n=24)
-- B_calibrated alpha balanced_accuracy: 0.796 [0.761, 0.831] (n=24)
-- B_calibrated alpha sensitivity: 0.734 [0.676, 0.792] (n=24)
-- B_calibrated alpha false_positive_rate: 0.142 [0.095, 0.199] (n=24)
-- B_calibrated alpha false_per_min: 4.754 [3.893, 5.628] (n=24)
-- B_calibrated bands_lr auroc: 0.833 [0.786, 0.880] (n=24)
+- A_subject ubm_lr false/min during open: 1.820 [1.105, 2.667]
+- A_subject ubm_lr false/min during oddball: 1.025 [0.576, 1.536]
+- B_calibrated alpha auroc: 0.879 [0.848, 0.908] (n=24)
+- B_calibrated alpha balanced_accuracy: 0.796 [0.760, 0.831] (n=24)
+- B_calibrated alpha sensitivity: 0.734 [0.675, 0.792] (n=24)
+- B_calibrated alpha false_positive_rate: 0.142 [0.095, 0.198] (n=24)
+- B_calibrated alpha false_per_min: 4.754 [3.907, 5.628] (n=24)
+- B_calibrated bands_lr auroc: 0.833 [0.785, 0.879] (n=24)
 - B_calibrated bands_lr balanced_accuracy: 0.756 [0.710, 0.803] (n=24)
 - B_calibrated bands_lr sensitivity: 0.756 [0.690, 0.815] (n=24)
-- B_calibrated bands_lr false_positive_rate: 0.243 [0.171, 0.320] (n=24)
-- B_calibrated bands_lr false_per_min: 5.410 [4.194, 6.667] (n=24)
-- B_calibrated eegnet auroc: 0.832 [0.782, 0.879] (n=24)
+- B_calibrated bands_lr false_positive_rate: 0.243 [0.170, 0.319] (n=24)
+- B_calibrated bands_lr false_per_min: 5.410 [4.208, 6.626] (n=24)
+- B_calibrated eegnet auroc: 0.832 [0.784, 0.880] (n=24)
 - B_calibrated eegnet balanced_accuracy: 0.729 [0.689, 0.772] (n=24)
-- B_calibrated eegnet sensitivity: 0.881 [0.801, 0.945] (n=24)
-- B_calibrated eegnet false_positive_rate: 0.422 [0.324, 0.518] (n=24)
-- B_calibrated eegnet false_per_min: 5.738 [4.699, 6.749] (n=24)
-- B_calibrated ubm_lr auroc: 0.869 [0.825, 0.909] (n=24)
+- B_calibrated eegnet sensitivity: 0.881 [0.799, 0.945] (n=24)
+- B_calibrated eegnet false_positive_rate: 0.422 [0.322, 0.518] (n=24)
+- B_calibrated eegnet false_per_min: 5.738 [4.686, 6.721] (n=24)
+- B_calibrated ubm_lr auroc: 0.869 [0.826, 0.910] (n=24)
 - B_calibrated ubm_lr balanced_accuracy: 0.790 [0.750, 0.829] (n=24)
-- B_calibrated ubm_lr sensitivity: 0.892 [0.858, 0.925] (n=24)
-- B_calibrated ubm_lr false_positive_rate: 0.313 [0.242, 0.385] (n=24)
-- B_calibrated ubm_lr false_per_min: 5.765 [4.604, 6.913] (n=24)
-- A_to_B alpha auroc: 0.896 [0.874, 0.919] (n=27)
-- A_to_B alpha balanced_accuracy: 0.691 [0.647, 0.735] (n=27)
-- A_to_B alpha sensitivity: 0.416 [0.316, 0.514] (n=27)
-- A_to_B alpha false_positive_rate: 0.033 [0.006, 0.065] (n=27)
-- A_to_B alpha false_per_min: 0.921 [0.316, 1.680] (n=27)
-- A_to_B bands_lr auroc: 0.629 [0.573, 0.685] (n=27)
-- A_to_B bands_lr balanced_accuracy: 0.518 [0.495, 0.543] (n=27)
-- A_to_B bands_lr sensitivity: 0.134 [0.100, 0.174] (n=27)
+- B_calibrated ubm_lr sensitivity: 0.892 [0.859, 0.925] (n=24)
+- B_calibrated ubm_lr false_positive_rate: 0.313 [0.243, 0.383] (n=24)
+- B_calibrated ubm_lr false_per_min: 5.765 [4.577, 6.899] (n=24)
+- A_to_B alpha auroc: 0.896 [0.873, 0.918] (n=27)
+- A_to_B alpha balanced_accuracy: 0.691 [0.647, 0.736] (n=27)
+- A_to_B alpha sensitivity: 0.416 [0.318, 0.512] (n=27)
+- A_to_B alpha false_positive_rate: 0.033 [0.006, 0.066] (n=27)
+- A_to_B alpha false_per_min: 0.921 [0.316, 1.689] (n=27)
+- A_to_B bands_lr auroc: 0.629 [0.575, 0.686] (n=27)
+- A_to_B bands_lr balanced_accuracy: 0.518 [0.496, 0.542] (n=27)
+- A_to_B bands_lr sensitivity: 0.134 [0.099, 0.174] (n=27)
 - A_to_B bands_lr false_positive_rate: 0.099 [0.065, 0.135] (n=27)
-- A_to_B bands_lr false_per_min: 3.134 [2.393, 3.948] (n=27)
-- A_to_B eegnet auroc: 0.712 [0.646, 0.774] (n=27)
-- A_to_B eegnet balanced_accuracy: 0.590 [0.549, 0.633] (n=27)
-- A_to_B eegnet sensitivity: 0.314 [0.212, 0.417] (n=27)
-- A_to_B eegnet false_positive_rate: 0.133 [0.078, 0.196] (n=27)
-- A_to_B eegnet false_per_min: 2.718 [1.854, 3.658] (n=27)
-- A_to_B ubm_lr auroc: 0.780 [0.740, 0.820] (n=27)
+- A_to_B bands_lr false_per_min: 3.134 [2.404, 3.946] (n=27)
+- A_to_B eegnet auroc: 0.712 [0.648, 0.773] (n=27)
+- A_to_B eegnet balanced_accuracy: 0.590 [0.550, 0.632] (n=27)
+- A_to_B eegnet sensitivity: 0.314 [0.214, 0.417] (n=27)
+- A_to_B eegnet false_positive_rate: 0.133 [0.078, 0.198] (n=27)
+- A_to_B eegnet false_per_min: 2.718 [1.848, 3.653] (n=27)
+- A_to_B ubm_lr auroc: 0.780 [0.740, 0.819] (n=27)
 - A_to_B ubm_lr balanced_accuracy: 0.586 [0.560, 0.615] (n=27)
 - A_to_B ubm_lr sensitivity: 0.223 [0.164, 0.285] (n=27)
 - A_to_B ubm_lr false_positive_rate: 0.050 [0.037, 0.064] (n=27)
-- A_to_B ubm_lr false_per_min: 2.492 [2.003, 2.997] (n=27)
+- A_to_B ubm_lr false_per_min: 2.492 [2.004, 3.006] (n=27)
 - people with raw-alpha AUROC below 0.5 in A_session: 3
 
 ## Key 1 tests on AUROC (UBM minus the other)
@@ -172,81 +172,81 @@
 
 ## Key 2 (jaw clench)
 
-- sensitivity 0.692 [0.521, 0.844], median 0.95, n=26
+- sensitivity 0.692 [0.529, 0.846], median 0.95, n=26
 - >=0.9: 17, <=0.2: 7
 - Spearman noise floor vs sensitivity: rho=-0.73, p=0.0000
 - quieter half 0.98 vs noisier half 0.40 (median floor 90 uV^2)
 - median delay 0.87 s
 - clench detections/min, Blinks, eyes open: 1.355 [0.000, 3.480]
 - clench detections/min, Rest, eyes open: 0.420 [0.000, 1.000]
-- clench detections/min, Head turns, eyes open: 6.438 [4.152, 8.952]
+- clench detections/min, Head turns, eyes open: 6.438 [4.152, 8.914]
 - clench detections/min, Rest, eyes closed (EB): 0.827 [0.019, 2.365]
 - clench detections/min, Rest, eyes closed (BT): 0.077 [0.000, 0.212]
 - clench detections/min, Rest, eyes closed (MVC): 0.480 [0.020, 1.300]
-- clench detections/min, Head turns, eyes closed: 6.705 [4.305, 9.219]
+- clench detections/min, Head turns, eyes closed: 6.705 [4.381, 9.257]
 - clench detections/min, Between cued clenches: 0.073 [0.000, 0.183]
 
 ## Two keys, A_to_B, 2 s windows
 
 - key2_only success: 0.692 [0.529, 0.846] (n=26)
-- key2_only false_per_min_open: 2.051 [1.238, 3.017] (n=27)
-- key2_only false_per_min: 1.445 [0.868, 2.174] (n=27)
-- key2_only false_per_min_open_still: 0.704 [0.073, 1.554] (n=27)
+- key2_only false_per_min_open: 2.051 [1.238, 2.999] (n=27)
+- key2_only false_per_min: 1.445 [0.865, 2.162] (n=27)
+- key2_only false_per_min_open_still: 0.704 [0.085, 1.542] (n=27)
   - key2_only EB:blink_open: 1.355 [0.000, 3.480]
-  - key2_only MVO:rest_open: 0.420 [0.000, 0.980]
-  - key2_only MVO:move_open: 6.438 [4.190, 8.914]
+  - key2_only MVO:rest_open: 0.420 [0.000, 1.000]
+  - key2_only MVO:move_open: 6.438 [4.152, 8.914]
   - key2_only EB:rest_closed: 0.827 [0.019, 2.365]
   - key2_only BT:rest_closed: 0.077 [0.000, 0.212]
   - key2_only MVC:rest_closed: 0.480 [0.020, 1.300]
-  - key2_only MVC:move_closed: 6.705 [4.381, 9.143]
+  - key2_only MVC:move_closed: 6.705 [4.381, 9.257]
   - key2_only BT:clench_closed: 0.073 [0.000, 0.183]
-- alpha_key1_only false_per_min_open: 0.921 [0.325, 1.698] (n=27)
-- alpha_key1_only false_per_min: 4.490 [3.670, 5.234] (n=27)
-- alpha_key1_only false_per_min_open_still: 1.093 [0.364, 1.980] (n=27)
-  - alpha_key1_only EB:blink_open: 0.440 [0.000, 0.952]
-  - alpha_key1_only MVO:rest_open: 1.560 [0.600, 2.700]
+- alpha_key1_only false_per_min_open: 0.921 [0.316, 1.689] (n=27)
+- alpha_key1_only false_per_min: 4.490 [3.685, 5.261] (n=27)
+- alpha_key1_only false_per_min_open_still: 1.093 [0.376, 1.979] (n=27)
+  - alpha_key1_only EB:blink_open: 0.440 [0.000, 0.953]
+  - alpha_key1_only MVO:rest_open: 1.560 [0.620, 2.740]
   - alpha_key1_only MVO:move_open: 0.457 [0.000, 1.143]
-  - alpha_key1_only EB:rest_closed: 5.962 [4.808, 7.058]
-  - alpha_key1_only BT:rest_closed: 6.519 [5.231, 7.788]
-  - alpha_key1_only MVC:rest_closed: 5.820 [4.640, 6.980]
+  - alpha_key1_only EB:rest_closed: 5.962 [4.827, 7.058]
+  - alpha_key1_only BT:rest_closed: 6.519 [5.212, 7.769]
+  - alpha_key1_only MVC:rest_closed: 5.820 [4.640, 6.940]
   - alpha_key1_only MVC:move_closed: 5.219 [3.657, 6.781]
-  - alpha_key1_only BT:clench_closed: 7.949 [5.971, 10.000]
-- ubm_lr_key1_only false_per_min_open: 2.492 [2.005, 2.994] (n=27)
-- ubm_lr_key1_only false_per_min: 4.590 [3.664, 5.495] (n=27)
-- ubm_lr_key1_only false_per_min_open_still: 1.048 [0.668, 1.461] (n=27)
-  - ubm_lr_key1_only EB:blink_open: 1.245 [0.549, 2.052]
+  - alpha_key1_only BT:clench_closed: 7.949 [5.934, 9.963]
+- ubm_lr_key1_only false_per_min_open: 2.492 [2.004, 3.006] (n=27)
+- ubm_lr_key1_only false_per_min: 4.590 [3.673, 5.534] (n=27)
+- ubm_lr_key1_only false_per_min_open_still: 1.048 [0.664, 1.483] (n=27)
+  - ubm_lr_key1_only EB:blink_open: 1.245 [0.513, 2.088]
   - ubm_lr_key1_only MVO:rest_open: 0.900 [0.500, 1.360]
-  - ubm_lr_key1_only MVO:move_open: 7.048 [5.676, 8.381]
-  - ubm_lr_key1_only EB:rest_closed: 5.365 [3.885, 6.808]
-  - ubm_lr_key1_only BT:rest_closed: 4.923 [3.519, 6.365]
-  - ubm_lr_key1_only MVC:rest_closed: 4.700 [3.340, 6.040]
-  - ubm_lr_key1_only MVC:move_closed: 9.143 [7.771, 10.476]
+  - ubm_lr_key1_only MVO:move_open: 7.048 [5.714, 8.381]
+  - ubm_lr_key1_only EB:rest_closed: 5.365 [3.885, 6.865]
+  - ubm_lr_key1_only BT:rest_closed: 4.923 [3.519, 6.404]
+  - ubm_lr_key1_only MVC:rest_closed: 4.700 [3.380, 6.080]
+  - ubm_lr_key1_only MVC:move_closed: 9.143 [7.810, 10.439]
   - ubm_lr_key1_only BT:clench_closed: 5.495 [3.956, 7.070]
-- bands_lr_key1_only false_per_min_open: 3.134 [2.408, 3.946] (n=27)
-- bands_lr_key1_only false_per_min: 3.874 [3.100, 4.706] (n=27)
-- bands_lr_key1_only false_per_min_open_still: 1.578 [0.907, 2.388] (n=27)
-  - bands_lr_key1_only EB:blink_open: 2.601 [1.392, 3.993]
+- bands_lr_key1_only false_per_min_open: 3.134 [2.404, 3.946] (n=27)
+- bands_lr_key1_only false_per_min: 3.874 [3.118, 4.693] (n=27)
+- bands_lr_key1_only false_per_min_open_still: 1.578 [0.899, 2.368] (n=27)
+  - bands_lr_key1_only EB:blink_open: 2.601 [1.429, 3.956]
   - bands_lr_key1_only MVO:rest_open: 1.060 [0.500, 1.760]
-  - bands_lr_key1_only MVO:move_open: 8.152 [6.399, 9.867]
-  - bands_lr_key1_only EB:rest_closed: 3.808 [2.462, 5.288]
-  - bands_lr_key1_only BT:rest_closed: 2.923 [1.654, 4.365]
-  - bands_lr_key1_only MVC:rest_closed: 3.440 [2.240, 4.780]
+  - bands_lr_key1_only MVO:move_open: 8.152 [6.362, 9.829]
+  - bands_lr_key1_only EB:rest_closed: 3.808 [2.481, 5.269]
+  - bands_lr_key1_only BT:rest_closed: 2.923 [1.692, 4.404]
+  - bands_lr_key1_only MVC:rest_closed: 3.440 [2.260, 4.780]
   - bands_lr_key1_only MVC:move_closed: 9.029 [7.467, 10.476]
   - bands_lr_key1_only BT:clench_closed: 3.919 [2.601, 5.275]
-- eegnet_key1_only false_per_min_open: 2.718 [1.851, 3.653] (n=27)
-- eegnet_key1_only false_per_min: 3.995 [3.106, 4.888] (n=27)
-- eegnet_key1_only false_per_min_open_still: 1.852 [0.898, 2.958] (n=27)
+- eegnet_key1_only false_per_min_open: 2.718 [1.848, 3.653] (n=27)
+- eegnet_key1_only false_per_min: 3.995 [3.106, 4.897] (n=27)
+- eegnet_key1_only false_per_min_open_still: 1.852 [0.893, 2.982] (n=27)
   - eegnet_key1_only EB:blink_open: 2.564 [1.209, 4.212]
-  - eegnet_key1_only MVO:rest_open: 1.460 [0.560, 2.600]
-  - eegnet_key1_only MVO:move_open: 5.448 [4.038, 6.819]
-  - eegnet_key1_only EB:rest_closed: 4.250 [3.077, 5.481]
-  - eegnet_key1_only BT:rest_closed: 4.346 [2.981, 5.808]
-  - eegnet_key1_only MVC:rest_closed: 3.940 [2.780, 5.160]
-  - eegnet_key1_only MVC:move_closed: 5.867 [4.457, 7.238]
-  - eegnet_key1_only BT:clench_closed: 6.227 [4.615, 7.729]
-- alpha success: 0.365 [0.231, 0.506] (n=26)
+  - eegnet_key1_only MVO:rest_open: 1.460 [0.540, 2.620]
+  - eegnet_key1_only MVO:move_open: 5.448 [4.076, 6.819]
+  - eegnet_key1_only EB:rest_closed: 4.250 [3.058, 5.462]
+  - eegnet_key1_only BT:rest_closed: 4.346 [2.981, 5.788]
+  - eegnet_key1_only MVC:rest_closed: 3.940 [2.760, 5.140]
+  - eegnet_key1_only MVC:move_closed: 5.867 [4.457, 7.276]
+  - eegnet_key1_only BT:clench_closed: 6.227 [4.652, 7.766]
+- alpha success: 0.365 [0.235, 0.502] (n=26)
 - alpha false_per_min_open: 0.172 [0.009, 0.452] (n=27)
-- alpha false_per_min: 0.395 [0.161, 0.692] (n=27)
+- alpha false_per_min: 0.395 [0.158, 0.704] (n=27)
 - alpha false_per_min_open_still: 0.134 [0.000, 0.340] (n=27)
   - alpha EB:blink_open: 0.366 [0.000, 0.989]
   - alpha MVO:rest_open: 0.020 [0.000, 0.060]
@@ -254,23 +254,23 @@
   - alpha EB:rest_closed: 0.288 [0.000, 0.788]
   - alpha BT:rest_closed: 0.038 [0.000, 0.096]
   - alpha MVC:rest_closed: 0.440 [0.020, 1.200]
-  - alpha MVC:move_closed: 2.705 [1.219, 4.533]
+  - alpha MVC:move_closed: 2.705 [1.257, 4.495]
   - alpha BT:clench_closed: 0.037 [0.000, 0.110]
-- bands_lr success: 0.190 [0.108, 0.285] (n=26)
-- bands_lr false_per_min_open: 1.247 [0.668, 1.915] (n=27)
-- bands_lr false_per_min: 1.050 [0.592, 1.594] (n=27)
+- bands_lr success: 0.190 [0.106, 0.283] (n=26)
+- bands_lr false_per_min_open: 1.247 [0.668, 1.906] (n=27)
+- bands_lr false_per_min: 1.050 [0.592, 1.600] (n=27)
 - bands_lr false_per_min_open_still: 0.304 [0.000, 0.716] (n=27)
   - bands_lr EB:blink_open: 0.769 [0.000, 1.978]
   - bands_lr MVO:rest_open: 0.080 [0.000, 0.220]
-  - bands_lr MVO:move_open: 4.305 [2.400, 6.400]
+  - bands_lr MVO:move_open: 4.305 [2.324, 6.438]
   - bands_lr EB:rest_closed: 0.596 [0.000, 1.788]
   - bands_lr BT:rest_closed: 0.038 [0.000, 0.115]
   - bands_lr MVC:rest_closed: 0.320 [0.020, 0.860]
-  - bands_lr MVC:move_closed: 6.019 [3.619, 8.495]
+  - bands_lr MVC:move_closed: 6.019 [3.657, 8.648]
   - bands_lr BT:clench_closed: 0.037 [0.000, 0.110]
-- ubm_lr success: 0.288 [0.183, 0.400] (n=26)
+- ubm_lr success: 0.288 [0.185, 0.400] (n=26)
 - ubm_lr false_per_min_open: 1.030 [0.506, 1.698] (n=27)
-- ubm_lr false_per_min: 0.753 [0.452, 1.123] (n=27)
+- ubm_lr false_per_min: 0.753 [0.455, 1.114] (n=27)
 - ubm_lr false_per_min_open_still: 0.219 [0.000, 0.583] (n=27)
   - ubm_lr EB:blink_open: 0.476 [0.000, 1.429]
   - ubm_lr MVO:rest_open: 0.100 [0.000, 0.280]
@@ -278,19 +278,19 @@
   - ubm_lr EB:rest_closed: 0.038 [0.000, 0.115]
   - ubm_lr BT:rest_closed: 0.019 [0.000, 0.058]
   - ubm_lr MVC:rest_closed: 0.060 [0.000, 0.160]
-  - ubm_lr MVC:move_closed: 4.876 [2.933, 7.010]
+  - ubm_lr MVC:move_closed: 4.876 [2.933, 7.048]
   - ubm_lr BT:clench_closed: 0.000 [0.000, 0.000]
-- eegnet success: 0.352 [0.212, 0.500] (n=26)
-- eegnet false_per_min_open: 1.328 [0.641, 2.177] (n=27)
-- eegnet false_per_min: 1.056 [0.534, 1.709] (n=27)
+- eegnet success: 0.352 [0.215, 0.502] (n=26)
+- eegnet false_per_min_open: 1.328 [0.632, 2.186] (n=27)
+- eegnet false_per_min: 1.056 [0.540, 1.703] (n=27)
 - eegnet false_per_min_open_still: 0.474 [0.000, 1.166] (n=27)
   - eegnet EB:blink_open: 1.099 [0.000, 2.967]
   - eegnet MVO:rest_open: 0.180 [0.000, 0.480]
-  - eegnet MVO:move_open: 4.114 [2.171, 6.324]
+  - eegnet MVO:move_open: 4.114 [2.171, 6.249]
   - eegnet EB:rest_closed: 0.615 [0.000, 1.827]
   - eegnet BT:rest_closed: 0.038 [0.000, 0.096]
   - eegnet MVC:rest_closed: 0.460 [0.000, 1.260]
-  - eegnet MVC:move_closed: 5.448 [3.048, 8.038]
+  - eegnet MVC:move_closed: 5.448 [3.085, 8.076]
   - eegnet BT:clench_closed: 0.037 [0.000, 0.110]
 - ubm_lr minus alpha, success: -0.077, up/down 5/13, p=0.144, n=26
 - ubm_lr minus alpha, false_per_min_open: +0.858, up/down 16/2, p=0.001, n=27
@@ -343,90 +343,90 @@
 ## Two keys, B_calibrated, 2 s windows
 
 - key2_only success: 0.692 [0.529, 0.846] (n=26)
-- key2_only false_per_min_open: 2.596 [1.735, 3.484] (n=24)
-- key2_only false_per_min: 1.665 [1.118, 2.253] (n=26)
-- key2_only false_per_min_open_still: 0.438 [0.000, 1.021] (n=24)
-  - key2_only MVO:rest_open: 0.438 [0.000, 1.021]
-  - key2_only MVO:move_open: 6.706 [4.404, 9.167]
+- key2_only false_per_min_open: 2.596 [1.749, 3.497] (n=24)
+- key2_only false_per_min: 1.665 [1.122, 2.249] (n=26)
+- key2_only false_per_min_open_still: 0.438 [0.000, 1.042] (n=24)
+  - key2_only MVO:rest_open: 0.438 [0.000, 1.042]
+  - key2_only MVO:move_open: 6.706 [4.365, 9.246]
   - key2_only BT:rest_closed: 0.077 [0.000, 0.212]
-  - key2_only MVC:rest_closed: 0.500 [0.021, 1.354]
+  - key2_only MVC:rest_closed: 0.500 [0.021, 1.333]
   - key2_only MVC:move_closed: 6.984 [4.563, 9.524]
   - key2_only BT:clench_closed: 0.073 [0.000, 0.183]
-- alpha_key1_only false_per_min_open: 4.754 [3.921, 5.642] (n=24)
-- alpha_key1_only false_per_min: 5.750 [5.183, 6.339] (n=26)
+- alpha_key1_only false_per_min_open: 4.754 [3.907, 5.628] (n=24)
+- alpha_key1_only false_per_min: 5.750 [5.179, 6.343] (n=26)
 - alpha_key1_only false_per_min_open_still: 5.167 [4.250, 6.104] (n=24)
-  - alpha_key1_only MVO:rest_open: 5.167 [4.271, 6.125]
-  - alpha_key1_only MVO:move_open: 3.968 [2.421, 5.635]
-  - alpha_key1_only BT:rest_closed: 4.346 [3.308, 5.385]
-  - alpha_key1_only MVC:rest_closed: 4.354 [3.271, 5.458]
-  - alpha_key1_only MVC:move_closed: 6.905 [5.397, 8.333]
-  - alpha_key1_only BT:clench_closed: 11.758 [10.110, 13.297]
-- ubm_lr_key1_only false_per_min_open: 5.765 [4.577, 6.885] (n=24)
-- ubm_lr_key1_only false_per_min: 4.115 [3.468, 4.750] (n=26)
-- ubm_lr_key1_only false_per_min_open_still: 5.750 [4.458, 6.979] (n=24)
-  - ubm_lr_key1_only MVO:rest_open: 5.750 [4.479, 7.000]
-  - ubm_lr_key1_only MVO:move_open: 5.794 [4.167, 7.460]
+  - alpha_key1_only MVO:rest_open: 5.167 [4.250, 6.104]
+  - alpha_key1_only MVO:move_open: 3.968 [2.421, 5.714]
+  - alpha_key1_only BT:rest_closed: 4.346 [3.308, 5.423]
+  - alpha_key1_only MVC:rest_closed: 4.354 [3.271, 5.438]
+  - alpha_key1_only MVC:move_closed: 6.905 [5.357, 8.333]
+  - alpha_key1_only BT:clench_closed: 11.758 [10.110, 13.333]
+- ubm_lr_key1_only false_per_min_open: 5.765 [4.577, 6.899] (n=24)
+- ubm_lr_key1_only false_per_min: 4.115 [3.472, 4.754] (n=26)
+- ubm_lr_key1_only false_per_min_open_still: 5.750 [4.479, 6.979] (n=24)
+  - ubm_lr_key1_only MVO:rest_open: 5.750 [4.479, 6.979]
+  - ubm_lr_key1_only MVO:move_open: 5.794 [4.206, 7.381]
   - ubm_lr_key1_only BT:rest_closed: 2.346 [1.615, 3.212]
-  - ubm_lr_key1_only MVC:rest_closed: 2.354 [1.417, 3.521]
-  - ubm_lr_key1_only MVC:move_closed: 4.921 [3.492, 6.468]
-  - ubm_lr_key1_only BT:clench_closed: 6.081 [4.176, 7.949]
-- bands_lr_key1_only false_per_min_open: 5.410 [4.180, 6.653] (n=24)
-- bands_lr_key1_only false_per_min: 6.091 [5.225, 6.927] (n=26)
-- bands_lr_key1_only false_per_min_open_still: 5.854 [4.521, 7.167] (n=24)
-  - bands_lr_key1_only MVO:rest_open: 5.854 [4.500, 7.167]
-  - bands_lr_key1_only MVO:move_open: 4.563 [2.619, 6.627]
-  - bands_lr_key1_only BT:rest_closed: 4.712 [3.250, 6.231]
-  - bands_lr_key1_only MVC:rest_closed: 4.688 [3.271, 6.167]
-  - bands_lr_key1_only MVC:move_closed: 7.143 [5.397, 8.929]
-  - bands_lr_key1_only BT:clench_closed: 11.538 [9.158, 13.810]
-- eegnet_key1_only false_per_min_open: 5.738 [4.686, 6.749] (n=24)
-- eegnet_key1_only false_per_min: 3.493 [2.896, 4.208] (n=26)
-- eegnet_key1_only false_per_min_open_still: 6.167 [4.833, 7.458] (n=24)
-  - eegnet_key1_only MVO:rest_open: 6.167 [4.833, 7.458]
-  - eegnet_key1_only MVO:move_open: 4.921 [3.492, 6.389]
-  - eegnet_key1_only BT:rest_closed: 1.615 [0.904, 2.481]
+  - ubm_lr_key1_only MVC:rest_closed: 2.354 [1.417, 3.480]
+  - ubm_lr_key1_only MVC:move_closed: 4.921 [3.492, 6.389]
+  - ubm_lr_key1_only BT:clench_closed: 6.081 [4.212, 7.912]
+- bands_lr_key1_only false_per_min_open: 5.410 [4.208, 6.626] (n=24)
+- bands_lr_key1_only false_per_min: 6.091 [5.254, 6.931] (n=26)
+- bands_lr_key1_only false_per_min_open_still: 5.854 [4.500, 7.188] (n=24)
+  - bands_lr_key1_only MVO:rest_open: 5.854 [4.500, 7.188]
+  - bands_lr_key1_only MVO:move_open: 4.563 [2.579, 6.587]
+  - bands_lr_key1_only BT:rest_closed: 4.712 [3.288, 6.212]
+  - bands_lr_key1_only MVC:rest_closed: 4.688 [3.292, 6.104]
+  - bands_lr_key1_only MVC:move_closed: 7.143 [5.317, 8.929]
+  - bands_lr_key1_only BT:clench_closed: 11.538 [9.231, 13.773]
+- eegnet_key1_only false_per_min_open: 5.738 [4.686, 6.721] (n=24)
+- eegnet_key1_only false_per_min: 3.493 [2.905, 4.216] (n=26)
+- eegnet_key1_only false_per_min_open_still: 6.167 [4.854, 7.417] (n=24)
+  - eegnet_key1_only MVO:rest_open: 6.167 [4.854, 7.417]
+  - eegnet_key1_only MVO:move_open: 4.921 [3.452, 6.349]
+  - eegnet_key1_only BT:rest_closed: 1.615 [0.885, 2.481]
   - eegnet_key1_only MVC:rest_closed: 1.521 [0.896, 2.292]
-  - eegnet_key1_only MVC:move_closed: 2.381 [1.032, 3.929]
-  - eegnet_key1_only BT:clench_closed: 4.615 [2.454, 6.923]
-- alpha success: 0.602 [0.446, 0.748] (n=26)
+  - eegnet_key1_only MVC:move_closed: 2.381 [1.071, 3.968]
+  - eegnet_key1_only BT:clench_closed: 4.615 [2.491, 6.996]
+- alpha success: 0.602 [0.450, 0.748] (n=26)
 - alpha false_per_min_open: 0.464 [0.178, 0.902] (n=24)
-- alpha false_per_min: 0.870 [0.517, 1.307] (n=26)
+- alpha false_per_min: 0.870 [0.517, 1.295] (n=26)
 - alpha false_per_min_open_still: 0.104 [0.000, 0.229] (n=24)
   - alpha MVO:rest_open: 0.104 [0.000, 0.229]
-  - alpha MVO:move_open: 1.151 [0.317, 2.421]
+  - alpha MVO:move_open: 1.151 [0.317, 2.460]
   - alpha BT:rest_closed: 0.077 [0.000, 0.212]
   - alpha MVC:rest_closed: 0.479 [0.021, 1.312]
-  - alpha MVC:move_closed: 5.714 [3.690, 7.858]
+  - alpha MVC:move_closed: 5.714 [3.690, 7.937]
   - alpha BT:clench_closed: 0.073 [0.000, 0.183]
-- bands_lr success: 0.675 [0.508, 0.823] (n=26)
+- bands_lr success: 0.675 [0.513, 0.825] (n=26)
 - bands_lr false_per_min_open: 1.189 [0.628, 1.803] (n=24)
-- bands_lr false_per_min: 1.169 [0.748, 1.627] (n=26)
+- bands_lr false_per_min: 1.169 [0.757, 1.648] (n=26)
 - bands_lr false_per_min_open_still: 0.188 [0.000, 0.417] (n=24)
   - bands_lr MVO:rest_open: 0.188 [0.000, 0.417]
-  - bands_lr MVO:move_open: 3.095 [1.587, 4.841]
+  - bands_lr MVO:move_open: 3.095 [1.508, 4.803]
   - bands_lr BT:rest_closed: 0.077 [0.000, 0.212]
   - bands_lr MVC:rest_closed: 0.479 [0.021, 1.312]
-  - bands_lr MVC:move_closed: 6.429 [4.206, 8.810]
+  - bands_lr MVC:move_closed: 6.429 [4.205, 8.849]
   - bands_lr BT:clench_closed: 0.073 [0.000, 0.183]
-- ubm_lr success: 0.654 [0.492, 0.810] (n=26)
-- ubm_lr false_per_min_open: 1.421 [0.806, 2.117] (n=24)
-- ubm_lr false_per_min: 1.274 [0.824, 1.761] (n=26)
+- ubm_lr success: 0.654 [0.494, 0.806] (n=26)
+- ubm_lr false_per_min_open: 1.421 [0.820, 2.117] (n=24)
+- ubm_lr false_per_min: 1.274 [0.832, 1.774] (n=26)
 - ubm_lr false_per_min_open_still: 0.229 [0.000, 0.500] (n=24)
   - ubm_lr MVO:rest_open: 0.229 [0.000, 0.500]
-  - ubm_lr MVO:move_open: 3.690 [1.944, 5.635]
+  - ubm_lr MVO:move_open: 3.690 [1.984, 5.675]
   - ubm_lr BT:rest_closed: 0.077 [0.000, 0.212]
-  - ubm_lr MVC:rest_closed: 0.500 [0.021, 1.354]
-  - ubm_lr MVC:move_closed: 6.706 [4.325, 9.287]
+  - ubm_lr MVC:rest_closed: 0.500 [0.021, 1.333]
+  - ubm_lr MVC:move_closed: 6.706 [4.325, 9.286]
   - ubm_lr BT:clench_closed: 0.073 [0.000, 0.183]
-- eegnet success: 0.644 [0.477, 0.802] (n=26)
+- eegnet success: 0.644 [0.481, 0.804] (n=26)
 - eegnet false_per_min_open: 1.462 [0.820, 2.199] (n=24)
-- eegnet false_per_min: 1.290 [0.841, 1.782] (n=26)
-- eegnet false_per_min_open_still: 0.250 [0.000, 0.542] (n=24)
-  - eegnet MVO:rest_open: 0.250 [0.000, 0.542]
-  - eegnet MVO:move_open: 3.770 [2.024, 5.833]
+- eegnet false_per_min: 1.290 [0.849, 1.795] (n=26)
+- eegnet false_per_min_open_still: 0.250 [0.000, 0.562] (n=24)
+  - eegnet MVO:rest_open: 0.250 [0.000, 0.562]
+  - eegnet MVO:move_open: 3.770 [2.024, 5.794]
   - eegnet BT:rest_closed: 0.077 [0.000, 0.212]
   - eegnet MVC:rest_closed: 0.500 [0.021, 1.333]
-  - eegnet MVC:move_closed: 6.746 [4.365, 9.206]
+  - eegnet MVC:move_closed: 6.746 [4.405, 9.286]
   - eegnet BT:clench_closed: 0.073 [0.000, 0.183]
 - ubm_lr minus alpha, success: +0.052, up/down 11/3, p=0.048, n=26
 - ubm_lr minus alpha, false_per_min_open: +0.956, up/down 15/3, p=0.011, n=24

@@ -26,7 +26,6 @@ ACTIVITIES = {"EB:blink_open": "Blinks, eyes open", "MVO:rest_open": "Rest, eyes
               "MVO:move_open": "Head turns, eyes open", "EB:rest_closed": "Rest, eyes closed (EB)",
               "BT:rest_closed": "Rest, eyes closed (BT)", "MVC:rest_closed": "Rest, eyes closed (MVC)",
               "MVC:move_closed": "Head turns, eyes closed", "BT:clench_closed": "Between cued clenches"}
-RNG = np.random.default_rng(0)
 
 
 def values(rows, key, sub=None):
@@ -45,7 +44,8 @@ def mean_ci(v):
     x = np.array(list(v.values()) if isinstance(v, dict) else v, float)
     if not len(x):
         return None
-    boot = RNG.choice(x, (10_000, len(x))).mean(1)
+    # a fresh generator per call: the same data gives the same interval in every table
+    boot = np.random.default_rng(0).choice(x, (10_000, len(x))).mean(1)
     return float(x.mean()), float(np.percentile(boot, 2.5)), float(np.percentile(boot, 97.5)), len(x)
 
 
@@ -153,11 +153,13 @@ MODES = (("key2_only", "Clench only (no Key 1)"), ("alpha_key1_only", "Raw alpha
 
 def twokey_table(result, protocol, length=MAIN):
     block = result["twokey"][length][protocol]
-    lines = ["\\begin{tabular}{@{}lccc@{}}", "\\toprule",
-             "System & Commands done & \\shortstack{False/min,\\\\eyes open} & \\shortstack{False/min, eyes\\\\open, head still} \\\\", "\\midrule"]
+    lines = ["\\begin{tabular}{@{}lcccc@{}}", "\\toprule",
+             "System & Commands done & \\shortstack{False/min,\\\\eyes open} & \\shortstack{Head\\\\still} & \\shortstack{Head\\\\turns} \\\\", "\\midrule"]
     for mode, title in MODES:
         rows = block[mode]
         cells = [fmt(mean_ci(values(rows, k))) for k in ("success", "false_per_min_open", "false_per_min_open_still")]
+        turns = list(values(rows, "false_per_min_by", "MVO:move_open").values())
+        cells.append(f"{np.mean(turns):.2f}")  # mean only, to keep the table legible
         lines.append(f"{title} & " + " & ".join(cells) + " \\\\")
         if mode == "ubm_lr_key1_only":
             lines.append("\\midrule")
