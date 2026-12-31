@@ -17,9 +17,24 @@ window.CONTENT = {
   // How the page looks above the picture. Any hex colour works.
   look: {
     sheet: "#dfe3e1",     // the page itself; darker = calmer, for example "#d2d7d4"
-    yellow: "#fcee0a",    // glitch colour 1
-    green: "#1dff8e",     // glitch colour 2
-    borderGlitch: 1,      // how often box borders glitch: 0 = never, 1 = normal, 2 = twice as often
+    yellow: "#f6ff00",    // glitch colour 1
+    green: "#00ff55",     // glitch colour 2
+    textGlitch: 200,      // how long the words in a button glitch, in milliseconds
+    borderGlitch: 1,      // how often the outer borders glitch: 0 = never, 1 = normal, 2 = twice as often
+  },
+
+  // The afterimages that follow the mouse. Their colour runs through the list below as the mouse moves.
+  // When the mouse stops, the colour goes back to the first one.
+  // At the last colour the whole page turns red for a moment, then it all starts again.
+  cursorTrail: {
+    on: true,             // false switches the trail and the red filter off
+    life: 500,            // how long each afterimage lives, in milliseconds (1000 = one second)
+    overlap: 0.5,         // how much of each afterimage the next one covers: 0.5 = half
+    opacity: 1,           // 0 = invisible, 1 = solid
+    colors: ["#00e0c6", "#1f6bff", "#9a2bff", "#ff8a00", "#ff1430"],  // teal, blue, purple, orange, red
+    distance: 8000,       // how far the mouse travels, in pixels, from the first colour to the last
+    rest: 150,            // a pause this long, in milliseconds, counts as a stop and resets the colour
+    danger: 1000,         // how long the red filter stays, in milliseconds; 0 = no red filter
   },
 
   // The project's own links. The first two also feed the buttons at the top of the page.
@@ -44,6 +59,10 @@ window.CONTENT = {
 
   // One entry per person. Copy a whole { ... } block to add someone.
   // photo:   put a square picture in docs/team/ and write "team/name.jpg". Without one, a pattern is drawn.
+  // badge:   "diamond" puts a small diamond in the bottom right corner of the avatar. Leave it out for none.
+  // sparkle: true gives the avatar and the details box a flowing rainbow border and twinkling stars.
+  // rank:    a picture in docs/ to pin on the top left corner of the avatar. immortal.png is the Dota 2 Immortal badge (Valve's artwork).
+  // fireworks: true sets off fireworks across the whole screen each time the avatar is clicked.
   // details: add, rename, reorder or delete headings freely. Three kinds of value work:
   //            "some text"                     a paragraph
   //            ["first thing", "second thing"]  a list
@@ -76,10 +95,18 @@ window.CONTENT = {
       },
     },
     {
-      name: "Trần Khoa Tùng", photo: "", role: "",
+      name: "biay3x", photo: "", role: "",
       details: {
         "About": "",
-        "What I did": ["Started the project repository"],
+        "What I did": [],
+        "Find me": { GitHub: "https://github.com/biay3x", Email: "" },
+      },
+    },
+    {
+      name: "Trần Công Minh", photo: "", role: "", badge: "diamond", sparkle: true, rank: "immortal.png", fireworks: true,
+      details: {
+        "About": "",
+        "What I did": [],
         "Find me": { GitHub: "", Email: "" },
       },
     },

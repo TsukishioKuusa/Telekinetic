@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const C = { ink: "#111416", soft: "#4a5559", line: "#b9c2c2", ground: "#ebeeec", yellow: "#f3e11a", cyan: "#00809a", pink: "#b00c32",
   alpha: "#9c8300", eegnet: "#00809a", ubm_lr: "#a80a2e", bands_lr: "#7f898d", clench: "#7f898d", own: "#9c8300" };
-const LOOK = { sheet: "#dfe3e1", yellow: "#fcee0a", green: "#1dff8e", borderGlitch: 1, ...window.CONTENT.look };
+const LOOK = { sheet: "#dfe3e1", yellow: "#f6ff00", green: "#00ff55", textGlitch: 200, borderGlitch: 1, ...window.CONTENT.look };
 { const root = document.documentElement.style; root.setProperty("--white", LOOK.sheet); root.setProperty("--g1", LOOK.yellow); root.setProperty("--g2", LOOK.green); }
 const NAMES = { alpha: "Alpha rule", eegnet: "EEGNet", ubm_lr: "Universal Brain", bands_lr: "Band powers", clench: "Clench only", own: "Alpha rule" };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -98,16 +98,41 @@ document.addEventListener("scroll", () => { tip.hidden = true; }, { passive: tru
   el.style.setProperty("--whiten", clamp(+b.whiten || 0));
 }
 
-/* ---------- buttons: glitch on hover (style.css), pop and shards on press ---------- */
+/* ---------- buttons: glitch on hover, pop and shards on press ---------- */
+const between = (a, b) => a + Math.random() * (b - a), neon = () => Math.random() < .5 ? LOOK.yellow : LOOK.green;
 {
-  const HOT = "button,.btn,.own a";
-  // The glitch slices are copies of the button's own words, so refresh them as the pointer arrives.
-  const copy = e => { const el = e.target.closest?.(HOT); if (el) el.dataset.t = el.innerText.trim(); };
-  document.addEventListener("pointerover", copy); document.addEventListener("focusin", copy);
+  const HOT = "button,.btn,.own a", TEXT = ".btn,.quiet,.tabs button,.key,.own a", running = new Set();
+  /* Text glitch: 3 to 6 thin lines of the words jump sideways, each yellow or green at random. The lines
+     are copies of the words on the button's own current colour (see .cut in style.css). */
+  function glitch(host) {
+    if (still || running.has(host)) return;
+    const el = host.matches(".own a") ? host.querySelector("b") : host, lines = [];
+    const wanted = () => host.isConnected && !still && (host.matches(":hover") || host.matches(":focus-visible"));
+    const clear = () => lines.splice(0).forEach(l => l.remove());
+    let end = 0; running.add(host);
+    (function step() {
+      clear();
+      if (!wanted()) { running.delete(host); return; }
+      const now = performance.now();
+      if (!end) end = now + LOOK.textGlitch;
+      else if (now >= end) { end = 0; if (host.matches(":hover")) setTimeout(step, between(900, 1900)); else running.delete(host); return; }
+      const words = document.createRange(); words.selectNodeContents(el);
+      const t = words.getBoundingClientRect(), r = el.getBoundingClientRect(), top = t.top - r.top - el.clientTop;
+      const n = between(3, 7) | 0, band = t.height / n, copy = el.innerText.trim();
+      for (let i = 0; i < n; i++) {
+        const l = document.createElement("i"), thick = Math.min(band * .85, between(2, 5)), y = top + i * band + Math.random() * (band - thick);
+        l.className = "cut"; l.dataset.t = copy; l.setAttribute("aria-hidden", "true");
+        l.style.cssText = `color:${neon()};clip-path:inset(${y}px 0 ${el.clientHeight - y - thick}px 0);transform:translateX(${(Math.random() < .5 ? -1 : 1) * between(3, 12)}px)`;
+        lines.push(l);
+      }
+      el.append(...lines);
+      setTimeout(step, Math.min(between(40, 65), Math.max(0, end - now)));
+    })();
+  }
+  document.addEventListener("pointerover", e => { const el = e.pointerType !== "touch" && e.target.closest?.(TEXT); if (el) glitch(el); });
+  document.addEventListener("focusin", e => { if (e.target.matches?.(TEXT) && e.target.matches(":focus-visible")) glitch(e.target); });
   document.addEventListener("click", e => {
-    const el = e.target.closest(HOT); if (!el) return;
-    copy(e);
-    if (still) return;
+    const el = e.target.closest(HOT); if (!el || still) return;
     el.animate([{ scale: .88 }, { scale: 1.13, offset: .35 }, { scale: .96, offset: .65 }, { scale: 1 }], { duration: 420, easing: "ease-out" });
     const r = el.getBoundingClientRect(), x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
     for (let i = 0; i < 12; i++) {
@@ -117,6 +142,82 @@ document.addEventListener("scroll", () => { tip.hidden = true; }, { passive: tru
       s.animate([{ transform: "translate(-50%,-50%) scale(1.3)" }, { transform: `translate(${Math.cos(a) * far}px,${Math.sin(a) * far}px) rotate(${Math.random() * 200 - 100}deg) scale(0)` }], { duration: 480 + Math.random() * 260, easing: "cubic-bezier(.12,.7,.3,1)" }).onfinish = () => s.remove();
     }
   }, true);
+}
+
+/* ---------- afterimages behind the mouse, set in content.js ---------- */
+const TRAIL = { on: true, life: 500, overlap: .5, opacity: 1, colors: ["#00e0c6", "#1f6bff", "#9a2bff", "#ff8a00", "#ff1430"], distance: 8000, rest: 150, danger: 1000, ...window.CONTENT.cursorTrail };
+const ghosts = [], heat = { now: 0, red: false };   // heat runs from 0 (first colour) to 1 (last colour)
+if (TRAIL.on && TRAIL.life > 0) {
+  const cv = document.createElement("canvas"), g = cv.getContext("2d");
+  cv.id = "trail"; cv.setAttribute("aria-hidden", "true"); document.body.append(cv);
+  // the two pointer shapes the page uses, drawn with the tip at 0,0
+  const ARROW = new Path2D("M0 0V16.6L3.9 12.9L6.5 19L9.2 17.9L6.6 11.9H12Z");
+  const HAND = new Path2D("M-1.6 1.6a1.6 1.6 0 0 1 3.2 0V8.2a1.5 1.5 0 0 1 2.9 .4a1.5 1.5 0 0 1 2.8 .6a1.4 1.4 0 0 1 2.7 .8V15c0 4-2 6.6-5.6 6.6H3.2c-2 0-3.2-.9-4.2-2.6L-5.3 13.2C-6.1 11.8-4.3 10.6-3.2 11.8L-1.6 13.6Z");
+  /* Distance between copies: the pointer's own length in the direction of travel, less the covered share. */
+  const measure = path => {
+    const test = document.createElement("canvas").getContext("2d"), dots = [];
+    for (let y = .25; y < 23; y += .5) for (let x = -7; x < 13; x += .5) if (test.isPointInPath(path, x, y)) dots.push([x, y]);
+    return Array.from({ length: 32 }, (_, i) => {
+      const a = i / 32 * 6.2832, along = dots.map(([x, y]) => x * Math.cos(a) + y * Math.sin(a));
+      return Math.max(2, (Math.max(...along) - Math.min(...along)) * (1 - clamp(TRAIL.overlap, 0, .9)));
+    });
+  };
+  const steps = new Map([[ARROW, measure(ARROW)], [HAND, measure(HAND)]]);
+  const stops = TRAIL.colors.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+  const blend = k => { const p = clamp(k) * (stops.length - 1), i = Math.min(p | 0, stops.length - 2), f = p - i; return stops.length < 2 ? TRAIL.colors[0] : `rgb(${stops[i].map((v, c) => Math.round(v + (stops[i + 1][c] - v) * f))})`; };
+  // Each shape is drawn once per colour step and then only copied, so a long trail stays cheap.
+  const SHADES = 96, PAD = 9, sprites = new Map();
+  const sprite = (path, shade) => {
+    const d = devicePixelRatio || 1, key = `${path === HAND}|${shade}|${d}`; let c = sprites.get(key);
+    if (!c) {
+      c = document.createElement("canvas"); c.width = 26 * d; c.height = 36 * d; const p = c.getContext("2d");
+      p.scale(d, d); p.translate(PAD, PAD); p.fillStyle = blend(shade / SHADES); p.fill(path); p.lineWidth = 1; p.lineJoin = "round"; p.strokeStyle = "#111416"; p.stroke(path); sprites.set(key, c);
+    }
+    return c;
+  };
+  const veil = document.createElement("div"); veil.id = "danger"; veil.setAttribute("aria-hidden", "true"); document.body.append(veil);
+  /* The last colour is reached: one soft red wash over the page (it never blinks), then back to the start. */
+  function overheat() {
+    const reset = () => { heat.now = 0; heat.red = false; };
+    if (!(TRAIL.danger > 0)) return reset();
+    heat.red = true;
+    const fade = Math.min(.4, 180 / TRAIL.danger);
+    veil.animate([{ opacity: 0 }, { opacity: 1, offset: fade }, { opacity: 1, offset: 1 - fade }, { opacity: 0 }], { duration: TRAIL.danger }).onfinish = reset;
+  }
+  let last = null, over = null, shape = ARROW, frame = 0, moved = 0;
+  const fit = () => { const d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0); };
+  fit(); addEventListener("resize", fit);
+  addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || still) { last = null; return; }
+    const now = performance.now(), x = e.clientX, y = e.clientY;
+    if (now - moved > TRAIL.rest && !heat.red) heat.now = 0;   // the mouse had stopped: back to the first colour
+    moved = now;
+    if (e.target !== over) { over = e.target; shape = getComputedStyle(over).cursor === "pointer" ? HAND : ARROW; }
+    if (!last) { last = { x, y, t: now }; return; }
+    // Fill the gap since the last event evenly in space and time, so afterimages also leave one by one.
+    const far = Math.hypot(x - last.x, y - last.y), turn = Math.atan2(y - last.y, x - last.x);
+    const gap = steps.get(shape)[Math.round((turn / 6.2832 + 1) * 32) % 32], n = Math.floor(far / gap); if (!n) return;
+    const from = Math.max(last.t, now - 40), sx = last.x, sy = last.y;
+    for (let i = 1; i <= n; i++) {
+      const k = i * gap / far;
+      last = { x: sx + (x - sx) * k, y: sy + (y - sy) * k, t: from + (now - from) * i / n };
+      if (!heat.red) heat.now = Math.min(1, heat.now + gap / Math.max(1, TRAIL.distance));
+      ghosts.push({ ...last, shape, shade: Math.round(heat.now * SHADES) });
+    }
+    if (heat.now >= 1 && !heat.red) overheat();
+    if (!frame) frame = requestAnimationFrame(draw);
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { last = null; });
+  function draw() {
+    const now = performance.now(); g.globalAlpha = 1; g.clearRect(0, 0, innerWidth, innerHeight);
+    while (ghosts.length && (still || now - ghosts[0].t >= TRAIL.life)) ghosts.shift();   // oldest leaves first
+    for (const o of ghosts) {
+      const rest = 1 - (now - o.t) / TRAIL.life;
+      g.globalAlpha = TRAIL.opacity * clamp(rest / .35);
+      g.drawImage(sprite(o.shape, o.shade), o.x - PAD, o.y - PAD, 26, 36);
+    }
+    frame = ghosts.length ? requestAnimationFrame(draw) : 0;
+  }
 }
 
 /* ---------- simulated EEG, a plain function of time ---------- */
@@ -339,6 +440,57 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
   document.fonts?.ready.then(() => { route(); dirty(); });
 }
 
+/* ---------- fireworks over the whole screen, for contributors with fireworks: true ---------- */
+const fireworks = (() => {
+  const HUES = [350, 28, 50, 135, 188, 222, 275, 318];
+  let cv = null, g, w, h, last, clock, dim, queue = [], rockets = [], sparks = [];
+  const fit = () => { const r = Math.min(devicePixelRatio || 1, 1.5); w = innerWidth; h = innerHeight; cv.width = w * r; cv.height = h * r; g.setTransform(r, 0, 0, r, 0, 0); };
+  const stop = () => { removeEventListener("resize", fit); cv.remove(); cv = null; queue = []; rockets = []; sparks = []; };
+  function burst(r) {
+    const n = 80, power = between(.75, 1.15) * clamp(Math.min(w, h) / 800, .5, 1.3) * 520, ring = Math.random() < .3, second = Math.random() < .5 ? r.hue : HUES[Math.random() * 8 | 0];
+    for (let i = 0; i < n; i++) {
+      const a = i / n * 6.283 + Math.random() * .08, v = power * (ring ? (i % 4 ? 1 : .45) : Math.sqrt(between(.04, 1)));
+      sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, age: 0, life: between(1, 1.8), hue: i % 2 ? r.hue : second, size: between(1.6, 3) });
+    }
+  }
+  function line(x, y, dx, dy, width, color) { g.lineWidth = width; g.strokeStyle = color; g.beginPath(); g.moveTo(x, y); g.lineTo(x - dx, y - dy); g.stroke(); }
+  function frame(now) {
+    if (!cv) return;
+    if (still) return stop();   // "Pause motion" ends the show
+    const dt = Math.min(.04, Math.max(0, (now - last) / 1000)); last = now; clock += dt;
+    queue = queue.filter(r => r.at > clock || !rockets.push(r));
+    const busy = queue.length || rockets.length;
+    dim = clamp(dim + (busy ? dt * 2 : -dt * .5), 0, .6);   // the page darkens a little so the colours stand out
+    g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, w, h); g.fillStyle = `rgba(6,10,24,${dim})`; g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = "lighter"; g.lineCap = "round";
+    rockets = rockets.filter(r => {
+      r.t += dt / r.rise; const k = 1 - (1 - Math.min(1, r.t)) ** 2, y = h + (r.top * h - h) * k;
+      line(r.fx * w, y, 0, -46 * (1.1 - k), 3, `hsl(${r.hue} 100% 80%)`);
+      if (r.t < 1) return true;
+      burst({ x: r.fx * w, y, hue: r.hue }); return false;
+    });
+    sparks = sparks.filter(p => {
+      p.age += dt; if (p.age >= p.life) return false;
+      const drag = Math.exp(-2.1 * dt); p.vx *= drag; p.vy = p.vy * drag + 130 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      const left = 1 - p.age / p.life, a = Math.min(1, left * 1.8) * (left < .4 ? between(.35, 1) : 1), dx = p.vx * .07, dy = p.vy * .07;
+      line(p.x, p.y, dx, dy, p.size * 3.2, `hsl(${p.hue} 100% 55% / ${a * .22})`);
+      line(p.x, p.y, dx, dy, p.size, `hsl(${p.hue} 100% ${55 + 35 * left}% / ${a})`);
+      return true;
+    });
+    if (!busy && !sparks.length && dim <= 0) return stop();
+    requestAnimationFrame(frame);
+  }
+  return () => {
+    if (still || queue.length > 16) return;   // many quick clicks do not pile up
+    if (!cv) {
+      cv = document.createElement("canvas"); cv.id = "fireworks"; cv.setAttribute("aria-hidden", "true"); document.body.append(cv);
+      g = cv.getContext("2d"); fit(); addEventListener("resize", fit); clock = dim = 0; last = performance.now(); requestAnimationFrame(frame);
+    }
+    const n = 14, shift = Math.random() * n | 0;   // one rocket per slice of the width, in mixed order
+    for (let i = 0; i < n; i++) queue.push({ at: clock + i * .19 + Math.random() * .1, t: 0, rise: between(.55, .85), fx: ((i * 5 + shift) % n + between(.2, .8)) / n, top: between(.1, .55), hue: HUES[(i * 3 + shift) % 8] });
+  };
+})();
+
 /* ---------- links, related work, citation ---------- */
 {
   const { links, related } = window.CONTENT;
@@ -363,14 +515,22 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
     for (let r = 0; r < 8; r++) { let l = ""; for (let x = -4; x <= 154; x += 3) { const env = Math.exp(-(((x - 75 - 24 * Math.sin(seed + r * .5)) / 34) ** 2)); l += `${l ? "L" : "M"}${x} ${(40 + r * 14 - 30 * env * Math.abs(Math.sin(x * (.06 + seed % 7 * .014) + r * 1.1 + seed))).toFixed(1)}`; } d += `<path d="${l}V160H-4z" fill="${bg}" stroke="#111416" stroke-width="2.5"/>`; }
     return `<svg class="face" viewBox="0 0 150 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h150v150H0z" fill="${bg}"/>${d}</svg>`;
   };
+  const badge = p => p.badge === "diamond" ? '<svg class="badge" viewBox="0 0 32 28" aria-hidden="true"><path d="M8 2H24L30 10 16 26 2 10Z" fill="#7fe9f5"/><path d="M8 2 11 10H2ZM24 2 21 10H30Z" fill="#19c8d8"/><path d="M11 10H21L16 26Z" fill="#fff"/><path d="M8 2H24L30 10 16 26 2 10ZM2 10H30M8 2 11 10 16 2 21 10 24 2M11 10 16 26 21 10" fill="none" stroke="#111416" stroke-width="1.6" stroke-linejoin="round"/></svg>' : "";
+  // Twinkling stars for sparkle: true. `rim` white ones sit on the border, `dust` small coloured ones lie behind the content.
+  const glitter = (rim, dust) => {
+    const star = (cls, x, y, size, color) => `<svg class="spark ${cls}" viewBox="-1 -1 22 22" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${size.toFixed(1)}px;color:${color};animation-duration:${between(1.4, 3).toFixed(2)}s;animation-delay:-${between(0, 3).toFixed(2)}s"><path d="M10 0Q11 9 20 10 11 11 10 20 9 11 0 10 9 9 10 0Z"/></svg>`;
+    let s = "";
+    for (let i = 0; i < rim; i++) { const at = (i + Math.random() * .7) / rim * 4, k = at % 1 * 90 + 2; s += star("rim", ...[[k, 0], [100, k * .85], [k, 100], [0, k]][at | 0], between(11, 20), "#fff"); }
+    for (let i = 0; i < dust; i++) s += star("dust", between(3, 97), between(5, 95), between(5, 12), `hsl(${Math.random() * 360 | 0} 95% 58%)`);
+    return `<span class="glitter" aria-hidden="true">${s}</span>`;
+  };
   const todo = '<p class="todo">To be added</p>', mail = u => /^[^/:]+@[^/]+$/.test(u) ? "mailto:" + u : u;
   const value = v => {
     if (Array.isArray(v)) { v = v.filter(Boolean); return v.length ? `<ul>${v.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : todo; }
     if (v && typeof v === "object") { v = Object.entries(v).filter(([, u]) => u && safe(mail(u))); return v.length ? `<p class="row">${v.map(([n, u]) => `<a href="${safe(mail(u))}" ${out}>${esc(n)}</a>`).join("")}</p>` : todo; }
     return v ? `<p>${esc(v)}</p>` : todo;
   };
-  $("#people").innerHTML = team.map((p, i) => `<button class="avatar" data-p="${i}" data-tip="${esc(p.name)}" aria-label="${esc(p.name)}" aria-expanded="false" aria-controls="person">${face(p, i)}</button>`).join("");
-  $("#authors").innerHTML = team.map((p, i) => `<button class="plain" data-p="${i}">${esc(p.name)}</button>`).join(", ");
+  $("#people").innerHTML = team.map((p, i) => `<button class="avatar${p.sparkle ? " shiny" : ""}" data-p="${i}" data-tip="${esc(p.name)}" aria-label="${esc(p.name)}" aria-expanded="false" aria-controls="person">${face(p, i)}${badge(p)}${p.rank && safe(p.rank) ? `<img class="rank" src="${safe(p.rank)}" alt="">` : ""}${p.sparkle ? glitter(8, 0) : ""}</button>`).join("");
   let openOne = -1;
   function show(i) {
     openOne = i;
@@ -380,18 +540,19 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
     const p = team[i];
     const border = [...$("#person").querySelectorAll(":scope > .edge")];
     $("#person").innerHTML = `<div class="who"><h3>${esc(p.name)}</h3><p>${esc(p.role) || "Role to be added"}</p></div><div class="about">${Object.entries(p.details || {}).map(([h, v]) => `<section><h4>${esc(h)}</h4>${value(v)}</section>`).join("")}</div>`;
+    $("#person").classList.toggle("shiny", !!p.sparkle);
+    if (p.sparkle) $("#person").insertAdjacentHTML("beforeend", glitter(18, 34));
     $("#person").prepend(...border);
     if (!still) $("#person").animate([{ opacity: 0, transform: "translateX(-14px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.22,.8,.3,1)" });
   }
   document.addEventListener("click", e => {
     const el = e.target.closest("[data-p]"); if (!el) return;
-    const i = +el.dataset.p, fromTop = el.classList.contains("plain");
-    show(!fromTop && i === openOne ? -1 : i);
-    if (fromTop) $("#team").scrollIntoView();
+    if (team[el.dataset.p].fireworks) fireworks();
+    show(+el.dataset.p === openOne ? -1 : +el.dataset.p);
   });
 }
 
-/* ---------- boxes: a drawn border that glitches now and then ---------- */
+/* ---------- boxes: drawn borders; the outer ones glitch now and then ---------- */
 const boxes = new Map(), boxesInView = new Set();
 {
   const NS = "http://www.w3.org/2000/svg";
@@ -399,38 +560,47 @@ const boxes = new Map(), boxesInView = new Set();
   const size = new ResizeObserver(list => list.forEach(({ target: el }) => {
     const b = boxes.get(el), w = el.offsetWidth, h = el.offsetHeight, c = b.sheet ? (innerWidth <= 560 ? 24 : 44) : 22; if (!w || !h) return;
     const d = b.sheet ? `M0 0H${w - c}L${w} ${c}V${h}H${c}L0 ${h - c}Z` : `M0 0H${w}V${h - c}L${w - c} ${h}H0Z`;
-    [b.fill, b.line, ...b.ghosts].forEach(p => p.setAttribute("d", d)); b.length = b.line.getTotalLength();
+    b.fill.setAttribute("d", d); b.line.setAttribute("d", d); Object.assign(b, { w, h, corner: c });
   }));
   const view = new IntersectionObserver(list => list.forEach(e => boxesInView[e.isIntersecting ? "add" : "delete"](e.target)));
   document.querySelectorAll(".hero,.band:not(footer),.slab,.stage,figure,#person").forEach(el => {
-    const back = make("back", 1), front = make("front", 3), [line, ...ghosts] = front.children;
-    ghosts.forEach((g, i) => { g.style.stroke = [LOOK.yellow, LOOK.green][i]; });
-    boxes.set(el, { fill: back.firstChild, line, ghosts, sheet: el.matches(".hero,.band"), busy: false });
+    const back = make("back", 1), front = make("front", 1), sheet = el.matches(".hero,.band");
+    const bars = sheet ? Array.from({ length: 6 }, () => front.appendChild(document.createElementNS(NS, "rect"))) : [];
+    boxes.set(el, { fill: back.firstChild, line: front.firstChild, bars, sheet, busy: false });
     el.prepend(back, front); el.classList.add("framed"); size.observe(el); view.observe(el);
   });
 }
-/* One burst: for a third of a second, pieces of the border on screen break off and jump. */
+/* One burst on an outer border: 3 to 6 thin neon lines, always horizontal, on one stretch of one side.
+   Corners are kept clear, and only the part of the border that is on screen is used. */
 function crackle(el) {
-  const b = boxes.get(el); if (!b || b.busy || !b.length || still) return;
-  b.busy = true; let n = 0;
-  const box = el.getBoundingClientRect();
-  const spot = () => { for (let i = 0; i < 24; i++) { const at = Math.random() * b.length, p = b.line.getPointAtLength(at); if (box.top + p.y > 70 && box.top + p.y < innerHeight - 20) return at; } return -1; };
-  const near = spot();
+  const b = boxes.get(el); if (!b || !b.sheet || b.busy || !b.w || still) return;
+  const box = el.getBoundingClientRect(), clear = b.corner + 34, ceiling = $(".nav").getBoundingClientRect().bottom + 14, floor = innerHeight - 14;
+  const y0 = Math.max(clear, ceiling - box.top), y1 = Math.min(b.h - clear, floor - box.top), sides = [];
+  if (y1 - y0 > 150) sides.push(["x", 0, y1 - y0], ["x", b.w, y1 - y0]);
+  if (b.w > 2 * clear + 120) for (const y of [0, b.h]) if (box.top + y > ceiling && box.top + y < floor) sides.push(["y", y, b.w - 2 * clear]);
+  if (!sides.length) return;
+  let pick = Math.random() * sides.reduce((a, s) => a + s[2], 0), side = sides.find(s => (pick -= s[2]) < 0) || sides[0];
+  const [axis, edge] = side, span = axis === "x" ? between(50, 130) : Math.min(b.w - 2 * clear, between(160, 340));
+  const start = axis === "x" ? between(y0, y1 - span) : between(clear, b.w - clear - span);
+  let left = between(6, 11) | 0; b.busy = true;
   (function step() {
-    if (n++ > 6 || near < 0 || still) { b.line.style.strokeDasharray = ""; b.ghosts.forEach(g => { g.style.opacity = 0; }); b.busy = false; return; }
-    const from = Math.max(0, near + (Math.random() - .5) * 160), len = 50 + Math.random() * 170;
-    b.line.style.strokeDasharray = `${from} ${len} ${b.length}`;
-    b.ghosts.forEach((g, i) => {
-      const a = from + (Math.random() - .3) * len * .6, side = i ? 1 : -1;
-      g.style.strokeDasharray = `0 ${Math.max(0, a)} ${len * (.5 + Math.random() * .6)} ${b.length}`;
-      g.style.transform = `translate(${side * (2 + Math.random() * 8)}px,${side * (1 + Math.random() * 5)}px)`; g.style.opacity = 1;
-    });
-    setTimeout(step, 55);
+    b.bars.forEach(r => { r.style.opacity = 0; });
+    if (!left-- || still) { b.busy = false; return; }
+    const n = between(3, 7) | 0;
+    for (let i = 0; i < n; i++) {
+      const r = b.bars[i], tall = between(2, 4.5), wide = axis === "x" ? between(14, 62) : between(.15, .5) * span;
+      const inside = Math.min(wide * between(.3, .7), b.corner < 44 ? 11 : 40);   // never reaches the text
+      const x = axis === "x" ? (edge ? edge - inside : inside - wide) : start + Math.random() * (span - wide);
+      const y = axis === "x" ? start + (i + Math.random() * .7) * span / n : edge + between(-10, 8);
+      for (const [k, v] of Object.entries({ x, y, width: wide, height: tall })) r.setAttribute(k, v.toFixed(1));
+      r.style.color = neon(); r.style.opacity = 1;
+    }
+    setTimeout(step, between(45, 80));
   })();
 }
 if (LOOK.borderGlitch > 0) (function again() {
   setTimeout(() => {
-    const list = [...boxesInView].filter(el => !el.closest(".rv"));
+    const list = [...boxesInView].filter(el => boxes.get(el).sheet && !el.closest(".rv"));
     if (list.length && !document.hidden) crackle(list[Math.random() * list.length | 0]);
     again();
   }, (450 + Math.random() * 1300) / LOOK.borderGlitch);
