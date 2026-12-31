@@ -174,16 +174,16 @@ Universal Brain as Key 1 (eyes closed), then the live jaw-clench detector as Key
 | EEGNet, then clench | 335 | 107 |
 | UBM, then clench | 340 | 104 |
 
-- **Two keys work:** they remove 45 % to 92 % of the unintended commands a clench detector alone issues with the eyes open.
+- **Two keys work, but unevenly** (eyes open): the clench removes 75 % of the unintended commands UBM alone would issue after calibration (EEGNet 75 %, raw alpha 90 %; without calibration 57 %, 49 %, 81 %). The other way round, UBM removes only 45 % to 50 % of the clench detector's own unintended commands and EEGNet 35 % to 44 %; raw alpha removes 82 % to 92 %.
 - **UBM is the better Key 1 where raw alpha is weak** (home recordings, unseen people), level with it after calibration in lab recordings, and worse when moved to a new dataset.
 - **UBM against EEGNet:** higher mean AUROC in all four tests (+0.02 to +0.07), but none of the differences survives correction for multiple tests (smallest Holm p = 0.12), and with both keys the two are level. On our own first five sessions (P00 to P04, four people) EEGNet was level or ahead, so the ordering is not settled.
-- **UBM carries out more commands than raw alpha but issues more unintended ones**, mostly during head turns. The public data have no motion-sensor signals, so the motion veto could not be applied.
+- **UBM carries out more commands than raw alpha but issues more unintended ones**, mostly during head turns. The cause is mainly the clench detector, which misfires when the head turns (6.7 against 0.4 per minute at rest); the calibrated UBM proposes equally often at rest and while turning (5.8 per minute), so it stops too few of those misfires. The public data have no motion-sensor signals, so the motion veto could not be applied.
 - **The clench detector is all or nothing per person:** at least 90 % of clenches found for 17 of 26 people, at most 20 % for 7. Resting noise at the ear electrodes predicts which.
 - Not enough to replace the live Key 1 yet. Next: our own recordings, see [VOLUNTEER_RECORDING_GUIDE.md](VOLUNTEER_RECORDING_GUIDE.md).
 
 ### 4.5 Is UBM better than EEGNet? Where it stands (30 Dec)
 
-**Short answer:** UBM leads EEGNet only where there is no data from the wearer, and that lead is not statistically secured (clear on public data, a near tie on our headband). Once the wearer has been recorded, EEGNet is better than UBM. On our headband raw alpha beats both in every session.
+**Short answer:** on public data UBM is ahead of EEGNet in all four tests, with and without data from the wearer, but no lead is statistically secured. Our own recordings are the exception: once trained on the wearer, EEGNet is better there; without wearer data the two are a near tie. On our headband raw alpha beats both in every session.
 
 Public data (section 4.4), UBM against EEGNet, 2 s windows:
 
@@ -230,10 +230,10 @@ Our own recordings, trained on the wearer (the project's comparison, five folds 
 - **Trained on the wearer:** EEGNet is more accurate than UBM in 4 of 5 sessions and UBM asks more false questions in 4 of 5 (equal on P00). On P04, whose ear contact was poor for the first minutes, UBM was close to chance (0.55) while EEGNet kept 0.75.
 - **Raw alpha:** highest AUROC in all five sessions without any training, and as accurate as EEGNet when trained on the wearer (0.88 against 0.85).
 - **Raw alpha is not a like-for-like competitor.** It is a hand-written rule built on the known effect of eye closure; only its threshold comes from data. It never sees the answers it is scored on, so the result is valid, but the task was chosen because alpha marks it. Its first place means closed-eye detection does not need a learned decoder, not that UBM or EEGNet are weaker in general. Only UBM against EEGNet compares two methods that learn from the same examples. For imagined movement (section 4.1) there is no such rule.
-- **Reading that fits both:** UBM helps most when there is no data from the wearer, and EEGNet passes it once trained on the wearer's own session. Five sessions from four people (P00 and P01 are the same person) are too few to confirm this. Why this may be so is argued in the paper's discussion (marked there as interpretation).
+- **Open question:** why our recordings go the other way when trained on the wearer. The public tests that train on the wearer (+0.02 new session, +0.04 calibrated) favour UBM. The two are not directly comparable: ours train and test within one session, include talking and chewing in training, and score balanced accuracy after the gates, not AUROC. Five sessions from four people (P00 and P01 are the same person) are too few to tell whether the headband, the people or the protocol is the cause.
 - **Caveats on our own sessions:** all of this is produced by [benchmark/volunteer_pilot.py](benchmark/volunteer_pilot.py), which maps the volunteer cue names onto the comparison's inside the script; short cues cannot trigger a question; the gates ran on default thresholds for P02, P03 and P04; "rest" includes the pauses after commands; each network was trained once. P00's EEGNet row was 0.82 and 0.59 in an earlier run with other settings (`run.cmd ubm`), so differences of that size in one session mean nothing.
 - **Caveats on the public run:** EEGNet used the pipeline's recipe untuned and each network was trained once; in the dataset A tests its threshold comes from one held-out fold, not five (AUROC is unaffected).
-- **What the paper claims:** UBM leads EEGNet only where no data from the wearer exist, by a margin not yet secured; EEGNet is the better of the two once the wearer has been recorded; neither replaces raw alpha on our headband. More volunteers, on more than one day each, are what would settle it.
+- **What the paper claims:** UBM is ahead of EEGNet throughout the public data, by a margin not yet secured; our own recordings are the exception once EEGNet is trained on the wearer; neither replaces raw alpha on our headband. More volunteers, on more than one day each, are what would settle it.
 
 ### 4.6 Volunteer recordings so far (short session, 28 and 29 Dec)
 

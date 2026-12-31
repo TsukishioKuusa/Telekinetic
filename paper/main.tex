@@ -47,10 +47,11 @@ session of a known person (AUROC \AucASesUbm{} vs.\ \AucASesAlpha) and on a pers
 \DelayASubUbm~s vs.\ \DelayASubAlpha~s on average). On the second dataset it matches raw alpha after a
 per-person calibration (\AucBCalUbm{} vs.\ \AucBCalAlpha) and is worse when trained on the first
 dataset only (\AucAToBUbm{} vs.\ \AucAToBAlpha). Against EEGNet, \ubm{} has the higher mean AUROC
-in all four designs (by \DiffASesEegnet{} to \DiffAToBEegnet), but no difference survives correction
-for multiple tests, and in two-key operation the two are level. Requiring both keys removes \OpenCutBCalAlpha\,\%
-(raw alpha) and \OpenCutBCalUbm\,\% (\ubm) of the unintended commands that the clench detector
-alone issues while the eyes are open. With calibration, \ubm{} followed by a clench carries out
+in all four designs, with and without data from the wearer (by \DiffASesEegnet{} to \DiffAToBEegnet), but no difference survives correction
+for multiple tests, and in two-key operation the two are level. With calibration and the eyes open, adding the clench removes \OwnCutBCalUbm\,\% of the unintended
+commands that \ubm{} alone would issue (raw alpha: \OwnCutBCalAlpha\,\%), and adding \ubm{} removes
+\OpenCutBCalUbm\,\% of those the clench detector alone would issue (raw alpha:
+\OpenCutBCalAlpha\,\%). With calibration, \ubm{} followed by a clench carries out
 \HitPctBCalUbm\,\% of the cued commands against \HitPctBCalAlpha\,\% for the baseline, but issues
 more unintended commands, mostly during head turns, which the available recordings cannot gate
 because they contain no motion data. The jaw-clench detector finds \ClenchHigh{} of \ClenchN{}
@@ -59,9 +60,9 @@ In a pilot of \PilotSessions{} sessions from \PilotPeople{} people with our own 
 accurate than \ubm{} in \PilotOwnEegnetAhead{} sessions and asked fewer false questions in
 \PilotOwnUbmMoreFalse; with decoders trained on public data only the two were close (AUROC
 \PilotAucUbm{} for \ubm, \PilotAucEegnet{} for EEGNet) and raw alpha was best in every session
-(\PilotAucAlpha). We conclude that \ubm{} leads EEGNet only where no data from the wearer are
-available, by a margin that is not yet statistically secured, that EEGNet is the better choice once
-the wearer has been recorded, and that neither replaces raw alpha on our headband; raw alpha is a
+(\PilotAucAlpha). We conclude that \ubm{} is ahead of EEGNet throughout the public data, by a
+margin that is not statistically secured, that our own recordings are the exception once EEGNet is
+trained on the wearer, and that neither replaces raw alpha on our headband; raw alpha is a
 hand-written rule for this one task, so that last result does not rank the decoders in general.
 \end{abstract}
 
@@ -425,9 +426,11 @@ clench detector alone issues \OpenCountBCalKTwo{} unintended commands. Requiring
 commands in \OpenMinutesAToB{} minutes fall to \OpenCountAToBAlpha{} (raw alpha),
 \OpenCountAToBEegnet{} (EEGNet) and \OpenCountAToBUbm{} (\ubm). A
 two-key command can only occur at a clench onset, so the count cannot rise; the size of the
-reduction is the result. Key~1 alone issues between \FaOpenAToBAlphaOnly{} and
-\FaOpenBCalUbmOnly{} commands per eyes-open minute, depending on decoder and design, so neither
-key is usable alone.
+reduction is the result. Seen from the other side, Key~1 alone issues \OwnCountBCalAlpha{} (raw alpha),
+\OwnCountBCalEegnet{} (EEGNet) and \OwnCountBCalUbm{} (\ubm) unintended commands in the calibrated
+design, of which the clench removes \OwnCutBCalAlpha, \OwnCutBCalEegnet{} and
+\OwnCutBCalUbm\,\%; without calibration it removes \OwnCutAToBAlpha, \OwnCutAToBEegnet{} and
+\OwnCutAToBUbm\,\%. Neither key is usable alone.
 
 \textit{Commands carried out.} The clench detector bounds the result: it finds \HitsBCalKTwo{} of the
 \CuesBCal{} cued clenches. With calibration, \ubm{} followed by a clench carries out \HitsBCalUbm{}
@@ -502,9 +505,11 @@ veto.
 \section{DISCUSSION}
 
 \subsection{What the data support}
-\textit{Two keys are worth their cost.} On \BPeople{} people the second key removes between
-\OpenCutBCalUbm{} and \OpenCutAToBAlpha\,\% of the unintended commands a clench detector alone would
-issue with the eyes open, in both designs, for the baseline and for \ubm.
+\textit{Two keys are worth their cost.} Each key removes part of the other's mistakes. With the eyes open, the clench removes
+\OwnCutAToBEegnet{} to \OwnCutBCalAlpha\,\% of the unintended commands of Key~1 alone. Key~1 removes
+\OpenCutBCalAlpha{} to \OpenCutAToBAlpha\,\% of those of the clench detector alone when it is raw
+alpha, but only \OpenCutBCalUbm{} to \OpenCutAToBUbm\,\% when it is \ubm{} and \OpenCutAToBEegnet{} to
+\OpenCutBCalEegnet\,\% when it is EEGNet.
 
 \emph{\ubm{} is the better Key~1 where raw alpha is weak.} Dataset A was recorded mostly at home
 without supervision, and raw alpha fails for several people. There \ubm{} raises the AUROC by
@@ -512,21 +517,26 @@ without supervision, and raw alpha fails for several people. There \ubm{} raises
 eye closure seconds earlier. Of the dataset A comparisons, only the one with raw alpha on a new person remains
 significant after correction for twelve tests.
 
-\emph{\ubm{} leads EEGNet only where no data from the wearer exist, and the lead is not secured.}
+\emph{On public data \ubm{} is ahead of EEGNet with and without data from the wearer, but the lead is
+not secured.}
 Without any training of its encoder, \ubm{} has the higher mean AUROC than the end-to-end EEGNet in
 all four public designs and at all three window lengths, by \DiffASesEegnet{} to \DiffAToBEegnet.
-The lead is largest where the test person or dataset was not in the training data, but none of the
+This includes the two designs trained on the wearer: \DiffASesEegnet{} on a new session and
+\DiffBCalEegnet{} after calibration. The lead is larger where the test person or dataset was not in
+the training data (\DiffASubEegnet{} and \DiffAToBEegnet). None of the
 four differences survives correction, and in two-key operation on dataset B the two perform alike.
 The pilot agrees in direction only in part: without data from the wearer \ubm{} has the slightly
 higher mean AUROC, is ahead in \PilotUbmAboveEegnet{} of \PilotSessions{} sessions, and with the
 second key carries out more commands with fewer unintended ones, yet it is the weaker of the two
-against quiet rest. No-data operation is thus the one setting in which the evidence leans towards
-\ubm, and it needs more participants to confirm.
+against quiet rest.
 
-\textit{Once the wearer has been recorded, EEGNet is better than \ubm{} on our headband.} Trained
+\textit{Our own recordings are the exception once the wearer has been recorded.} Trained
 on the wearer's own session, EEGNet was more accurate in \PilotOwnEegnetAhead{} of
-\PilotSessions{} pilot sessions and asked fewer false questions in \PilotOwnUbmMoreFalse. A frozen encoder with
-a linear head gains less from a short session than a small network trained on it. Alpha power with
+\PilotSessions{} pilot sessions and asked fewer false questions in \PilotOwnUbmMoreFalse, the reverse of
+the public designs. The two results are not directly comparable: the pilot trains and tests within one session,
+includes talking, chewing and other activities in training, and scores balanced accuracy after the
+pipeline's gates, not AUROC. Whether the headband, the people or the protocol causes the reversal
+cannot be told from \PilotPeople{} people. Alpha power with
 a linear discriminant was as accurate as EEGNet, so the wearer's data did not make either trained
 decoder better than the alpha rhythm alone.
 
@@ -544,9 +554,14 @@ well as a one-number physiological rule did.
 band powers with the same logistic regression, and the loss on dataset B is shared with them. Much of
 what separates \ubm{} from the baseline is therefore the trained head, not the pretraining.
 
-\emph{\ubm{} responds to movement.} Its false proposals concentrate in the head-turn minutes
-(Fig.~\ref{fig:twokey}). Whether the motion veto of the live system removes this difference cannot
-be tested without motion data.
+\textit{Head turns cause most unintended commands, first of all through Key~2.} With the eyes open, the
+clench detector alone fires \TurnRateBCalKTwo\perm{} during head turns against \RestRateBCalKTwo{} at
+rest, so the commands of every system concentrate there (Fig.~\ref{fig:twokey}). The proposals of the
+calibrated \ubm{} do not: Key~1 alone issues \TurnRateBCalUbmOnly\perm{} during head turns and
+\RestRateBCalUbmOnly{} at rest, too many in both to stop the clench detector's errors. Without
+calibration \ubm{} does respond to movement (\TurnRateAToBUbmOnly{} against
+\RestRateAToBUbmOnly\perm). Whether the motion veto of the live system would remove these commands
+cannot be tested without motion data.
 
 \textit{Contact quality decides Key~2.} The clench detector is close to perfect or close to useless,
 and resting high-frequency power at the ear electrodes tells which.
@@ -577,16 +592,18 @@ shift between devices and datasets reaches the head unchanged: the scores keep t
 than their level, which is what the fall in sensitivity at an unchanged threshold in
 A$\rightarrow$B shows. EEGNet is small enough to be trained on one session, and its first layers
 are temporal filters and electrode weights fitted to that wearer and headband; trained with the
-wearer's talking and chewing as counter-examples, it learns to reject them. This fits its lead once
-wearer data exist and the loss of that lead when it is trained on other people only, where the
-pretraining of \ubm{} may supply the variety that thirteen training people do not.
+wearer's talking and chewing as counter-examples, it can learn to reject them. This fits its lead in
+the pilot when trained on the wearer, but not the public designs trained on the wearer, where \ubm{}
+stays ahead; those contain only rest, or rest and blinks, in training. Where EEGNet is trained on other
+people only, the pretraining of \ubm{} may supply the variety that thirteen training people do not.
 
 \textit{Two keys multiply only while they fail independently.} If the keys erred independently, the
 rate of unintended commands would be the clench detector's false-onset rate times the share of time
 Key~1 is positive. Key~1 is a slow rhythm at rest and Key~2 a fast muscle burst, so most
-disturbances reach one of them only, which is why the combination removes most unintended commands.
-A head turn disturbs both at once; there the product rule does not hold, and that is where the
-unintended commands of the trained decoders concentrate and where the motion veto is needed.
+disturbances reach one of them only, which is why each key removes part of the other's mistakes.
+Head turns break this: they set off the clench detector, and without calibration the trained
+decoders too, so that is where the unintended commands concentrate and where the motion veto is
+needed.
 
 \subsection{Limitations}
 \label{sec:limits}
@@ -625,15 +642,18 @@ On public Muse~2 data, a frozen Universal Brain encoder with a logistic-regressi
 eyes-closed detector than the raw-alpha threshold in unsupervised home recordings and for people it
 has not seen, equal to it after per-person calibration in laboratory recordings, and worse when
 moved to a new dataset without calibration. Against EEGNet, the decoder of the current pipeline, it
-has the higher mean AUROC in every public design, most clearly for people and data it was not
-trained on, but the differences are not significant after correction and the two perform alike in
-two-key operation. On our own headband EEGNet was the better decoder once trained on the wearer,
-the two were close without data from the wearer, and raw alpha, a hand-written rule for exactly this
+has the higher mean AUROC in every public design, including the two trained on the wearer's own
+data, and most clearly for people and data it was not trained on; but the differences are not significant after correction and the two perform alike in
+two-key operation. Our own recordings are the exception: there EEGNet was the better decoder once
+trained on the wearer, the two were close without data from the wearer, and raw alpha, a hand-written rule for exactly this
 task and not a learned decoder, was better than both. \ubm{} is
-therefore a candidate only for use without calibration, and that advantage remains to be confirmed.
+therefore a promising alternative to EEGNet, with or without calibration, whose advantage remains to
+be confirmed and did not appear on our headband with calibration.
 In two-key operation with calibration it carries out
 more of the intended commands than the raw-alpha baseline and issues more unintended ones, chiefly during
-head turns. The two-key rule itself removes most unintended commands for either decoder. The
+head turns. In that setting the clench removes \OwnCutBCalUbm\,\% of the unintended commands \ubm{} would
+issue alone, whereas \ubm{} removes only \OpenCutBCalUbm\,\% of those the clench detector would issue
+alone; raw alpha removes \OpenCutBCalAlpha\,\%. The
 evidence does not justify replacing the live Key~1 decoder. It does justify recording more of our
 own participants, on more than one day each, with motion sensors, a per-person calibration and an
 ear-electrode noise check, and repeating both analyses on those recordings.

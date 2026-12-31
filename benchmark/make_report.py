@@ -432,6 +432,9 @@ def main():
                 stat = mean_ci(values(block[mode], "false_per_min_by", act))
                 if stat:
                     summary.append(f"  - {mode} {act}: {fmt(stat, 3)}")
+                    where = {"MVO:rest_open": "Rest", "MVO:move_open": "Turn"}.get(act)
+                    if where:  # eyes open, head still or turning
+                        n.add(f"{where}Rate{tag[protocol]}{mode_tag[mode]}", stat[0])
         for a, b, name in (("alpha", "ubm_lr", "UbmVsAlpha"), ("key2_only", "ubm_lr", "UbmVsKTwo"),
                            ("key2_only", "alpha", "AlphaVsKTwo"), ("bands_lr", "ubm_lr", "UbmVsBands"),
                            ("eegnet", "ubm_lr", "UbmVsEegnet"), ("key2_only", "eegnet", "EegnetVsKTwo"),
@@ -454,6 +457,11 @@ def main():
             if mode != "key2_only":
                 alone = sum(r["false"].get(k, 0) for r in block["key2_only"].values() for k in open_keys)
                 n.add(f"OpenCut{tag[protocol]}{mode_tag[mode]}", 100 * (1 - count / alone), 0)
+                # and the other way round: what the clench removes from Key 1's own commands
+                own = sum(r["false"].get(k, 0) for r in block[f"{mode}_key1_only"].values() for k in open_keys)
+                n.add(f"OwnCount{tag[protocol]}{mode_tag[mode]}", int(own))
+                n.add(f"OwnCut{tag[protocol]}{mode_tag[mode]}", 100 * (1 - count / own), 0)
+                summary.append(f"- {mode} without the clench: {own} unintended commands, eyes open; the clench removes {100 * (1 - count / own):.0f} %")
             hits, cues = sum(r["hits"] for r in block[mode].values()), sum(r["cues"] for r in block[mode].values())
             n.add(f"HitPct{tag[protocol]}{mode_tag[mode]}", 100 * hits / cues, 0)
             n.add(f"Hits{tag[protocol]}{mode_tag[mode]}", int(hits)), n.add(f"Cues{tag[protocol]}", int(cues))
