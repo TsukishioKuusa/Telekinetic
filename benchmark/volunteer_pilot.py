@@ -290,6 +290,10 @@ def report():
         n[f"PilotPersonFalse{name}"] = f2(each(lambda p: own[p]["systems"][k]["false_per_min"]))
     e, u = PAIR
     best = lambda p, m, pick: pick(TRIO, key=lambda k: own[p]["systems"][k][m])  # noqa: E731
+    # Segments the gates rejected count as wrong; the gates are the same for every decoder.
+    scored = [own[p]["systems"][ALPHA_OWN] for p in people]
+    n["PilotSegments"] = sum(s["segments"] for s in scored)
+    n["PilotSegmentsRejected"] = sum(round(s["segments"] * (1 - s["coverage"])) for s in scored)
     n["PilotOwnAlphaBestAcc"] = sum(best(p, "balanced_accuracy", max) == ALPHA_OWN for p in people)
     n["PilotOwnAlphaVsEegnetAcc"] = sum(own[p]["systems"][ALPHA_OWN]["balanced_accuracy"]
                                         >= own[p]["systems"][e]["balanced_accuracy"] for p in people)
