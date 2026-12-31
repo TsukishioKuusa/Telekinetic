@@ -501,6 +501,121 @@ const fireworks = (() => {
   };
 })();
 
+/* ---------- a name across the whole screen, glitching in and out, for contributors with bigName: true ---------- */
+const bigName = (() => {
+  const IN = 900, HOLD = 2300, OUT = 2700, STRIPS = 9;   // milliseconds: glitch in, stand, glitch out
+  // Our own angular letters: [width, path], cap height 0 to 100. A name with any other letter uses the page's heading font.
+  const LETTERS = {
+    T: [66, "M-16 0H78L64 20H43V90L22 116V20H-4Z"],
+    R: [66, "M0 0H54L66 12V46L55 58H50L80 108 54 100 29 60H20V100L0 88ZM20 19V41H46V19Z"],
+    A: [70, "M0 100V22L22 0H70V114L50 97V68H20V88ZM20 49H50V19H31L20 30Z"],
+    N: [70, "M0-12 22 4 50 56V0H70V100H53L20 40V100L0 112Z"],
+    C: [62, "M15 0H72L59 20H27L20 27V73L27 80H70L56 100H15L0 85V15Z"],
+    O: [70, "M15 0H70V85L55 100H0V15ZM20 27V80H43L50 73V20H27Z"],
+    G: [68, "M15 0H78L65 20H27L20 27V73L27 80H48V62H34L46 44H68V116L52 100H15L0 85V15Z"],
+    M: [92, "M0-12 21 0 46 38 71 0H92V118L72 99V37L46 76 20 37V100H0Z"],
+    I: [20, "M0 0H20V98L0 114Z"],
+    H: [70, "M0 0 20-14V40H50V0H70V100L50 116V60H20V100H0Z"],
+  };
+  const MARKS = { "\u0302": "M-23-11 0-35 23-11H7L0-19-7-11Z", "\u0300": "M4-56H22L36-36H21Z" };   // circumflex, grave
+  function draw(lines) {
+    const rows = lines.map(line => {
+      let x = 0, out = "", middle = 0;
+      for (const c of line.toUpperCase().normalize("NFD")) {
+        if (c === " ") { x += 30; continue; }
+        if (MARKS[c]) { out += `<path transform="translate(${middle})" d="${MARKS[c]}"/>`; continue; }
+        if (!LETTERS[c]) return null;
+        out += `<path transform="translate(${x})" d="${LETTERS[c][1]}"/>`; middle = x + LETTERS[c][0] / 2; x += LETTERS[c][0] + 11;
+      }
+      return { out, w: x - 11 };
+    });
+    if (rows.includes(null)) return "";
+    const w = Math.max(...rows.map(r => r.w)) + 36, h = rows.length * 180;
+    return `<svg viewBox="-18 -60 ${w} ${h}" style="width:${w / 100}em;height:${h / 100}em">${rows.map((r, i) => `<g transform="translate(${(w - 36 - r.w) / 2} ${i * 180})">${r.out}</g>`).join("")}</svg>`;
+  }
+  let el = null, night = null, timer = 0;
+  const stop = () => { clearTimeout(timer); el?.remove(); el = null; };
+  const dusk = on => {   // the page darkens behind the name and the fireworks
+    if (!night) { night = document.createElement("div"); night.id = "night"; night.setAttribute("aria-hidden", "true"); document.body.append(night); night.offsetWidth; }
+    night.classList.toggle("on", on);
+  };
+  return name => {
+    stop(); dusk(true);
+    // On an upright phone each word gets its own line.
+    const lines = innerWidth < innerHeight ? name.trim().split(/\s+/) : [name.trim()], text = draw(lines) || esc(lines.join("\n"));
+    el = document.createElement("div"); el.id = "bigname"; el.setAttribute("aria-hidden", "true");
+    el.innerHTML = `<div><span class="shade">${text}</span><span class="ghost cy">${text}</span><span class="ghost rd">${text}</span>${`<span class="strip">${text}</span>`.repeat(STRIPS)}<span class="size">${text}</span>${"<i></i>".repeat(6)}</div>`;
+    document.body.append(el);
+    const box = el.firstChild, strips = [...el.querySelectorAll(".strip")], ghosts = [...el.querySelectorAll(".ghost")], bars = [...el.querySelectorAll("i")];
+    box.style.fontSize = Math.min(innerWidth * .86 / box.offsetWidth, innerHeight * .7 / box.offsetHeight) * 100 + "px";
+    // Cuts the name into strips and pushes some of them sideways. power 0 = whole and at rest.
+    const cut = power => {
+      const at = [0, ...Array.from({ length: STRIPS - 1 }, () => between(8, 92)).sort((a, b) => a - b), 100];
+      strips.forEach((s, i) => {
+        const top = i ? at[i] + "%" : "-.3em", bottom = i < STRIPS - 1 ? 100 - at[i + 1] + "%" : "-.3em";
+        s.style.visibility = power || !i ? "" : "hidden";   // at rest one uncut copy, so no seams show
+        s.style.clipPath = power ? `inset(${top} -2em ${bottom} -2em)` : "none";
+        s.style.transform = `translateX(${power && Math.random() < .3 + power * .4 ? between(-.55, .55) * power : 0}em)`;
+      });
+      ghosts.forEach((g, i) => {
+        const a = between(0, 70);
+        g.style.opacity = power ? 1 : 0;
+        g.style.clipPath = `inset(${a}% -2em ${Math.max(0, 100 - a - between(25, 60))}% -2em)`;
+        g.style.transform = `translate(${(i ? 1 : -1) * between(.04, .2) * power}em,${between(-.03, .03) * power}em)`;
+      });
+    };
+    const noise = power => bars.forEach(b => {   // short bright bars around the name
+      b.style.opacity = Math.random() < power * .8 ? 1 : 0;
+      Object.assign(b.style, { left: between(-4, 92) + "%", top: between(4, 96) + "%", width: between(.15, 1.6) + "em", height: between(.02, .08) + "em", background: ["#fcee0a", "var(--cyan)", "var(--red)"][Math.random() * 3 | 0] });
+    });
+    const from = performance.now(), pulses = [1350, 1900];
+    (function step() {
+      const t = performance.now() - from;
+      if (t >= OUT) return stop();
+      // "Pause motion" and reduced motion: the name just stands there.
+      const power = still ? 0 : t < IN ? 1 - .75 * t / IN : t > HOLD ? .3 + .7 * (t - HOLD) / (OUT - HOLD) : pulses.some(p => t > p && t < p + 130) ? .35 : 0;
+      cut(power); noise(power);
+      if (t > HOLD) dusk(false);
+      timer = setTimeout(step, between(45, 80));   // uneven jumps, no smooth movement
+    })();
+  };
+})();
+
+/* ---------- electric static on an avatar click, for contributors with glitchSound: true ---------- */
+const glitchSound = (() => {
+  const VOLUME = .3, LENGTH = 2.75;   // 0 to 1; seconds
+  let ctx = null, now = null, off = false;
+  // Loud while the name glitches in and out, a faint hum with two short crackles while it stands (same times as bigName).
+  const power = t => t < .9 ? 1 - .7 * t / .9 : t > 2.3 ? .4 + .6 * Math.min(1, (t - 2.3) / .3) : [1.35, 1.9].some(p => t > p && t < p + .14) ? .6 : .07;
+  function make(rate) {
+    const out = new Float32Array(LENGTH * rate | 0);
+    let next = 0, hold = 1, hz = 60, mix = .5, gate = 1, level = 0, held = 0, phase = 0, warm = 0, soft = 0;
+    for (let i = 0; i < out.length; i++) {
+      const t = i / rate;
+      if (i >= next) {   // every few milliseconds the static changes its grain, pitch and loudness, or drops out
+        next = i + between(.012, .055) * rate; hold = between(1, 14) | 0; hz = [120, 160, 220, 300, 400][Math.random() * 5 | 0];
+        mix = between(.25, .9); gate = Math.random() < .15 ? .15 : between(.55, .9);
+      }
+      if (i % hold === 0) held = Math.random() * 2 - 1;
+      phase = (phase + hz / rate) % 1;
+      level += (gate * power(t) - level) * .005;   // a few milliseconds, so the cuts stay soft
+      warm += (Math.tanh(1.4 * (mix * held + (1 - mix) * (phase * 2 - 1))) - warm) * .42; soft += (warm - soft) * .42;   // takes off the sharp top
+      out[i] = 1.55 * soft * level * Math.min(1, (LENGTH - t) / .04);
+    }
+    return out;
+  }
+  const stop = () => { now?.stop(); now = null; };
+  $("#sound").hidden = !window.CONTENT.team.some(p => p.glitchSound);
+  $("#sound").onclick = e => { off = !off; if (off) stop(); e.currentTarget.textContent = `Turn ${off ? "on" : "off"} sound`; };
+  const play = () => {
+    stop(); if (off) return;   // a new click starts the sound again
+    ctx ??= new AudioContext(); ctx.resume();
+    const data = make(ctx.sampleRate), b = ctx.createBuffer(1, data.length, ctx.sampleRate), g = ctx.createGain();
+    b.copyToChannel(data, 0); g.gain.value = VOLUME; now = ctx.createBufferSource(); now.buffer = b; now.connect(g).connect(ctx.destination); now.start();
+  };
+  return { play, make };
+})();
+
 /* ---------- links, related work, citation ---------- */
 {
   const { links, related } = window.CONTENT;
@@ -541,7 +656,7 @@ const fireworks = (() => {
     return v ? `<p>${esc(v)}</p>` : todo;
   };
   const kind = v => Array.isArray(v) ? "has-list" : v && typeof v === "object" ? "has-links" : "has-text";
-  $("#people").innerHTML = team.map((p, i) => `<button class="avatar${p.sparkle ? " shiny" : ""}" data-p="${i}" data-tip="${esc(p.name)}" aria-label="${esc(p.name)}" aria-expanded="false" aria-controls="person">${face(p, i)}${badge(p)}${p.rank && safe(p.rank) ? `<img class="rank" src="${safe(p.rank)}" alt="">` : ""}${p.sparkle ? glitter(8, 0) : ""}</button>`).join("");
+  $("#people").innerHTML = team.map((p, i) => `<button class="avatar${p.sparkle ? " shiny" : ""}" data-p="${i}" data-tip="${esc(p.name)}" aria-label="${esc(p.name)}" aria-expanded="false" aria-controls="person">${face(p, i)}${badge(p)}${[p.rank || []].flat().slice(0, 4).filter(safe).map((r, k, all) => `<img class="rank${all.length > 1 ? " at" + k : ""}" src="${safe(r)}" alt="">`).join("")}${p.sparkle ? glitter(8, 0) : ""}</button>`).join("");
   let openOne = -1;
   function show(i) {
     openOne = i;
@@ -559,6 +674,8 @@ const fireworks = (() => {
   document.addEventListener("click", e => {
     const el = e.target.closest("[data-p]"); if (!el) return;
     if (team[el.dataset.p].fireworks) fireworks();
+    if (team[el.dataset.p].bigName) bigName(team[el.dataset.p].name);
+    if (team[el.dataset.p].glitchSound) glitchSound.play();
     show(+el.dataset.p === openOne ? -1 : +el.dataset.p);
   });
 }
