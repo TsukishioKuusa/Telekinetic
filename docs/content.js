@@ -60,6 +60,7 @@ window.CONTENT = {
   // One entry per person. Copy a whole { ... } block to add someone.
   // photo:   put a square picture in docs/team/ and write "team/name.jpg". Without one, a pattern is drawn.
   // badge:   "diamond" puts a small diamond in the bottom right corner of the avatar. Leave it out for none.
+  // sparkle: true gives the avatar and the details box a flowing rainbow border and twinkling stars.
   // details: add, rename, reorder or delete headings freely. Three kinds of value work:
   //            "some text"                     a paragraph
   //            ["first thing", "second thing"]  a list
@@ -100,7 +101,7 @@ window.CONTENT = {
       },
     },
     {
-      name: "Trần Công Minh", photo: "", role: "", badge: "diamond",
+      name: "Trần Công Minh", photo: "", role: "", badge: "diamond", sparkle: true,
       details: {
         "About": "",
         "What I did": [],

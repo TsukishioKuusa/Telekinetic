@@ -465,13 +465,21 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
     return `<svg class="face" viewBox="0 0 150 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h150v150H0z" fill="${bg}"/>${d}</svg>`;
   };
   const badge = p => p.badge === "diamond" ? '<svg class="badge" viewBox="0 0 32 28" aria-hidden="true"><path d="M8 2H24L30 10 16 26 2 10Z" fill="#7fe9f5"/><path d="M8 2 11 10H2ZM24 2 21 10H30Z" fill="#19c8d8"/><path d="M11 10H21L16 26Z" fill="#fff"/><path d="M8 2H24L30 10 16 26 2 10ZM2 10H30M8 2 11 10 16 2 21 10 24 2M11 10 16 26 21 10" fill="none" stroke="#111416" stroke-width="1.6" stroke-linejoin="round"/></svg>' : "";
+  // Twinkling stars for sparkle: true. `rim` white ones sit on the border, `dust` small coloured ones lie behind the content.
+  const glitter = (rim, dust) => {
+    const star = (cls, x, y, size, color) => `<svg class="spark ${cls}" viewBox="-1 -1 22 22" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${size.toFixed(1)}px;color:${color};animation-duration:${between(1.4, 3).toFixed(2)}s;animation-delay:-${between(0, 3).toFixed(2)}s"><path d="M10 0Q11 9 20 10 11 11 10 20 9 11 0 10 9 9 10 0Z"/></svg>`;
+    let s = "";
+    for (let i = 0; i < rim; i++) { const at = (i + Math.random() * .7) / rim * 4, k = at % 1 * 90 + 2; s += star("rim", ...[[k, 0], [100, k * .85], [k, 100], [0, k]][at | 0], between(11, 20), "#fff"); }
+    for (let i = 0; i < dust; i++) s += star("dust", between(3, 97), between(5, 95), between(5, 12), `hsl(${Math.random() * 360 | 0} 95% 58%)`);
+    return `<span class="glitter" aria-hidden="true">${s}</span>`;
+  };
   const todo = '<p class="todo">To be added</p>', mail = u => /^[^/:]+@[^/]+$/.test(u) ? "mailto:" + u : u;
   const value = v => {
     if (Array.isArray(v)) { v = v.filter(Boolean); return v.length ? `<ul>${v.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : todo; }
     if (v && typeof v === "object") { v = Object.entries(v).filter(([, u]) => u && safe(mail(u))); return v.length ? `<p class="row">${v.map(([n, u]) => `<a href="${safe(mail(u))}" ${out}>${esc(n)}</a>`).join("")}</p>` : todo; }
     return v ? `<p>${esc(v)}</p>` : todo;
   };
-  $("#people").innerHTML = team.map((p, i) => `<button class="avatar" data-p="${i}" data-tip="${esc(p.name)}" aria-label="${esc(p.name)}" aria-expanded="false" aria-controls="person">${face(p, i)}${badge(p)}</button>`).join("");
+  $("#people").innerHTML = team.map((p, i) => `<button class="avatar${p.sparkle ? " shiny" : ""}" data-p="${i}" data-tip="${esc(p.name)}" aria-label="${esc(p.name)}" aria-expanded="false" aria-controls="person">${face(p, i)}${badge(p)}${p.sparkle ? glitter(8, 0) : ""}</button>`).join("");
   let openOne = -1;
   function show(i) {
     openOne = i;
@@ -481,6 +489,8 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
     const p = team[i];
     const border = [...$("#person").querySelectorAll(":scope > .edge")];
     $("#person").innerHTML = `<div class="who"><h3>${esc(p.name)}</h3><p>${esc(p.role) || "Role to be added"}</p></div><div class="about">${Object.entries(p.details || {}).map(([h, v]) => `<section><h4>${esc(h)}</h4>${value(v)}</section>`).join("")}</div>`;
+    $("#person").classList.toggle("shiny", !!p.sparkle);
+    if (p.sparkle) $("#person").insertAdjacentHTML("beforeend", glitter(18, 34));
     $("#person").prepend(...border);
     if (!still) $("#person").animate([{ opacity: 0, transform: "translateX(-14px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.22,.8,.3,1)" });
   }
