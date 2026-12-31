@@ -17,9 +17,18 @@ window.CONTENT = {
   // How the page looks above the picture. Any hex colour works.
   look: {
     sheet: "#dfe3e1",     // the page itself; darker = calmer, for example "#d2d7d4"
-    yellow: "#fcee0a",    // glitch colour 1
-    green: "#1dff8e",     // glitch colour 2
-    borderGlitch: 1,      // how often box borders glitch: 0 = never, 1 = normal, 2 = twice as often
+    yellow: "#f6ff00",    // glitch colour 1
+    green: "#00ff55",     // glitch colour 2
+    borderGlitch: 1,      // how often the outer borders glitch: 0 = never, 1 = normal, 2 = twice as often
+  },
+
+  // The afterimages that follow the mouse.
+  cursorTrail: {
+    on: true,             // false switches the trail off
+    life: 500,            // how long each afterimage lives, in milliseconds (1000 = one second)
+    gap: 16,              // distance between afterimages in pixels; smaller = denser
+    opacity: 0.9,         // 0 = invisible, 1 = solid
+    colors: ["#00ff55", "#00ffb7", "#00eaff", "#00a2ff", "#1457ff", "#ff1f5a", "#ff5a1f", "#ffa600", "#f6ff00", "#9dff00"],
   },
 
   // The project's own links. The first two also feed the buttons at the top of the page.

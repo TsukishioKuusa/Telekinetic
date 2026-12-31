@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const C = { ink: "#111416", soft: "#4a5559", line: "#b9c2c2", ground: "#ebeeec", yellow: "#f3e11a", cyan: "#00809a", pink: "#b00c32",
   alpha: "#9c8300", eegnet: "#00809a", ubm_lr: "#a80a2e", bands_lr: "#7f898d", clench: "#7f898d", own: "#9c8300" };
-const LOOK = { sheet: "#dfe3e1", yellow: "#fcee0a", green: "#1dff8e", borderGlitch: 1, ...window.CONTENT.look };
+const LOOK = { sheet: "#dfe3e1", yellow: "#f6ff00", green: "#00ff55", borderGlitch: 1, ...window.CONTENT.look };
 { const root = document.documentElement.style; root.setProperty("--white", LOOK.sheet); root.setProperty("--g1", LOOK.yellow); root.setProperty("--g2", LOOK.green); }
 const NAMES = { alpha: "Alpha rule", eegnet: "EEGNet", ubm_lr: "Universal Brain", bands_lr: "Band powers", clench: "Clench only", own: "Alpha rule" };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -98,16 +98,40 @@ document.addEventListener("scroll", () => { tip.hidden = true; }, { passive: tru
   el.style.setProperty("--whiten", clamp(+b.whiten || 0));
 }
 
-/* ---------- buttons: glitch on hover (style.css), pop and shards on press ---------- */
+/* ---------- buttons: glitch on hover, pop and shards on press ---------- */
+const between = (a, b) => a + Math.random() * (b - a), neon = () => Math.random() < .5 ? LOOK.yellow : LOOK.green;
 {
-  const HOT = "button,.btn,.own a";
-  // The glitch slices are copies of the button's own words, so refresh them as the pointer arrives.
-  const copy = e => { const el = e.target.closest?.(HOT); if (el) el.dataset.t = el.innerText.trim(); };
-  document.addEventListener("pointerover", copy); document.addEventListener("focusin", copy);
+  const HOT = "button,.btn,.own a", TEXT = ".btn,.quiet,.tabs button,.key,.own a", running = new Set();
+  /* Text glitch: 3 to 6 thin lines of the words jump sideways, each yellow or green at random. The lines
+     are copies of the words on the button's own current colour (see .cut in style.css). */
+  function glitch(host) {
+    if (still || running.has(host)) return;
+    const el = host.matches(".own a") ? host.querySelector("b") : host, lines = [];
+    const wanted = () => host.isConnected && !still && (host.matches(":hover") || host.matches(":focus-visible"));
+    const clear = () => lines.splice(0).forEach(l => l.remove());
+    let left = 0; running.add(host);
+    (function step() {
+      clear();
+      if (!wanted()) { running.delete(host); return; }
+      if (!left) left = between(7, 12) | 0;
+      else if (!--left) { if (host.matches(":hover")) setTimeout(step, between(250, 800)); else running.delete(host); return; }
+      const words = document.createRange(); words.selectNodeContents(el);
+      const t = words.getBoundingClientRect(), r = el.getBoundingClientRect(), top = t.top - r.top - el.clientTop;
+      const n = between(3, 7) | 0, band = t.height / n, copy = el.innerText.trim();
+      for (let i = 0; i < n; i++) {
+        const l = document.createElement("i"), thick = Math.min(band * .85, between(2, 5)), y = top + i * band + Math.random() * (band - thick);
+        l.className = "cut"; l.dataset.t = copy; l.setAttribute("aria-hidden", "true");
+        l.style.cssText = `color:${neon()};clip-path:inset(${y}px 0 ${el.clientHeight - y - thick}px 0);transform:translateX(${(Math.random() < .5 ? -1 : 1) * between(3, 12)}px)`;
+        lines.push(l);
+      }
+      el.append(...lines);
+      setTimeout(step, between(45, 80));
+    })();
+  }
+  document.addEventListener("pointerover", e => { const el = e.pointerType !== "touch" && e.target.closest?.(TEXT); if (el) glitch(el); });
+  document.addEventListener("focusin", e => { if (e.target.matches?.(TEXT) && e.target.matches(":focus-visible")) glitch(e.target); });
   document.addEventListener("click", e => {
-    const el = e.target.closest(HOT); if (!el) return;
-    copy(e);
-    if (still) return;
+    const el = e.target.closest(HOT); if (!el || still) return;
     el.animate([{ scale: .88 }, { scale: 1.13, offset: .35 }, { scale: .96, offset: .65 }, { scale: 1 }], { duration: 420, easing: "ease-out" });
     const r = el.getBoundingClientRect(), x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
     for (let i = 0; i < 12; i++) {
@@ -117,6 +141,45 @@ document.addEventListener("scroll", () => { tip.hidden = true; }, { passive: tru
       s.animate([{ transform: "translate(-50%,-50%) scale(1.3)" }, { transform: `translate(${Math.cos(a) * far}px,${Math.sin(a) * far}px) rotate(${Math.random() * 200 - 100}deg) scale(0)` }], { duration: 480 + Math.random() * 260, easing: "cubic-bezier(.12,.7,.3,1)" }).onfinish = () => s.remove();
     }
   }, true);
+}
+
+/* ---------- afterimages behind the mouse, set in content.js ---------- */
+const TRAIL = { on: true, life: 500, gap: 16, opacity: .9, colors: [LOOK.green, LOOK.yellow], ...window.CONTENT.cursorTrail }, ghosts = [];
+if (TRAIL.on && TRAIL.life > 0) {
+  const cv = document.createElement("canvas"), g = cv.getContext("2d");
+  cv.id = "trail"; cv.setAttribute("aria-hidden", "true"); document.body.append(cv);
+  // the two pointer shapes the page uses, drawn with the tip at 0,0
+  const ARROW = new Path2D("M0 0V16.6L3.9 12.9L6.5 19L9.2 17.9L6.6 11.9H12Z");
+  const HAND = new Path2D("M-1.6 1.6a1.6 1.6 0 0 1 3.2 0V8.2a1.5 1.5 0 0 1 2.9 .4a1.5 1.5 0 0 1 2.8 .6a1.4 1.4 0 0 1 2.7 .8V15c0 4-2 6.6-5.6 6.6H3.2c-2 0-3.2-.9-4.2-2.6L-5.3 13.2C-6.1 11.8-4.3 10.6-3.2 11.8L-1.6 13.6Z");
+  let last = null, over = null, shape = ARROW, colour = 0, frame = 0;
+  const fit = () => { const d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0); };
+  fit(); addEventListener("resize", fit);
+  addEventListener("pointermove", e => {
+    if (e.pointerType !== "mouse" || still) { last = null; return; }
+    const now = performance.now(), x = e.clientX, y = e.clientY;
+    if (e.target !== over) { over = e.target; shape = getComputedStyle(over).cursor === "pointer" ? HAND : ARROW; }
+    if (!last) { last = { x, y, t: now }; return; }
+    // Fill the gap since the last event evenly in space and time, so afterimages also leave one by one.
+    const far = Math.hypot(x - last.x, y - last.y), n = Math.floor(far / Math.max(4, TRAIL.gap)); if (!n) return;
+    const from = Math.max(last.t, now - 40), sx = last.x, sy = last.y;
+    for (let i = 1; i <= n; i++) {
+      const k = i * Math.max(4, TRAIL.gap) / far;
+      last = { x: sx + (x - sx) * k, y: sy + (y - sy) * k, t: from + (now - from) * i / n };
+      ghosts.push({ ...last, shape, color: TRAIL.colors[colour++ % TRAIL.colors.length] });
+    }
+    if (!frame) frame = requestAnimationFrame(draw);
+  }, { passive: true });
+  document.documentElement.addEventListener("pointerleave", () => { last = null; });
+  function draw() {
+    const now = performance.now(); g.clearRect(0, 0, innerWidth, innerHeight);
+    while (ghosts.length && (still || now - ghosts[0].t >= TRAIL.life)) ghosts.shift();   // oldest leaves first
+    for (const o of ghosts) {
+      const rest = 1 - (now - o.t) / TRAIL.life;
+      g.save(); g.translate(o.x, o.y); g.globalAlpha = TRAIL.opacity * clamp(rest / .35);
+      g.fillStyle = o.color; g.fill(o.shape); g.lineWidth = 1; g.lineJoin = "round"; g.strokeStyle = "#111416"; g.stroke(o.shape); g.restore();
+    }
+    frame = ghosts.length ? requestAnimationFrame(draw) : 0;
+  }
 }
 
 /* ---------- simulated EEG, a plain function of time ---------- */
@@ -391,7 +454,7 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
   });
 }
 
-/* ---------- boxes: a drawn border that glitches now and then ---------- */
+/* ---------- boxes: drawn borders; the outer ones glitch now and then ---------- */
 const boxes = new Map(), boxesInView = new Set();
 {
   const NS = "http://www.w3.org/2000/svg";
@@ -399,38 +462,47 @@ const boxes = new Map(), boxesInView = new Set();
   const size = new ResizeObserver(list => list.forEach(({ target: el }) => {
     const b = boxes.get(el), w = el.offsetWidth, h = el.offsetHeight, c = b.sheet ? (innerWidth <= 560 ? 24 : 44) : 22; if (!w || !h) return;
     const d = b.sheet ? `M0 0H${w - c}L${w} ${c}V${h}H${c}L0 ${h - c}Z` : `M0 0H${w}V${h - c}L${w - c} ${h}H0Z`;
-    [b.fill, b.line, ...b.ghosts].forEach(p => p.setAttribute("d", d)); b.length = b.line.getTotalLength();
+    b.fill.setAttribute("d", d); b.line.setAttribute("d", d); Object.assign(b, { w, h, corner: c });
   }));
   const view = new IntersectionObserver(list => list.forEach(e => boxesInView[e.isIntersecting ? "add" : "delete"](e.target)));
   document.querySelectorAll(".hero,.band:not(footer),.slab,.stage,figure,#person").forEach(el => {
-    const back = make("back", 1), front = make("front", 3), [line, ...ghosts] = front.children;
-    ghosts.forEach((g, i) => { g.style.stroke = [LOOK.yellow, LOOK.green][i]; });
-    boxes.set(el, { fill: back.firstChild, line, ghosts, sheet: el.matches(".hero,.band"), busy: false });
+    const back = make("back", 1), front = make("front", 1), sheet = el.matches(".hero,.band");
+    const bars = sheet ? Array.from({ length: 6 }, () => front.appendChild(document.createElementNS(NS, "rect"))) : [];
+    boxes.set(el, { fill: back.firstChild, line: front.firstChild, bars, sheet, busy: false });
     el.prepend(back, front); el.classList.add("framed"); size.observe(el); view.observe(el);
   });
 }
-/* One burst: for a third of a second, pieces of the border on screen break off and jump. */
+/* One burst on an outer border: 3 to 6 thin neon lines, always horizontal, on one stretch of one side.
+   Corners are kept clear, and only the part of the border that is on screen is used. */
 function crackle(el) {
-  const b = boxes.get(el); if (!b || b.busy || !b.length || still) return;
-  b.busy = true; let n = 0;
-  const box = el.getBoundingClientRect();
-  const spot = () => { for (let i = 0; i < 24; i++) { const at = Math.random() * b.length, p = b.line.getPointAtLength(at); if (box.top + p.y > 70 && box.top + p.y < innerHeight - 20) return at; } return -1; };
-  const near = spot();
+  const b = boxes.get(el); if (!b || !b.sheet || b.busy || !b.w || still) return;
+  const box = el.getBoundingClientRect(), clear = b.corner + 34, ceiling = $(".nav").getBoundingClientRect().bottom + 14, floor = innerHeight - 14;
+  const y0 = Math.max(clear, ceiling - box.top), y1 = Math.min(b.h - clear, floor - box.top), sides = [];
+  if (y1 - y0 > 150) sides.push(["x", 0, y1 - y0], ["x", b.w, y1 - y0]);
+  if (b.w > 2 * clear + 120) for (const y of [0, b.h]) if (box.top + y > ceiling && box.top + y < floor) sides.push(["y", y, b.w - 2 * clear]);
+  if (!sides.length) return;
+  let pick = Math.random() * sides.reduce((a, s) => a + s[2], 0), side = sides.find(s => (pick -= s[2]) < 0) || sides[0];
+  const [axis, edge] = side, span = axis === "x" ? between(50, 130) : Math.min(b.w - 2 * clear, between(160, 340));
+  const start = axis === "x" ? between(y0, y1 - span) : between(clear, b.w - clear - span);
+  let left = between(6, 11) | 0; b.busy = true;
   (function step() {
-    if (n++ > 6 || near < 0 || still) { b.line.style.strokeDasharray = ""; b.ghosts.forEach(g => { g.style.opacity = 0; }); b.busy = false; return; }
-    const from = Math.max(0, near + (Math.random() - .5) * 160), len = 50 + Math.random() * 170;
-    b.line.style.strokeDasharray = `${from} ${len} ${b.length}`;
-    b.ghosts.forEach((g, i) => {
-      const a = from + (Math.random() - .3) * len * .6, side = i ? 1 : -1;
-      g.style.strokeDasharray = `0 ${Math.max(0, a)} ${len * (.5 + Math.random() * .6)} ${b.length}`;
-      g.style.transform = `translate(${side * (2 + Math.random() * 8)}px,${side * (1 + Math.random() * 5)}px)`; g.style.opacity = 1;
-    });
-    setTimeout(step, 55);
+    b.bars.forEach(r => { r.style.opacity = 0; });
+    if (!left-- || still) { b.busy = false; return; }
+    const n = between(3, 7) | 0;
+    for (let i = 0; i < n; i++) {
+      const r = b.bars[i], tall = between(2, 4.5), wide = axis === "x" ? between(14, 62) : between(.15, .5) * span;
+      const inside = Math.min(wide * between(.3, .7), b.corner < 44 ? 11 : 40);   // never reaches the text
+      const x = axis === "x" ? (edge ? edge - inside : inside - wide) : start + Math.random() * (span - wide);
+      const y = axis === "x" ? start + (i + Math.random() * .7) * span / n : edge + between(-10, 8);
+      for (const [k, v] of Object.entries({ x, y, width: wide, height: tall })) r.setAttribute(k, v.toFixed(1));
+      r.style.color = neon(); r.style.opacity = 1;
+    }
+    setTimeout(step, between(45, 80));
   })();
 }
 if (LOOK.borderGlitch > 0) (function again() {
   setTimeout(() => {
-    const list = [...boxesInView].filter(el => !el.closest(".rv"));
+    const list = [...boxesInView].filter(el => boxes.get(el).sheet && !el.closest(".rv"));
     if (list.length && !document.hidden) crackle(list[Math.random() * list.length | 0]);
     again();
   }, (450 + Math.random() * 1300) / LOOK.borderGlitch);
