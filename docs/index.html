@@ -21,7 +21,13 @@
   <nav aria-label="Sections">
     <a href="#abstract">Abstract</a><a href="#pipeline">Pipeline</a><a href="#steps">Each step</a><a href="#results">Results</a><a href="#links">Links</a><a href="#team">Contributors</a>
   </nav>
-  <button id="motion" class="quiet" aria-pressed="false">Pause motion</button>
+  <div class="settings">
+    <button id="gear" aria-label="Settings" aria-expanded="false" aria-controls="settings"><svg viewBox="-12 -12 24 24" aria-hidden="true"><circle r="5.5" stroke-width="3.5"/><circle r="8.5" stroke-width="4" stroke-dasharray="3.338" stroke-dashoffset="1.669"/></svg></button>
+    <div id="settings" role="group" aria-label="Settings" hidden>
+      <button id="motion" class="quiet" aria-pressed="false">Pause motion</button>
+      <button id="afterimages" class="quiet">Turn off cursor afterimages</button>
+    </div>
+  </div>
 </header>
 
 <main id="top">

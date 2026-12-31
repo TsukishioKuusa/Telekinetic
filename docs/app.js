@@ -45,6 +45,15 @@ function showMotion() {
 $("#motion").onclick = () => { still = !still; showMotion(); actors.forEach(a => a.dirty = true); if (still) showAll(); };
 showMotion();
 
+/* ---------- settings: the gear opens a panel; a click elsewhere or Escape closes it ---------- */
+{
+  const gear = $("#gear"), panel = $("#settings");
+  const open = on => { panel.hidden = !on; gear.setAttribute("aria-expanded", on); };
+  gear.onclick = () => open(panel.hidden);
+  document.addEventListener("click", e => { if (!e.target.closest(".settings")) open(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !panel.hidden) { open(false); gear.focus(); } });
+}
+
 /* A canvas that follows its CSS size. Returns {g, w, h}, already scaled. */
 function board(canvas, redraw = () => {}) {
   const b = { g: canvas.getContext("2d"), w: 0, h: 0 };
@@ -147,7 +156,10 @@ const between = (a, b) => a + Math.random() * (b - a), neon = () => Math.random(
 /* ---------- afterimages behind the mouse, set in content.js ---------- */
 const TRAIL = { on: true, life: 500, overlap: .5, opacity: 1, colors: ["#00e0c6", "#1f6bff", "#9a2bff", "#ff8a00", "#ff1430"], distance: 8000, rest: 150, danger: 1000, ...window.CONTENT.cursorTrail };
 const ghosts = [], heat = { now: 0, red: false };   // heat runs from 0 (first colour) to 1 (last colour)
-if (TRAIL.on && TRAIL.life > 0) {
+let trailOff = false;   // the reader's choice in the settings
+if (!(TRAIL.on && TRAIL.life > 0)) $("#afterimages").hidden = true;
+else {
+  $("#afterimages").onclick = e => { trailOff = !trailOff; e.currentTarget.textContent = `Turn ${trailOff ? "on" : "off"} cursor afterimages`; };
   const cv = document.createElement("canvas"), g = cv.getContext("2d");
   cv.id = "trail"; cv.setAttribute("aria-hidden", "true"); document.body.append(cv);
   // the two pointer shapes the page uses, drawn with the tip at 0,0
@@ -188,7 +200,7 @@ if (TRAIL.on && TRAIL.life > 0) {
   const fit = () => { const d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0); };
   fit(); addEventListener("resize", fit);
   addEventListener("pointermove", e => {
-    if (e.pointerType !== "mouse" || still) { last = null; return; }
+    if (e.pointerType !== "mouse" || still || trailOff) { last = null; return; }
     const now = performance.now(), x = e.clientX, y = e.clientY;
     if (now - moved > TRAIL.rest && !heat.red) heat.now = 0;   // the mouse had stopped: back to the first colour
     moved = now;
@@ -210,7 +222,7 @@ if (TRAIL.on && TRAIL.life > 0) {
   document.documentElement.addEventListener("pointerleave", () => { last = null; });
   function draw() {
     const now = performance.now(); g.globalAlpha = 1; g.clearRect(0, 0, innerWidth, innerHeight);
-    while (ghosts.length && (still || now - ghosts[0].t >= TRAIL.life)) ghosts.shift();   // oldest leaves first
+    while (ghosts.length && (still || trailOff || now - ghosts[0].t >= TRAIL.life)) ghosts.shift();   // oldest leaves first
     for (const o of ghosts) {
       const rest = 1 - (now - o.t) / TRAIL.life;
       g.globalAlpha = TRAIL.opacity * clamp(rest / .35);
@@ -443,7 +455,7 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
 /* ---------- fireworks over the whole screen, for contributors with fireworks: true ---------- */
 const fireworks = (() => {
   const HUES = [350, 28, 50, 135, 188, 222, 275, 318];
-  let cv = null, g, w, h, last, clock, dim, queue = [], rockets = [], sparks = [];
+  let cv = null, g, w, h, last, clock, queue = [], rockets = [], sparks = [];
   const fit = () => { const r = Math.min(devicePixelRatio || 1, 1.5); w = innerWidth; h = innerHeight; cv.width = w * r; cv.height = h * r; g.setTransform(r, 0, 0, r, 0, 0); };
   const stop = () => { removeEventListener("resize", fit); cv.remove(); cv = null; queue = []; rockets = []; sparks = []; };
   function burst(r) {
@@ -460,12 +472,10 @@ const fireworks = (() => {
     const dt = Math.min(.04, Math.max(0, (now - last) / 1000)); last = now; clock += dt;
     queue = queue.filter(r => r.at > clock || !rockets.push(r));
     const busy = queue.length || rockets.length;
-    dim = clamp(dim + (busy ? dt * 2 : -dt * .5), 0, .6);   // the page darkens a little so the colours stand out
-    g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, w, h); g.fillStyle = `rgba(6,10,24,${dim})`; g.fillRect(0, 0, w, h);
-    g.globalCompositeOperation = "lighter"; g.lineCap = "round";
+    g.clearRect(0, 0, w, h); g.lineCap = "round";   // the page keeps its brightness, so the colours below are deep enough for a light ground
     rockets = rockets.filter(r => {
       r.t += dt / r.rise; const k = 1 - (1 - Math.min(1, r.t)) ** 2, y = h + (r.top * h - h) * k;
-      line(r.fx * w, y, 0, -46 * (1.1 - k), 3, `hsl(${r.hue} 100% 80%)`);
+      line(r.fx * w, y, 0, -46 * (1.1 - k), 3, `hsl(${r.hue} 100% 50%)`);
       if (r.t < 1) return true;
       burst({ x: r.fx * w, y, hue: r.hue }); return false;
     });
@@ -474,17 +484,17 @@ const fireworks = (() => {
       const drag = Math.exp(-2.1 * dt); p.vx *= drag; p.vy = p.vy * drag + 130 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
       const left = 1 - p.age / p.life, a = Math.min(1, left * 1.8) * (left < .4 ? between(.35, 1) : 1), dx = p.vx * .07, dy = p.vy * .07;
       line(p.x, p.y, dx, dy, p.size * 3.2, `hsl(${p.hue} 100% 55% / ${a * .22})`);
-      line(p.x, p.y, dx, dy, p.size, `hsl(${p.hue} 100% ${55 + 35 * left}% / ${a})`);
+      line(p.x, p.y, dx, dy, p.size, `hsl(${p.hue} 100% ${46 + 10 * left}% / ${a})`);
       return true;
     });
-    if (!busy && !sparks.length && dim <= 0) return stop();
+    if (!busy && !sparks.length) return stop();
     requestAnimationFrame(frame);
   }
   return () => {
     if (still || queue.length > 16) return;   // many quick clicks do not pile up
     if (!cv) {
       cv = document.createElement("canvas"); cv.id = "fireworks"; cv.setAttribute("aria-hidden", "true"); document.body.append(cv);
-      g = cv.getContext("2d"); fit(); addEventListener("resize", fit); clock = dim = 0; last = performance.now(); requestAnimationFrame(frame);
+      g = cv.getContext("2d"); fit(); addEventListener("resize", fit); clock = 0; last = performance.now(); requestAnimationFrame(frame);
     }
     const n = 14, shift = Math.random() * n | 0;   // one rocket per slice of the width, in mixed order
     for (let i = 0; i < n; i++) queue.push({ at: clock + i * .19 + Math.random() * .1, t: 0, rise: between(.55, .85), fx: ((i * 5 + shift) % n + between(.2, .8)) / n, top: between(.1, .55), hue: HUES[(i * 3 + shift) % 8] });

@@ -27,7 +27,7 @@ window.CONTENT = {
   // When the mouse stops, the colour goes back to the first one.
   // At the last colour the whole page turns red for a moment, then it all starts again.
   cursorTrail: {
-    on: true,             // false switches the trail and the red filter off
+    on: true,             // false switches the trail and the red filter off (readers can also do it under the gear)
     life: 500,            // how long each afterimage lives, in milliseconds (1000 = one second)
     overlap: 0.5,         // how much of each afterimage the next one covers: 0.5 = half
     opacity: 1,           // 0 = invisible, 1 = solid
@@ -73,7 +73,7 @@ window.CONTENT = {
     {
       name: "Nguyen Huong Giang", photo: "", role: "",
       details: {
-        "About": "",
+        "About": "nerdy but cute girl",
         "What I did": ["Offline two-key benchmark on public Muse 2 data", "EEGNet and Universal Brain comparison", "Pilot analysis and the report"],
         "Find me": { GitHub: "", Email: "" },
       },
