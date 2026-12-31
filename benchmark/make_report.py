@@ -467,6 +467,9 @@ def main():
             hits, cues = sum(r["hits"] for r in block[mode].values()), sum(r["cues"] for r in block[mode].values())
             n.add(f"HitPct{tag[protocol]}{mode_tag[mode]}", 100 * hits / cues, 0)
             n.add(f"Hits{tag[protocol]}{mode_tag[mode]}", int(hits)), n.add(f"Cues{tag[protocol]}", int(cues))
+            # people behind the commands (a clench recording) and behind the eyes-open rates
+            n.add(f"CuePeople{tag[protocol]}", sum(bool(r["cues"]) for r in block[mode].values()))
+            n.add(f"OpenPeople{tag[protocol]}", sum(any(k in r["minutes"] for k in open_keys) for r in block[mode].values()))
             summary.append(f"- {mode}: {count} unintended commands in {minutes:.0f} eyes-open minutes; {hits}/{cues} commands done")
 
         m = matched(result, protocol)

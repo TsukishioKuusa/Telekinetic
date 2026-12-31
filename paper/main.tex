@@ -429,9 +429,11 @@ Key~1 is rightly on, so only Key~2 can prevent a command.}
 
 Tables~\ref{tab:twokeycal} and \ref{tab:twokeyatob} give the combined results. ``Head still'' and ``head
 turns'' split the eyes-open rate: head still is the MVO rest and, without calibration, also the blink
-task (EB), which the calibrated design uses for training; head turns is the MVO task. The eyes-open rates of the
-calibrated design cover the 24 people who have both an EB and an MVO recording, so its clench-only
-rates differ slightly from Table~\ref{tab:key2}, which includes everyone.
+task (EB), which the calibrated design uses for training; head turns is the MVO task. The columns of
+the tables do not all cover the same number of people. Commands carried out are counted in the \CuePeopleBCal{} people with a clench
+recording (BT; \CuesBCal{} cues) in both designs. The eyes-open rates cover \OpenPeopleBCal{} people in the calibrated design,
+those with both an EB and an MVO recording (all of them among the \CuePeopleBCal), and \OpenPeopleAToB{} without calibration. The calibrated clench-only
+rates therefore differ slightly from Table~\ref{tab:key2}, which includes everyone.
 
 \textit{Two keys against one.} In the \OpenMinutesBCal{} eyes-open minutes of the calibrated design, the
 clench detector alone issues \OpenCountBCalKTwo{} unintended commands. Requiring Key~1 first leaves
@@ -447,7 +449,7 @@ design, of which the clench removes \OwnCutBCalAlpha, \OwnCutBCalEegnet{} and
 \OwnCutAToBUbm\,\%. Neither key is usable alone.
 
 \textit{Commands carried out.} The clench detector bounds the result: it finds \HitsBCalKTwo{} of the
-\CuesBCal{} cued clenches. With calibration, \ubm{} followed by a clench carries out \HitsBCalUbm{}
+\CuesBCal{} cued clenches of \CuePeopleBCal{} people. With calibration, \ubm{} followed by a clench carries out \HitsBCalUbm{}
 (\HitPctBCalUbm\,\%) and raw alpha followed by a clench \HitsBCalAlpha{} (\HitPctBCalAlpha\,\%); the
 per-person difference is \SuccDiffBCalUbmVsAlpha{} ($p$\SuccPBCalUbmVsAlpha, uncorrected). EEGNet
 followed by a clench carries out \HitsBCalEegnet{} (\HitPctBCalEegnet\,\%), which does not differ
@@ -583,8 +585,7 @@ cannot be tested without motion data.
 and resting high-frequency power at the ear electrodes tells which.
 
 \subsection{Why the decoders may rank this way}
-This subsection is interpretation: mechanisms consistent with the results above, none of them
-tested in isolation.
+This subsection is interpretation: it names possible mechanisms, none of them tested in isolation.
 
 \textit{Alpha is a physiological prior.} Closing the eyes raises 8--13~Hz power over the posterior
 scalp in almost everyone \cite{berger1929,barry2007eyes}, and TP9 and TP10 are the Muse electrodes
@@ -598,8 +599,8 @@ people in dataset A, mostly home recordings.
 windows cut from one cue overlap and are not independent examples. The \ubm{} head weighs
 \UbmWidth{} embedding dimensions, the raw-alpha rule one. With so few examples a linear head can
 separate the calibration cues by incidental differences, such as slow drift or muscle tone, and
-these do not hold later. Consistent with this, in the pilot the head trained on dataset A
-separates closed eyes from quiet rest worse than from activity.
+these may not hold later. This mechanism is untested: none of our results isolates it, and testing it
+would require varying the length of the calibration.
 
 \textit{A frozen encoder cannot adapt to the device.} Four dry electrodes on a consumer amplifier
 are probably far from most of what the encoder was pretrained on. Its weights are fixed, so the

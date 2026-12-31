@@ -167,7 +167,7 @@ Universal Brain as Key 1 (eyes closed), then the live jaw-clench detector as Key
 | B, calibrated on the person | 0.88 | 0.83 | 0.83 | 0.87 |
 | Trained on A, tested on B | **0.90** | 0.63 | 0.71 | 0.78 |
 
-| Both keys on B, calibrated | Commands carried out (of 520) | Unintended commands in 73 eyes-open minutes |
+| Both keys on B, calibrated | Commands carried out (of 520, 26 people) | Unintended commands in 73 eyes-open minutes (24 people) |
 |---|---|---|
 | Clench only | 360 | 190 |
 | Raw alpha, then clench | 313 | 34 |
