@@ -74,8 +74,8 @@ window.CONTENT = {
       name: "Nguyen Huong Giang", photo: "", role: "",
       details: {
         "About": "nerdy but cute girl",
-        "What I did": ["Developed the two-key pipeline","Offline two-key benchmark on public Muse 2 data", "EEGNet and Universal Brain comparison", "Pilot analysis and the report", "Results quality check"],
-        "Find me": { GitHub: "https://github.com/NguyenHuongGiang1610", Email: "" },
+        "What I did": ["Designed and proposed the two-key pipeline and model","Offline two-key benchmark on public Muse 2 data", "Conducted experiment and test on team's recordings data", "Wrote and verified the paper", "Designed the recording guide for data recording","Searched for public datasets and references"],
+        "Find me": { GitHub: "https://github.com/NguyenHuongGiang1610", Email: "", Roblox: "https://www.roblox.com/users/885384757/profile"},
       },
     },
     {
@@ -103,7 +103,7 @@ window.CONTENT = {
       },
     },
     {
-      name: "Trần Công Minh", photo: "", role: "", badge: "diamond", sparkle: true, rank: "immortal.png", fireworks: true,
+      name: "Trần Công Minh", photo: "", role: "Sponsor & Mentor & Teacher", badge: "diamond", sparkle: true, rank: "immortal.png", fireworks: true,
       details: {
         "About": "",
         "What I did": [],
