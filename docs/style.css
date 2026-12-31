@@ -54,6 +54,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cut{position:absolute;inset:0;z-index:1;padding:inherit;background-color:inherit;display:flex;align-items:center;font-style:normal;white-space:pre-line;text-align:left;pointer-events:none}
 .cut::before{content:attr(data-t)}
 :is(.btn,.quiet,.tabs button,.key):focus-visible{--bg:var(--ink);color:var(--card)}
+/* the gear at the top right, and the panel it opens */
+.settings{position:relative;flex:none}
+#gear{display:grid;place-items:center;width:44px;height:44px;padding:0;border:2px solid var(--ink);background:var(--card);color:var(--ink);transition:background-color .12s linear,color .12s linear}
+#gear svg{width:26px;height:26px;fill:none;stroke:currentColor;transition:transform .35s var(--ease)}
+#gear[aria-expanded=true]{background:var(--ink);color:var(--card)}#gear[aria-expanded=true] svg{transform:rotate(45deg)}
+@media(hover:hover){#gear:hover{background:var(--ink);color:var(--card)}}
+#settings{position:absolute;top:calc(100% + 14px);right:0;display:grid;gap:10px;width:max-content;padding:14px;background:var(--white);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+#settings[hidden]{display:none}
 #trail{position:fixed;inset:0;width:100%;height:100%;max-width:none;z-index:50;pointer-events:none}
 #fireworks{position:fixed;inset:0;width:100%;height:100%;max-width:none;z-index:44;pointer-events:none}
 #danger{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0;mix-blend-mode:multiply;background:radial-gradient(ellipse at center,#ff6a62 25%,#f01024 100%)}
@@ -214,7 +222,7 @@ footer p{margin:0}footer b{font:700 18px var(--head);margin-right:10px}footer a{
 @media(max-width:900px){
   .hero,.abstract,.two,.ends,.works,.split,#person{grid-template-columns:1fr}
   .hero{margin-top:clamp(90px,15vh,150px)}.demo{clip-path:polygon(0 0,100% 0,100% 100%,44px 100%,0 calc(100% - 44px))}.try{border-left:0}.hero-text{padding-bottom:28px}.rail{display:none}.sky{min-height:min(84vw,440px)}
-  .nav{flex-wrap:wrap;gap:0 12px}.nav nav{order:3;width:100%;margin:0 -10px}.quiet{margin-left:auto}html{scroll-padding-top:120px}
+  .nav{flex-wrap:wrap;gap:0 12px}.nav nav{order:3;width:100%;margin:0 -10px}.settings{margin-left:auto}html{scroll-padding-top:120px}
   .flow{grid-template-columns:repeat(3,1fr);grid-template-areas:"band band band" "clean jaw head" "read jaw head" "line jawline head" "gate gate gate" "arm arm arm";gap:26px 10px}
   .node b{font-size:15px}.node{min-height:72px}
 }
