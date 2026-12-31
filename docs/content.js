@@ -59,6 +59,7 @@ window.CONTENT = {
 
   // One entry per person. Copy a whole { ... } block to add someone.
   // photo:   put a square picture in docs/team/ and write "team/name.jpg". Without one, a pattern is drawn.
+  // badge:   "diamond" puts a small diamond in the bottom right corner of the avatar. Leave it out for none.
   // details: add, rename, reorder or delete headings freely. Three kinds of value work:
   //            "some text"                     a paragraph
   //            ["first thing", "second thing"]  a list
@@ -91,10 +92,18 @@ window.CONTENT = {
       },
     },
     {
-      name: "Trần Khoa Tùng", photo: "", role: "",
+      name: "biay3x", photo: "", role: "",
       details: {
         "About": "",
-        "What I did": ["Started the project repository"],
+        "What I did": [],
+        "Find me": { GitHub: "https://github.com/biay3x", Email: "" },
+      },
+    },
+    {
+      name: "Trần Công Minh", photo: "", role: "", badge: "diamond",
+      details: {
+        "About": "",
+        "What I did": [],
         "Find me": { GitHub: "", Email: "" },
       },
     },

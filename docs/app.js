@@ -464,13 +464,14 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
     for (let r = 0; r < 8; r++) { let l = ""; for (let x = -4; x <= 154; x += 3) { const env = Math.exp(-(((x - 75 - 24 * Math.sin(seed + r * .5)) / 34) ** 2)); l += `${l ? "L" : "M"}${x} ${(40 + r * 14 - 30 * env * Math.abs(Math.sin(x * (.06 + seed % 7 * .014) + r * 1.1 + seed))).toFixed(1)}`; } d += `<path d="${l}V160H-4z" fill="${bg}" stroke="#111416" stroke-width="2.5"/>`; }
     return `<svg class="face" viewBox="0 0 150 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h150v150H0z" fill="${bg}"/>${d}</svg>`;
   };
+  const badge = p => p.badge === "diamond" ? '<svg class="badge" viewBox="0 0 32 28" aria-hidden="true"><path d="M8 2H24L30 10 16 26 2 10Z" fill="#7fe9f5"/><path d="M8 2 11 10H2ZM24 2 21 10H30Z" fill="#19c8d8"/><path d="M11 10H21L16 26Z" fill="#fff"/><path d="M8 2H24L30 10 16 26 2 10ZM2 10H30M8 2 11 10 16 2 21 10 24 2M11 10 16 26 21 10" fill="none" stroke="#111416" stroke-width="1.6" stroke-linejoin="round"/></svg>' : "";
   const todo = '<p class="todo">To be added</p>', mail = u => /^[^/:]+@[^/]+$/.test(u) ? "mailto:" + u : u;
   const value = v => {
     if (Array.isArray(v)) { v = v.filter(Boolean); return v.length ? `<ul>${v.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : todo; }
     if (v && typeof v === "object") { v = Object.entries(v).filter(([, u]) => u && safe(mail(u))); return v.length ? `<p class="row">${v.map(([n, u]) => `<a href="${safe(mail(u))}" ${out}>${esc(n)}</a>`).join("")}</p>` : todo; }
     return v ? `<p>${esc(v)}</p>` : todo;
   };
-  $("#people").innerHTML = team.map((p, i) => `<button class="avatar" data-p="${i}" data-tip="${esc(p.name)}" aria-label="${esc(p.name)}" aria-expanded="false" aria-controls="person">${face(p, i)}</button>`).join("");
+  $("#people").innerHTML = team.map((p, i) => `<button class="avatar" data-p="${i}" data-tip="${esc(p.name)}" aria-label="${esc(p.name)}" aria-expanded="false" aria-controls="person">${face(p, i)}${badge(p)}</button>`).join("");
   let openOne = -1;
   function show(i) {
     openOne = i;
