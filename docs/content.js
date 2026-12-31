@@ -5,6 +5,15 @@
 --------------------------------------------------------------------------- */
 window.CONTENT = {
 
+  // The picture behind the page. Easiest way to change it: replace docs/background.jpg with your own
+  // file of the same name (about 2560 x 1440). Or put another file in docs/ and write its name here.
+  background: {
+    image: "background.jpg",
+    position: "center",   // which part stays visible: "center", "top", "left bottom", "30% 60%"
+    whiten: 0,            // 0 = the picture as it is, 0.5 = half faded to white, 1 = plain white
+    blur: 0,              // softness in pixels, for example 6
+  },
+
   // The project's own links. The first two also feed the buttons at the top of the page.
   links: [
     { name: "Paper", note: "Full benchmark report (PDF)", url: "https://github.com/TsukishioKuusa/Telekinetic/blob/main/paper/main.pdf" },
@@ -25,33 +34,46 @@ window.CONTENT = {
     { kind: "Your pick", title: "Add another related work here", by: "Edit docs/content.js", url: "" },
   ],
 
-  // One entry per person. Empty fields show as "To be added" when the card is opened.
-  // photo: put a square picture in docs/team/ and write "team/name.jpg"; without one, a signal pattern is drawn.
-  // work: drafted from the Git history. Please check and correct it.
+  // One entry per person. Copy a whole { ... } block to add someone.
+  // photo:   put a square picture in docs/team/ and write "team/name.jpg". Without one, a pattern is drawn.
+  // details: add, rename, reorder or delete headings freely. Three kinds of value work:
+  //            "some text"                     a paragraph
+  //            ["first thing", "second thing"]  a list
+  //            { GitHub: "https://..." }        links (an email address works too)
+  //          Anything left empty shows as "To be added".
+  // "What I did" is drafted from the Git history. Please check and correct it.
   team: [
     {
-      name: "Nguyen Huong Giang", role: "", affiliation: "", photo: "",
-      bio: "",
-      work: ["Offline two-key benchmark on public Muse 2 data", "EEGNet and Universal Brain comparison", "Pilot analysis and the report"],
-      links: { GitHub: "", Email: "", Website: "" },
+      name: "Nguyen Huong Giang", photo: "", role: "",
+      details: {
+        "About": "",
+        "What I did": ["Offline two-key benchmark on public Muse 2 data", "EEGNet and Universal Brain comparison", "Pilot analysis and the report"],
+        "Find me": { GitHub: "", Email: "" },
+      },
     },
     {
-      name: "Anatralmao", role: "", affiliation: "", photo: "",
-      bio: "",
-      work: ["Two-key arm control and headband reconnection", "Raspberry Pi arm server and its safety stops", "Volunteer recordings P01 to P04"],
-      links: { GitHub: "", Email: "", Website: "" },
+      name: "Anatralmao", photo: "", role: "",
+      details: {
+        "About": "",
+        "What I did": ["Two-key arm control and headband reconnection", "Raspberry Pi arm server and its safety stops", "Volunteer recordings P01 to P04"],
+        "Find me": { GitHub: "", Email: "" },
+      },
     },
     {
-      name: "TsukishioKuusa", role: "", affiliation: "", photo: "",
-      bio: "",
-      work: ["First replay prototype from EEG to arm", "Noise-filtering pipeline", "Universal Brain in the pipeline"],
-      links: { GitHub: "https://github.com/TsukishioKuusa", Email: "", Website: "" },
+      name: "TsukishioKuusa", photo: "", role: "",
+      details: {
+        "About": "",
+        "What I did": ["First replay prototype from EEG to arm", "Noise-filtering pipeline", "Universal Brain in the pipeline"],
+        "Find me": { GitHub: "https://github.com/TsukishioKuusa", Email: "" },
+      },
     },
     {
-      name: "Trần Khoa Tùng", role: "", affiliation: "", photo: "",
-      bio: "",
-      work: ["Started the project repository"],
-      links: { GitHub: "", Email: "", Website: "" },
+      name: "Trần Khoa Tùng", photo: "", role: "",
+      details: {
+        "About": "",
+        "What I did": ["Started the project repository"],
+        "Find me": { GitHub: "", Email: "" },
+      },
     },
   ],
 };

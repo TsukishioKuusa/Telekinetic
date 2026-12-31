@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Telekinetic</title>
 <meta name="description" content="Controlling a robot arm from a four-electrode EEG headband with two keys: close your eyes to propose, clench your jaw to confirm.">
-<meta name="theme-color" content="#17122e">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f5e642' d='M0 0h32v24l-8 8H0z'/%3E%3Cpath fill='none' stroke='%2317122e' stroke-width='3' d='M4 17h6l3-8 5 15 3-7h7'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ffe600' d='M0 0h32v24l-8 8H0z'/%3E%3Cpath fill='none' stroke='%23111416' stroke-width='3' d='M4 17h6l3-8 5 15 3-7h7'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="backdrop" aria-hidden="true"></div>
 <a class="skip" href="#abstract">Skip to content</a>
 
 <header class="nav">
@@ -26,23 +27,25 @@
 <main id="top">
 
 <section class="hero" id="hero">
+  <div class="hero-text">
+    <h1>Telekinetic</h1>
+    <p class="lead">Moving a robot arm from a four-electrode headband. Closing your eyes proposes a command, clenching your jaw confirms it, and the arm needs both.</p>
+    <p class="authors" id="authors"></p>
+    <p class="row"><a class="btn solid" id="goPaper" href="#links">Read the paper</a><a class="btn" id="goCode" href="#links">Code</a><a class="btn" href="#pipeline">See the pipeline</a></p>
+  </div>
+  <div class="demo">
   <div class="sky" aria-hidden="true">
     <svg id="moon" viewBox="0 0 700 700"></svg>
     <svg id="city" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice"></svg>
     <canvas id="trace"></canvas>
     <svg id="heroArm" viewBox="0 0 700 700"></svg>
   </div>
-  <div class="hero-text">
-    <h1>Telekinetic</h1>
-    <p class="lead">Moving a robot arm from a four-electrode headband. Closing your eyes proposes a command, clenching your jaw confirms it, and the arm needs both.</p>
-    <p class="authors" id="authors"></p>
-    <p class="row"><a class="btn solid" id="goPaper" href="#links">Read the paper</a><a class="btn" id="goCode" href="#links">Code</a><a class="btn" href="#pipeline">See the pipeline</a></p>
     <div class="try">
       <div class="row">
         <button class="key k1" id="heroEyes" aria-pressed="false"><b>Key 1</b><span>Close your eyes</span></button>
         <button class="key k2" id="heroJaw"><b>Key 2</b><span>Clench your jaw</span></button>
       </div>
-      <p id="heroSay" role="status">Try it: press Key 1, wait for the ring around the moon, then press Key 2.</p>
+      <p id="heroSay" role="status">Try it: press Key 1, wait for the red ring, then press Key 2.</p>
       <p class="fine">Simulated signal, slowed down.</p>
     </div>
   </div>
@@ -187,14 +190,14 @@
 </section>
 
 <section class="band team" id="team">
-  <div class="head"><h2>Contributors</h2><p>Select a person to see what they worked on and how to reach them.</p></div>
+  <div class="head"><h2>Contributors</h2><p>Select an avatar to open that person’s details.</p></div>
   <div class="people" id="people"></div>
+  <div class="drawer" id="drawer"><div><div id="person" role="region" aria-live="polite" aria-label="Contributor details"></div></div></div>
 </section>
 </main>
 
 <footer class="band"><p><b>Telekinetic</b> Muse 2 headband to myCobot 280 Pi.</p><a href="#top">Back to top</a></footer>
 
-<dialog id="person" aria-labelledby="pName"></dialog>
 <div id="tip" role="tooltip" hidden></div>
 <noscript><p class="band">The figures on this page need JavaScript. The full results are in the paper, in the project repository.</p></noscript>
 

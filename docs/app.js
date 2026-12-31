@@ -1,8 +1,8 @@
 "use strict";
 /* Shared helpers, hero, pipeline player, links, contributors. Step figures are in steps.js. */
 const $ = s => document.querySelector(s);
-const C = { ink: "#f1edfb", soft: "#bdb4d8", line: "#453a75", night: "#17122e", dusk: "#211a40", panel: "#2a2250",
-  yellow: "#f5e642", cyan: "#5fdbe2", pink: "#ff7a9f", alpha: "#a99a00", eegnet: "#0fa3b1", ubm_lr: "#f2487e", bands_lr: "#8d84b0", clench: "#8d84b0", own: "#a99a00" };
+const C = { ink: "#111416", soft: "#566065", line: "#cfd6d8", ground: "#f2f4f4", yellow: "#ffe600", cyan: "#0090a5", pink: "#d11a43",
+  alpha: "#b39600", eegnet: "#0090a5", ubm_lr: "#b80f35", bands_lr: "#8b9599", clench: "#8b9599", own: "#b39600" };
 const NAMES = { alpha: "Alpha rule", eegnet: "EEGNet", ubm_lr: "Universal Brain", bands_lr: "Band powers", clench: "Clench only", own: "Alpha rule" };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -87,6 +87,36 @@ function showTip(e) {
 document.addEventListener("pointermove", showTip); document.addEventListener("focusin", showTip);
 document.addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
 
+/* ---------- background picture, set in content.js ---------- */
+{
+  const b = window.CONTENT.background || {}, el = $("#backdrop");
+  if (b.image) el.style.backgroundImage = `url("${encodeURI(b.image)}")`;
+  if (b.position) el.style.backgroundPosition = b.position;
+  if (b.blur) { el.style.filter = `blur(${+b.blur}px)`; el.style.inset = `-${b.blur * 2}px`; }
+  el.style.setProperty("--whiten", clamp(+b.whiten || 0));
+}
+
+/* ---------- buttons: glitch on hover (style.css), pop and shards on press ---------- */
+{
+  const HOT = "button,.btn,.own a";
+  // The glitch slices are copies of the button's own words, so refresh them as the pointer arrives.
+  const copy = e => { const el = e.target.closest?.(HOT); if (el) el.dataset.t = el.innerText.trim(); };
+  document.addEventListener("pointerover", copy); document.addEventListener("focusin", copy);
+  document.addEventListener("click", e => {
+    const el = e.target.closest(HOT); if (!el) return;
+    copy(e);
+    if (still) return;
+    el.animate([{ scale: .88 }, { scale: 1.13, offset: .35 }, { scale: .96, offset: .65 }, { scale: 1 }], { duration: 420, easing: "ease-out" });
+    const r = el.getBoundingClientRect(), x = e.clientX || r.left + r.width / 2, y = e.clientY || r.top + r.height / 2;
+    for (let i = 0; i < 12; i++) {
+      const s = document.createElement("i"), a = i / 12 * 6.283 + Math.random() * .5, far = 46 + Math.random() * 62, size = 5 + Math.random() * 9;
+      s.className = "shard"; s.style.cssText = `left:${x}px;top:${y}px;width:${size * (i % 3 ? 1 : 2.4)}px;height:${size * .7}px;background:${["#ffe600", "#19c8d8", "#ff3b55", "#111416"][i % 4]}`;
+      document.body.append(s);
+      s.animate([{ transform: "translate(-50%,-50%) scale(1.3)" }, { transform: `translate(${Math.cos(a) * far}px,${Math.sin(a) * far}px) rotate(${Math.random() * 200 - 100}deg) scale(0)` }], { duration: 480 + Math.random() * 260, easing: "cubic-bezier(.12,.7,.3,1)" }).onfinish = () => s.remove();
+    }
+  }, true);
+}
+
 /* ---------- simulated EEG, a plain function of time ---------- */
 const WAVES = [[.7, 9], [1.3, 7], [2.1, 6], [3.4, 5], [4.9, 4], [6.3, 3.6], [15.2, 2.4], [19.7, 2.2], [23.1, 1.8], [28.6, 1.4]];
 const BUZZ = [31, 37.3, 44.1, 52.7, 61.9, 70.3, 83.7];
@@ -101,16 +131,16 @@ const noise = (t, s) => Math.sin(t * 2.3 + s) * .5 + Math.sin(t * 5.1 + s * 2) *
 
 /* ---------- robot arm, side view; used in the hero and in step 8 ---------- */
 function makeArm(svg, { x, y, k, front = "" }) {
-  const body = (w, h, glow) => `<rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" rx="${w * .42}" fill="#d9d2ec"/><rect x="${-w / 2}" y="${-h}" width="${w * .42}" height="${h}" rx="${w * .2}" fill="#9d92c4"/><rect x="${w * .28}" y="${-h + 14}" width="4" height="${h - 28}" rx="2" fill="${glow}"/>`;
-  const joint = r => `<circle r="${r}" fill="#efeaf9"/><path d="M0 ${-r}A${r} ${r} 0 0 0 0 ${r}A${r * 1.5} ${r * 1.5} 0 0 1 0 ${-r}" fill="#9d92c4"/><circle r="${r * .42}" fill="#2a2250"/><circle r="${r * .2}" fill="#f5e642"/>`;
-  svg.innerHTML += `<g transform="translate(${x} ${y}) scale(${k})">
-    <path d="M-74 0h148l-10-46h-128z" fill="#bdb3da"/><path d="M-74 0h62l-4-46h-48z" fill="#857ab0"/><rect x="14" y="-30" width="36" height="8" rx="2" fill="#2a2250"/>
-    <rect x="-34" y="-84" width="68" height="44" rx="10" fill="#d9d2ec"/><rect x="-34" y="-84" width="26" height="44" rx="10" fill="#9d92c4"/>
-    <g data-j transform="translate(0 -96)">${body(50, 158, "#5fdbe2")}
-      <g data-j transform="translate(0 -158)">${body(42, 146, "#ff7a9f")}
-        <g data-j transform="translate(0 -146)">${body(34, 78, "#f5e642")}
-          <g transform="translate(0 -78)"><rect x="-21" y="-16" width="42" height="18" rx="5" fill="#857ab0"/>
-            <g data-f><path d="M-19 -14v-28l9 -18v46z" fill="#efeaf9"/></g><g data-f><path d="M19 -14v-28l-9 -18v46z" fill="#bdb3da"/></g></g>
+  const body = (w, h, glow) => `<rect x="${-w / 2}" y="${-h}" width="${w}" height="${h}" rx="${w * .42}" fill="#ffffff"/><rect x="${-w / 2}" y="${-h}" width="${w * .42}" height="${h}" rx="${w * .2}" fill="#aeb9bd" stroke="none"/><rect x="${w * .28}" y="${-h + 14}" width="4" height="${h - 28}" rx="2" fill="${glow}" stroke="none"/>`;
+  const joint = r => `<circle r="${r}" fill="#ffffff"/><path d="M0 ${-r}A${r} ${r} 0 0 0 0 ${r}A${r * 1.5} ${r * 1.5} 0 0 1 0 ${-r}" fill="#aeb9bd" stroke="none"/><circle r="${r * .42}" fill="#111416"/><circle r="${r * .2}" fill="#ffe600" stroke="none"/>`;
+  svg.innerHTML += `<g transform="translate(${x} ${y}) scale(${k})" stroke="#111416" stroke-width="3" stroke-linejoin="round">
+    <path d="M-74 0h148l-10-46h-128z" fill="#dfe5e7"/><path d="M-74 0h62l-4-46h-48z" fill="#8b979c"/><rect x="14" y="-30" width="36" height="8" rx="2" fill="#111416"/>
+    <rect x="-34" y="-84" width="68" height="44" rx="10" fill="#ffffff"/><rect x="-34" y="-84" width="26" height="44" rx="10" fill="#aeb9bd" stroke="none"/>
+    <g data-j transform="translate(0 -96)">${body(50, 158, "#19c8d8")}
+      <g data-j transform="translate(0 -158)">${body(42, 146, "#ff3b55")}
+        <g data-j transform="translate(0 -146)">${body(34, 78, "#ffe600")}
+          <g transform="translate(0 -78)"><rect x="-21" y="-16" width="42" height="18" rx="5" fill="#8b979c"/>
+            <g data-f><path d="M-19 -14v-28l9 -18v46z" fill="#ffffff"/></g><g data-f><path d="M19 -14v-28l-9 -18v46z" fill="#dfe5e7"/></g></g>
         ${joint(23)}</g>${joint(28)}</g>${joint(34)}</g>${front}</g>`;
   const g = [...svg.querySelectorAll("[data-j]")], f = [...svg.querySelectorAll("[data-f]")], at = [-96, -158, -146];
   return (a, open = 0) => {
@@ -121,10 +151,8 @@ function makeArm(svg, { x, y, k, front = "" }) {
 
 /* ---------- hero ---------- */
 {
-  $("#moon").innerHTML = `<defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf6b8"/><stop offset="1" stop-color="#f3b98f"/></linearGradient><clipPath id="mc"><circle cx="410" cy="250" r="200"/></clipPath></defs>
-    <circle cx="410" cy="250" r="200" fill="url(#mg)"/><g clip-path="url(#mc)" fill="#d99a86" opacity=".38"><circle cx="330" cy="180" r="52"/><circle cx="470" cy="130" r="30"/><circle cx="520" cy="270" r="66"/><circle cx="390" cy="330" r="36"/><circle cx="300" cy="300" r="22"/><circle cx="440" cy="215" r="16"/><path d="M210 250a200 200 0 0 0 400 0a215 215 0 0 1-400 0z"/></g>
-    <circle cx="410" cy="250" r="224" fill="none" stroke="#f1edfb" stroke-opacity=".16" stroke-width="7"/>
-    <circle id="ring" cx="410" cy="250" r="224" fill="none" stroke="#5fdbe2" stroke-width="7" stroke-linecap="round" pathLength="100" stroke-dasharray="0 200" transform="rotate(-90 410 250)"/>`;
+  $("#moon").innerHTML = `<circle cx="410" cy="250" r="200" fill="#fffdf0"/><circle cx="410" cy="250" r="222" fill="none" stroke="#111416" stroke-opacity=".14" stroke-width="10"/>
+    <circle id="ring" cx="410" cy="250" r="222" fill="none" stroke="#ff3b55" stroke-width="10" pathLength="100" stroke-dasharray="0 200" transform="rotate(-90 410 250)"/>`;
   let r = 7; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647;
   const row = (color, low, high, wide, lit) => {
     let s = "", w = "";
@@ -132,14 +160,14 @@ function makeArm(svg, { x, y, k, front = "" }) {
       const bw = wide * (.6 + rnd() * .9), h = low + (high - low) * rnd() ** 1.5, y = 420 - h, k = rnd();
       s += k < .3 ? `M${x} 420V${y + 26}L${x + bw * .55} ${y}H${x + bw}V420z` : k < .55 ? `M${x} 420V${y}h${bw * .4}v-24h${bw * .22}v24H${x + bw}V420z` : `M${x} 420V${y}H${x + bw}V420z`;
       if (lit) for (let wy = y + 40; wy < 410; wy += 15) for (let wx = x + 10; wx < x + bw - 12; wx += 13)
-        if (rnd() < lit) w += `<rect x="${wx | 0}" y="${wy | 0}" width="7" height="5" fill="${["#f5e642", "#5fdbe2", "#ff7a9f", "#ffd3a8"][rnd() * 4 | 0]}" opacity="${(.45 + rnd() * .5).toFixed(2)}"/>`;
+        if (rnd() < lit) w += `<rect x="${wx | 0}" y="${wy | 0}" width="7" height="5" fill="${["#ffe600", "#19c8d8", "#ff3b55", "#ffffff"][rnd() * 4 | 0]}" opacity="${(.45 + rnd() * .5).toFixed(2)}"/>`;
       x += bw + (rnd() < .2 ? 10 : 0);
     }
     return `<path d="${s}" fill="${color}"/>${w}`;
   };
-  $("#city").innerHTML = row("#74356f", 150, 400, 64, 0) + row("#4a2762", 90, 290, 84, .05) + row("#251a45", 40, 190, 110, .1);
+  $("#city").innerHTML = row("#f0d400", 150, 400, 64, 0) + row("#d6ba00", 90, 290, 84, 0) + row("#111416", 40, 170, 110, .12);
   const pose = makeArm($("#heroArm"), { x: 250, y: 640, k: 1, front: "" });
-  $("#heroArm").insertAdjacentHTML("afterbegin", `<path d="M90 640h330v60H90z" fill="#17122e"/><path d="M90 640h330v9H90z" fill="#5a3a80"/><path d="M60 676h400v24H60z" fill="#120e25"/>`);
+  $("#heroArm").insertAdjacentHTML("afterbegin", `<path d="M90 640h330v60H90z" fill="#111416"/><path d="M90 640h330v9H90z" fill="#566065"/>`);
 
   const REST = [-24, 78, 58], REACH = [4, 26, 22], now = [...REST];
   const s = { eyes: false, picked: false, score: 0, win: 0, jaw: 0, go: 0, open: 0, user: false, demo: 1.5, step: 0, x: 0 };
@@ -177,7 +205,7 @@ function makeArm(svg, { x, y, k, front = "" }) {
     s.n = (s.n || 0) + dt * 34;
     const { g, w, h } = b; g.clearRect(0, 0, w, h);
     const mid = h * .6, step = 3, count = Math.ceil(w / step) + 1, phase = t * 34 / N;
-    g.lineWidth = 2.5; g.strokeStyle = C.yellow;
+    g.lineWidth = 2.5; g.strokeStyle = C.ink;
     line(g, count, i => i * step, i => {
       const u = clamp(i * step / w), [a, j] = hist[Math.min(hist.length - 1, u * hist.length | 0)] || [0, 0];
       return mid - eeg((u + phase) * 3.6 * Math.max(.45, w / 1400), { alpha: a, jaw: j }) * h / 420;
@@ -196,7 +224,7 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
   $("#flow").insertAdjacentHTML("beforeend", Object.entries(nodes).map(([k, [name, sub, step, c]]) =>
     `<a class="node ${c}" id="n-${k}" style="grid-area:${k}" href="#step-${step}"><b>${name}</b><span>${sub}</span></a>`).join(""));
   const node = Object.fromEntries(Object.keys(nodes).map(k => [k, $("#n-" + k)]));
-  const EDGES = [["band", "clean", C.cyan], ["clean", "read", C.cyan], ["read", "line", C.cyan], ["line", "gate", C.cyan], ["band", "jaw", C.pink], ["jaw", "jawline", C.pink], ["jawline", "gate", C.pink], ["band", "head", C.ink], ["head", "gate", C.ink], ["gate", "arm", C.yellow]];
+  const EDGES = [["band", "clean", C.cyan], ["clean", "read", C.cyan], ["read", "line", C.cyan], ["line", "gate", C.cyan], ["band", "jaw", C.pink], ["jaw", "jawline", C.pink], ["jawline", "gate", C.pink], ["band", "head", C.ink], ["head", "gate", C.ink], ["gate", "arm", C.ink]];
 
   /* Four situations, 12 s each. Signals are made up; the rules below decide what happens. */
   const LEN = 12, HOP = .05, THR = .42;
@@ -265,7 +293,7 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
       const live = { line: st.yes && !st.veto, jawline: st.hit, head: !st.veto, gate: st.go };
       for (const p of paths) {
         const open = p.a in live ? live[p.a] : true;
-        g.lineWidth = 2; g.strokeStyle = open ? p.color : C.line; g.globalAlpha = open ? .55 : 1; line(g, 21, k => p.pts[k][0], k => p.pts[k][1]); g.globalAlpha = 1;
+        g.lineWidth = 2; g.strokeStyle = open ? p.color : C.line; g.globalAlpha = open ? .6 : 1; line(g, 21, k => p.pts[k][0], k => p.pts[k][1]); g.globalAlpha = 1;
         if (!open) continue;
         g.fillStyle = p.color;
         for (let k = 0; k < 2; k++) { const u = (flowT * .55 + k / 2) % 1, f = u * 19.99, q = p.pts[f | 0], z = p.pts[(f | 0) + 1], r = f % 1;
@@ -275,7 +303,7 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
     const { g, w, h } = b; g.clearRect(0, 0, w, h);
     const X = s => 9 + s / LEN * (w - 18), row = h / 3, n = scene.score.length;
     const win = scene.state.map(s => s.win > 0);
-    for (let a = 0; a < n; a++) if (win[a] && !win[a - 1]) { let z = a; while (win[z]) z++; const from = a * HOP, to = Math.min(z * HOP, t); if (to > from) { g.fillStyle = "#5fdbe22e"; g.fillRect(X(from), 0, X(to) - X(from), h); } }
+    for (let a = 0; a < n; a++) if (win[a] && !win[a - 1]) { let z = a; while (win[z]) z++; const from = a * HOP, to = Math.min(z * HOP, t); if (to > from) { g.fillStyle = "#ffe60088"; g.fillRect(X(from), 0, X(to) - X(from), h); } }
     [["Alpha score", scene.score, C.cyan, THR, .8, "your threshold", v => v], ["Jaw power", scene.power, C.pink, 8, 24, "8× resting level", v => v], ["Head movement", scene.motion, C.ink, 1, 2.4, "limit", v => v]].forEach(([name, data, color, thr, top, thrName], k) => {
       const base = row * (k + 1) - 8, Y = v => base - clamp(v / top) * (row - 34);
       g.strokeStyle = C.line; g.lineWidth = 1; g.beginPath(); g.moveTo(X(0), base); g.lineTo(X(LEN), base); g.stroke();
@@ -285,7 +313,7 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
       g.fillStyle = color; g.beginPath(); g.arc(X(t), Y(data[i]), 5, 0, 7); g.fill();
       label(g, name, X(0), row * k + 17, C.ink, "left", 600); label(g, thrName, X(LEN), row * k + 17, C.soft, "right");
     });
-    g.strokeStyle = C.yellow; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(t), 0); g.lineTo(X(t), h); g.stroke();
+    g.strokeStyle = C.ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(t), 0); g.lineTo(X(t), h); g.stroke();
     $("#scrub").value = t;
     let e = scene.events.length - 1; while (e > 0 && scene.events[e][0] > t + 1e-6) e--;
     if (e !== shown) { shown = e; say(scene.events[e][1]); }
@@ -323,29 +351,40 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
     setTimeout(() => { $("#copy").textContent = "Copy BibTeX"; }, 2200);
   };
 
-  /* ---------- contributors ---------- */
-  const team = window.CONTENT.team, GROUNDS = [["#5fdbe2", "#17122e"], ["#ff7a9f", "#17122e"], ["#f5e642", "#17122e"], ["#8d6fd6", "#f1edfb"]];
+  /* ---------- contributors: avatars, and one drawer with the details ---------- */
+  const team = window.CONTENT.team, GROUNDS = ["#ffe600", "#19c8d8", "#ff5a6e", "#ffffff"];
   // Without a photo, each person gets a signal pattern grown from the letters of their name.
   const face = (p, i) => {
     if (p.photo) return `<img class="face" src="${safe(p.photo)}" alt="">`;
-    const [bg, fg] = GROUNDS[i % 4]; let seed = 0; for (const c of p.name) seed = (seed * 31 + c.codePointAt(0)) % 9973;
+    const bg = GROUNDS[i % 4]; let seed = 0; for (const c of p.name) seed = (seed * 31 + c.codePointAt(0)) % 9973;
     let d = "";
-    for (let r = 0; r < 9; r++) { let l = ""; for (let x = -4; x <= 204; x += 4) { const env = Math.exp(-(((x - 100 - 34 * Math.sin(seed + r * .5)) / 46) ** 2)); l += `${l ? "L" : "M"}${x} ${(34 + r * 13 - 30 * env * Math.abs(Math.sin(x * (.05 + seed % 7 * .012) + r * 1.1 + seed))).toFixed(1)}`; } d += `<path d="${l}V160H-4z" fill="${bg}" stroke="${fg}" stroke-width="2"/>`; }
-    return `<svg class="face" viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h200v150H0z" fill="${bg}"/>${d}</svg>`;
+    for (let r = 0; r < 8; r++) { let l = ""; for (let x = -4; x <= 154; x += 3) { const env = Math.exp(-(((x - 75 - 24 * Math.sin(seed + r * .5)) / 34) ** 2)); l += `${l ? "L" : "M"}${x} ${(40 + r * 14 - 30 * env * Math.abs(Math.sin(x * (.06 + seed % 7 * .014) + r * 1.1 + seed))).toFixed(1)}`; } d += `<path d="${l}V160H-4z" fill="${bg}" stroke="#111416" stroke-width="2.5"/>`; }
+    return `<svg class="face" viewBox="0 0 150 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M0 0h150v150H0z" fill="${bg}"/>${d}</svg>`;
   };
-  $("#people").innerHTML = team.map((p, i) => `<button class="card" data-p="${i}" aria-haspopup="dialog">${face(p, i)}<div><b>${esc(p.name)}</b><span>${esc(p.role || "Role to be added")}</span></div></button>`).join("");
-  $("#authors").innerHTML = team.map((p, i) => `<button data-p="${i}" aria-haspopup="dialog">${esc(p.name)}</button>`).join(", ");
-  const box = $("#person"), todo = '<span class="todo">To be added</span>';
+  const todo = '<p class="todo">To be added</p>', mail = u => /^[^/:]+@[^/]+$/.test(u) ? "mailto:" + u : u;
+  const value = v => {
+    if (Array.isArray(v)) { v = v.filter(Boolean); return v.length ? `<ul>${v.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : todo; }
+    if (v && typeof v === "object") { v = Object.entries(v).filter(([, u]) => u && safe(mail(u))); return v.length ? `<p class="row">${v.map(([n, u]) => `<a href="${safe(mail(u))}" ${out}>${esc(n)}</a>`).join("")}</p>` : todo; }
+    return v ? `<p>${esc(v)}</p>` : todo;
+  };
+  $("#people").innerHTML = team.map((p, i) => `<button class="avatar" data-p="${i}" data-tip="${esc(p.name)}" aria-label="${esc(p.name)}" aria-expanded="false" aria-controls="person">${face(p, i)}</button>`).join("");
+  $("#authors").innerHTML = team.map((p, i) => `<button class="plain" data-p="${i}">${esc(p.name)}</button>`).join(", ");
+  let openOne = -1;
+  function show(i) {
+    openOne = i;
+    [...$("#people").children].forEach((b, k) => b.setAttribute("aria-expanded", k === i));
+    $("#drawer").classList.toggle("open", i >= 0);
+    if (i < 0) return;
+    const p = team[i];
+    $("#person").innerHTML = `<div class="who"><h3>${esc(p.name)}</h3><p>${esc(p.role) || "Role to be added"}</p></div><div class="about">${Object.entries(p.details || {}).map(([h, v]) => `<section><h4>${esc(h)}</h4>${value(v)}</section>`).join("")}</div>`;
+    if (!still) $("#person").animate([{ opacity: 0, transform: "translateX(-14px)" }, { opacity: 1, transform: "none" }], { duration: 380, easing: "cubic-bezier(.22,.8,.3,1)" });
+  }
   document.addEventListener("click", e => {
     const el = e.target.closest("[data-p]"); if (!el) return;
-    const p = team[el.dataset.p], contacts = Object.entries(p.links || {}).filter(([, u]) => u && safe(u));
-    box.innerHTML = `<div class="sheet">${face(p, +el.dataset.p)}<div><h2 id="pName">${esc(p.name)}</h2><p>${esc(p.role) || todo}${p.affiliation ? `, ${esc(p.affiliation)}` : ""}</p>
-      <div><h3>About</h3><p>${esc(p.bio) || todo}</p></div><div><h3>Worked on</h3>${p.work?.length ? `<ul>${p.work.map(w => `<li>${esc(w)}</li>`).join("")}</ul>` : todo}</div>
-      <div><h3>Find them</h3><p>${contacts.map(([n, u]) => `<a href="${safe(u.includes("@") && !/^mailto:/i.test(u) ? "mailto:" + u : u)}" ${out}>${esc(n)}</a>`).join(" &nbsp; ") || todo}</p></div>
-      <div><button class="btn" data-close>Close</button></div></div></div>`;
-    box.showModal();
+    const i = +el.dataset.p, fromTop = el.classList.contains("plain");
+    show(!fromTop && i === openOne ? -1 : i);
+    if (fromTop) $("#team").scrollIntoView();
   });
-  box.onclick = e => { if (e.target === box || e.target.closest("[data-close]")) box.close(); };
 }
 
 /* ---------- which section is on screen ---------- */
