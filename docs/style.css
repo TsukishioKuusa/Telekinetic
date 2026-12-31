@@ -55,6 +55,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cut::before{content:attr(data-t)}
 :is(.btn,.quiet,.tabs button,.key):focus-visible{--bg:var(--ink);color:var(--card)}
 #trail{position:fixed;inset:0;width:100%;height:100%;max-width:none;z-index:50;pointer-events:none}
+#danger{position:fixed;inset:0;z-index:45;pointer-events:none;opacity:0;mix-blend-mode:multiply;background:radial-gradient(ellipse at center,#ff6a62 25%,#f01024 100%)}
 .shard{position:fixed;z-index:40;pointer-events:none}
 
 input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--ink);cursor:pointer}
@@ -71,9 +72,7 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--ink);cursor
 .hero{width:var(--sheet);margin:clamp(110px,23vh,240px) auto 0;display:grid;grid-template-columns:1fr 1fr;background:var(--white)}
 .hero-text{padding:clamp(28px,4vw,60px) var(--pad);align-self:center}
 h1{font-size:clamp(46px,5.9vw,84px);font-weight:700;letter-spacing:-.02em;margin-left:-.04em}
-.lead{font-size:clamp(17px,1.4vw,20px);margin:16px 0}
-.authors{color:var(--soft)}.plain{background:none;border:0;padding:4px 0;color:var(--ink);text-decoration:underline;text-decoration-color:var(--cyan);text-decoration-thickness:2px;text-underline-offset:4px}
-.plain:hover{background:var(--yellow)}
+.lead{font-size:clamp(17px,1.4vw,20px);margin:16px 0 28px}
 .demo{clip-path:polygon(0 0,calc(100% - 44px) 0,100% 44px,100% 100%,0 100%);background:var(--yellow);display:flex;flex-direction:column}
 .sky{position:relative;flex:1;min-height:clamp(300px,42vh,420px);overflow:hidden}.sky>*{position:absolute;inset:0}
 #city{top:auto;width:100%;height:46%;max-width:none}#trace{top:auto;bottom:0;height:52%}

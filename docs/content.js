@@ -19,16 +19,20 @@ window.CONTENT = {
     sheet: "#dfe3e1",     // the page itself; darker = calmer, for example "#d2d7d4"
     yellow: "#f6ff00",    // glitch colour 1
     green: "#00ff55",     // glitch colour 2
+    textGlitch: 200,      // how long the words in a button glitch, in milliseconds
     borderGlitch: 1,      // how often the outer borders glitch: 0 = never, 1 = normal, 2 = twice as often
   },
 
-  // The afterimages that follow the mouse.
+  // The afterimages that follow the mouse. Their colour runs through the list below as the mouse moves.
+  // At the last colour the whole page turns red for a moment, then it all starts again.
   cursorTrail: {
-    on: true,             // false switches the trail off
+    on: true,             // false switches the trail and the red filter off
     life: 500,            // how long each afterimage lives, in milliseconds (1000 = one second)
-    gap: 16,              // distance between afterimages in pixels; smaller = denser
-    opacity: 0.9,         // 0 = invisible, 1 = solid
-    colors: ["#00ff55", "#00ffb7", "#00eaff", "#00a2ff", "#1457ff", "#ff1f5a", "#ff5a1f", "#ffa600", "#f6ff00", "#9dff00"],
+    overlap: 0.5,         // how much of each afterimage the next one covers: 0.5 = half
+    opacity: 1,           // 0 = invisible, 1 = solid
+    colors: ["#00e0c6", "#1f6bff", "#9a2bff", "#ff8a00", "#ff1430"],  // teal, blue, purple, orange, red
+    distance: 8000,       // how far the mouse travels, in pixels, from the first colour to the last
+    danger: 1000,         // how long the red filter stays, in milliseconds; 0 = no red filter
   },
 
   // The project's own links. The first two also feed the buttons at the top of the page.

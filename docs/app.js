@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const C = { ink: "#111416", soft: "#4a5559", line: "#b9c2c2", ground: "#ebeeec", yellow: "#f3e11a", cyan: "#00809a", pink: "#b00c32",
   alpha: "#9c8300", eegnet: "#00809a", ubm_lr: "#a80a2e", bands_lr: "#7f898d", clench: "#7f898d", own: "#9c8300" };
-const LOOK = { sheet: "#dfe3e1", yellow: "#f6ff00", green: "#00ff55", borderGlitch: 1, ...window.CONTENT.look };
+const LOOK = { sheet: "#dfe3e1", yellow: "#f6ff00", green: "#00ff55", textGlitch: 200, borderGlitch: 1, ...window.CONTENT.look };
 { const root = document.documentElement.style; root.setProperty("--white", LOOK.sheet); root.setProperty("--g1", LOOK.yellow); root.setProperty("--g2", LOOK.green); }
 const NAMES = { alpha: "Alpha rule", eegnet: "EEGNet", ubm_lr: "Universal Brain", bands_lr: "Band powers", clench: "Clench only", own: "Alpha rule" };
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -109,12 +109,13 @@ const between = (a, b) => a + Math.random() * (b - a), neon = () => Math.random(
     const el = host.matches(".own a") ? host.querySelector("b") : host, lines = [];
     const wanted = () => host.isConnected && !still && (host.matches(":hover") || host.matches(":focus-visible"));
     const clear = () => lines.splice(0).forEach(l => l.remove());
-    let left = 0; running.add(host);
+    let end = 0; running.add(host);
     (function step() {
       clear();
       if (!wanted()) { running.delete(host); return; }
-      if (!left) left = between(7, 12) | 0;
-      else if (!--left) { if (host.matches(":hover")) setTimeout(step, between(250, 800)); else running.delete(host); return; }
+      const now = performance.now();
+      if (!end) end = now + LOOK.textGlitch;
+      else if (now >= end) { end = 0; if (host.matches(":hover")) setTimeout(step, between(900, 1900)); else running.delete(host); return; }
       const words = document.createRange(); words.selectNodeContents(el);
       const t = words.getBoundingClientRect(), r = el.getBoundingClientRect(), top = t.top - r.top - el.clientTop;
       const n = between(3, 7) | 0, band = t.height / n, copy = el.innerText.trim();
@@ -125,7 +126,7 @@ const between = (a, b) => a + Math.random() * (b - a), neon = () => Math.random(
         lines.push(l);
       }
       el.append(...lines);
-      setTimeout(step, between(45, 80));
+      setTimeout(step, Math.min(between(40, 65), Math.max(0, end - now)));
     })();
   }
   document.addEventListener("pointerover", e => { const el = e.pointerType !== "touch" && e.target.closest?.(TEXT); if (el) glitch(el); });
@@ -144,14 +145,46 @@ const between = (a, b) => a + Math.random() * (b - a), neon = () => Math.random(
 }
 
 /* ---------- afterimages behind the mouse, set in content.js ---------- */
-const TRAIL = { on: true, life: 500, gap: 16, opacity: .9, colors: [LOOK.green, LOOK.yellow], ...window.CONTENT.cursorTrail }, ghosts = [];
+const TRAIL = { on: true, life: 500, overlap: .5, opacity: 1, colors: ["#00e0c6", "#1f6bff", "#9a2bff", "#ff8a00", "#ff1430"], distance: 8000, danger: 1000, ...window.CONTENT.cursorTrail };
+const ghosts = [], heat = { now: 0, red: false };   // heat runs from 0 (first colour) to 1 (last colour)
 if (TRAIL.on && TRAIL.life > 0) {
   const cv = document.createElement("canvas"), g = cv.getContext("2d");
   cv.id = "trail"; cv.setAttribute("aria-hidden", "true"); document.body.append(cv);
   // the two pointer shapes the page uses, drawn with the tip at 0,0
   const ARROW = new Path2D("M0 0V16.6L3.9 12.9L6.5 19L9.2 17.9L6.6 11.9H12Z");
   const HAND = new Path2D("M-1.6 1.6a1.6 1.6 0 0 1 3.2 0V8.2a1.5 1.5 0 0 1 2.9 .4a1.5 1.5 0 0 1 2.8 .6a1.4 1.4 0 0 1 2.7 .8V15c0 4-2 6.6-5.6 6.6H3.2c-2 0-3.2-.9-4.2-2.6L-5.3 13.2C-6.1 11.8-4.3 10.6-3.2 11.8L-1.6 13.6Z");
-  let last = null, over = null, shape = ARROW, colour = 0, frame = 0;
+  /* Distance between copies: the pointer's own length in the direction of travel, less the covered share. */
+  const measure = path => {
+    const test = document.createElement("canvas").getContext("2d"), dots = [];
+    for (let y = .25; y < 23; y += .5) for (let x = -7; x < 13; x += .5) if (test.isPointInPath(path, x, y)) dots.push([x, y]);
+    return Array.from({ length: 32 }, (_, i) => {
+      const a = i / 32 * 6.2832, along = dots.map(([x, y]) => x * Math.cos(a) + y * Math.sin(a));
+      return Math.max(2, (Math.max(...along) - Math.min(...along)) * (1 - clamp(TRAIL.overlap, 0, .9)));
+    });
+  };
+  const steps = new Map([[ARROW, measure(ARROW)], [HAND, measure(HAND)]]);
+  const stops = TRAIL.colors.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+  const blend = k => { const p = clamp(k) * (stops.length - 1), i = Math.min(p | 0, stops.length - 2), f = p - i; return stops.length < 2 ? TRAIL.colors[0] : `rgb(${stops[i].map((v, c) => Math.round(v + (stops[i + 1][c] - v) * f))})`; };
+  // Each shape is drawn once per colour step and then only copied, so a long trail stays cheap.
+  const SHADES = 96, PAD = 9, sprites = new Map();
+  const sprite = (path, shade) => {
+    const d = devicePixelRatio || 1, key = `${path === HAND}|${shade}|${d}`; let c = sprites.get(key);
+    if (!c) {
+      c = document.createElement("canvas"); c.width = 26 * d; c.height = 36 * d; const p = c.getContext("2d");
+      p.scale(d, d); p.translate(PAD, PAD); p.fillStyle = blend(shade / SHADES); p.fill(path); p.lineWidth = 1; p.lineJoin = "round"; p.strokeStyle = "#111416"; p.stroke(path); sprites.set(key, c);
+    }
+    return c;
+  };
+  const veil = document.createElement("div"); veil.id = "danger"; veil.setAttribute("aria-hidden", "true"); document.body.append(veil);
+  /* The last colour is reached: one soft red wash over the page (it never blinks), then back to the start. */
+  function overheat() {
+    const reset = () => { heat.now = 0; heat.red = false; };
+    if (!(TRAIL.danger > 0)) return reset();
+    heat.red = true;
+    const fade = Math.min(.4, 180 / TRAIL.danger);
+    veil.animate([{ opacity: 0 }, { opacity: 1, offset: fade }, { opacity: 1, offset: 1 - fade }, { opacity: 0 }], { duration: TRAIL.danger }).onfinish = reset;
+  }
+  let last = null, over = null, shape = ARROW, frame = 0;
   const fit = () => { const d = devicePixelRatio || 1; cv.width = innerWidth * d; cv.height = innerHeight * d; g.setTransform(d, 0, 0, d, 0, 0); };
   fit(); addEventListener("resize", fit);
   addEventListener("pointermove", e => {
@@ -160,23 +193,26 @@ if (TRAIL.on && TRAIL.life > 0) {
     if (e.target !== over) { over = e.target; shape = getComputedStyle(over).cursor === "pointer" ? HAND : ARROW; }
     if (!last) { last = { x, y, t: now }; return; }
     // Fill the gap since the last event evenly in space and time, so afterimages also leave one by one.
-    const far = Math.hypot(x - last.x, y - last.y), n = Math.floor(far / Math.max(4, TRAIL.gap)); if (!n) return;
+    const far = Math.hypot(x - last.x, y - last.y), turn = Math.atan2(y - last.y, x - last.x);
+    const gap = steps.get(shape)[Math.round((turn / 6.2832 + 1) * 32) % 32], n = Math.floor(far / gap); if (!n) return;
     const from = Math.max(last.t, now - 40), sx = last.x, sy = last.y;
     for (let i = 1; i <= n; i++) {
-      const k = i * Math.max(4, TRAIL.gap) / far;
+      const k = i * gap / far;
       last = { x: sx + (x - sx) * k, y: sy + (y - sy) * k, t: from + (now - from) * i / n };
-      ghosts.push({ ...last, shape, color: TRAIL.colors[colour++ % TRAIL.colors.length] });
+      if (!heat.red) heat.now = Math.min(1, heat.now + gap / Math.max(1, TRAIL.distance));
+      ghosts.push({ ...last, shape, shade: Math.round(heat.now * SHADES) });
     }
+    if (heat.now >= 1 && !heat.red) overheat();
     if (!frame) frame = requestAnimationFrame(draw);
   }, { passive: true });
   document.documentElement.addEventListener("pointerleave", () => { last = null; });
   function draw() {
-    const now = performance.now(); g.clearRect(0, 0, innerWidth, innerHeight);
+    const now = performance.now(); g.globalAlpha = 1; g.clearRect(0, 0, innerWidth, innerHeight);
     while (ghosts.length && (still || now - ghosts[0].t >= TRAIL.life)) ghosts.shift();   // oldest leaves first
     for (const o of ghosts) {
       const rest = 1 - (now - o.t) / TRAIL.life;
-      g.save(); g.translate(o.x, o.y); g.globalAlpha = TRAIL.opacity * clamp(rest / .35);
-      g.fillStyle = o.color; g.fill(o.shape); g.lineWidth = 1; g.lineJoin = "round"; g.strokeStyle = "#111416"; g.stroke(o.shape); g.restore();
+      g.globalAlpha = TRAIL.opacity * clamp(rest / .35);
+      g.drawImage(sprite(o.shape, o.shade), o.x - PAD, o.y - PAD, 26, 36);
     }
     frame = ghosts.length ? requestAnimationFrame(draw) : 0;
   }
@@ -433,7 +469,6 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
     return v ? `<p>${esc(v)}</p>` : todo;
   };
   $("#people").innerHTML = team.map((p, i) => `<button class="avatar" data-p="${i}" data-tip="${esc(p.name)}" aria-label="${esc(p.name)}" aria-expanded="false" aria-controls="person">${face(p, i)}</button>`).join("");
-  $("#authors").innerHTML = team.map((p, i) => `<button class="plain" data-p="${i}">${esc(p.name)}</button>`).join(", ");
   let openOne = -1;
   function show(i) {
     openOne = i;
@@ -448,9 +483,7 @@ const DECODER_TEXT = { alpha: "Alpha rule: 8–13 Hz share", eegnet: "EEGNet: sm
   }
   document.addEventListener("click", e => {
     const el = e.target.closest("[data-p]"); if (!el) return;
-    const i = +el.dataset.p, fromTop = el.classList.contains("plain");
-    show(!fromTop && i === openOne ? -1 : i);
-    if (fromTop) $("#team").scrollIntoView();
+    show(+el.dataset.p === openOne ? -1 : +el.dataset.p);
   });
 }
 
