@@ -52,8 +52,8 @@ for multiple tests, and in two-key operation the two are level. With calibration
 commands that \ubm{} alone would issue (raw alpha: \OwnCutBCalAlpha\,\%), and adding \ubm{} removes
 \OpenCutBCalUbm\,\% of those the clench detector alone would issue (raw alpha:
 \OpenCutBCalAlpha\,\%). With calibration, \ubm{} followed by a clench carries out
-\HitPctBCalUbm\,\% of the cued commands against \HitPctBCalAlpha\,\% for the baseline, but issues
-more unintended commands, mostly during head turns, which the public recordings cannot gate
+\HitPctBCalUbm\,\% of the cued commands against \HitPctBCalAlpha\,\% for the baseline (uncorrected
+$p$\SuccPBCalUbmVsAlpha), but issues more unintended commands (uncorrected $p$\FaOpenPBCalUbmVsAlpha), mostly during head turns, which the public recordings cannot gate
 because they contain no motion data. The jaw-clench detector finds \ClenchHigh{} of \ClenchN{}
 people's clenches almost perfectly and finds at most a fifth in \ClenchLow, whose ear electrodes are noisy at rest.
 In a pilot of \PilotSessions{} sessions from \PilotPeople{} people with our own headband, EEGNet trained on the wearer was more
@@ -456,7 +456,7 @@ EEGNet and \HitPctAToBAlpha\,\% for raw alpha carried out): at the threshold lea
 \SensAToBUbm{} and \SensAToBAlpha{} of the eyes-closed windows.
 
 \textit{Unintended commands.} With calibration \ubm{} followed by a clench issues \FaOpenBCalUbm\perm{}
-with the eyes open against \FaOpenBCalAlpha\perm{} for the baseline ($p$\FaOpenPBCalUbmVsAlpha).
+with the eyes open against \FaOpenBCalAlpha\perm{} for the baseline ($p$\FaOpenPBCalUbmVsAlpha, uncorrected).
 Fig.~\ref{fig:twokey} shows that the difference arises in the head-turn minute. With the head still the rates
 are \FaStillBCalUbm{} and \FaStillBCalAlpha\perm{} (\StillCountBCalUbm{} and \StillCountBCalAlpha{}
 commands in \StillMinutesBCal{} minutes, $p$\FaStillPBCalUbmVsAlpha). EEGNet behaves like \ubm{} here:
@@ -589,7 +589,7 @@ tested in isolation.
 scalp in almost everyone \cite{berger1929,barry2007eyes}, and TP9 and TP10 are the Muse electrodes
 nearest to it. The live score is a ratio of two powers in the same window, so it does not change
 with the gain of an electrode or amplifier. A rule with one number and no trained weights has
-nothing to carry over wrongly to a new person or device, which fits its first place in dataset B
+only its threshold to carry over wrongly to a new person or device, which fits its first place by AUROC in dataset B
 and in every pilot session. It fails where the rhythm itself is not visible, as for several
 people in dataset A, mostly home recordings.
 
@@ -602,9 +602,14 @@ separates closed eyes from quiet rest worse than from activity.
 
 \textit{A frozen encoder cannot adapt to the device.} Four dry electrodes on a consumer amplifier
 are probably far from most of what the encoder was pretrained on. Its weights are fixed, so the
-shift between devices and datasets reaches the head unchanged: the scores keep their order better
-than their level, which is what the fall in sensitivity at an unchanged threshold in
-A$\rightarrow$B shows. EEGNet is small enough to be trained on one session, and its first layers
+shift between devices and datasets reaches the head unchanged. In line with this, the AUROC of \ubm{} on
+dataset B is \AucBCalUbm{} with calibration and \AucAToBUbm{} when trained on dataset A. This is not
+particular to a frozen encoder, however: EEGNet goes from \AucBCalEegnet{} to \AucAToBEegnet, and
+only raw alpha keeps its AUROC (\AucBCalAlpha{} and \AucAToBAlpha). The threshold is a separate problem
+that all three share: with the one learned on dataset A, sensitivity falls from \SensBCalUbm{} to
+\SensAToBUbm{} for \ubm, from \SensBCalEegnet{} to \SensAToBEegnet{} for EEGNet and from
+\SensBCalAlpha{} to \SensAToBAlpha{} for raw alpha. Raw alpha thus still orders the windows correctly in a new dataset,
+but its threshold needs calibration too. EEGNet is small enough to be trained on one session, and its first layers
 are temporal filters and electrode weights fitted to that wearer and headband. This fits its lead in
 the pilot when trained on the wearer, but not the public designs trained on the wearer, where \ubm{}
 stays ahead. Where EEGNet is trained on other
@@ -663,7 +668,9 @@ trained on the wearer, the two were close without such data, and raw alpha, a ha
 task, was better than both. \ubm{} is
 therefore a promising alternative to EEGNet whose advantage remains to be confirmed.
 In two-key operation with calibration it carries out
-more of the intended commands than the raw-alpha baseline and issues more unintended ones, chiefly during
+more of the intended commands than the raw-alpha baseline (\HitPctBCalUbm\,\% against
+\HitPctBCalAlpha\,\%), a small gain that rests on an uncorrected $p$\SuccPBCalUbmVsAlpha{} and needs
+confirmation, and issues more unintended ones (uncorrected $p$\FaOpenPBCalUbmVsAlpha), chiefly during
 head turns. In that setting the clench removes \OwnCutBCalUbm\,\% of the unintended commands \ubm{} would
 issue alone, whereas \ubm{} removes only \OpenCutBCalUbm\,\% of those the clench detector would issue
 alone; raw alpha removes \OpenCutBCalAlpha\,\%. The
