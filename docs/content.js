@@ -1,0 +1,87 @@
+/* ---------------------------------------------------------------------------
+   EDIT THIS FILE to change the links, the related work and the contributors.
+   Save, then reload the page. Nothing else needs to change.
+   An empty url ("") shows as a dashed "Link coming soon" slot.
+--------------------------------------------------------------------------- */
+window.CONTENT = {
+
+  // The picture behind the page. Easiest way to change it: replace docs/background.jpg with your own
+  // file of the same name (about 2560 x 1440). Or put another file in docs/ and write its name here.
+  background: {
+    image: "background.jpg",
+    position: "center",   // which part stays visible: "center", "top", "left bottom", "30% 60%"
+    whiten: 0,            // 0 = the picture as it is, 0.5 = half faded to white, 1 = plain white
+    blur: 0,              // softness in pixels, for example 6
+  },
+
+  // How the page looks above the picture. Any hex colour works.
+  look: {
+    sheet: "#dfe3e1",     // the page itself; darker = calmer, for example "#d2d7d4"
+    yellow: "#fcee0a",    // glitch colour 1
+    green: "#1dff8e",     // glitch colour 2
+    borderGlitch: 1,      // how often box borders glitch: 0 = never, 1 = normal, 2 = twice as often
+  },
+
+  // The project's own links. The first two also feed the buttons at the top of the page.
+  links: [
+    { name: "Paper", note: "Full benchmark report (PDF)", url: "https://github.com/TsukishioKuusa/Telekinetic/blob/main/paper/main.pdf" },
+    { name: "Code", note: "Everything on this page, on GitHub", url: "https://github.com/TsukishioKuusa/Telekinetic" },
+    { name: "Demo video", note: "The arm and the headband together", url: "" },
+    { name: "Slides", note: "Talk or course presentation", url: "" },
+  ],
+
+  // Papers, software and datasets this project builds on.
+  related: [
+    { kind: "Decoder", title: "EEGNet: a compact convolutional neural network for EEG-based brain–computer interfaces", by: "Lawhern et al., J. Neural Eng., 2018", url: "https://doi.org/10.1088/1741-2552/aace8c" },
+    { kind: "Decoder", title: "Universal Brain", by: "Meta Platforms, software and pretrained weights (CC BY-NC 4.0)", url: "https://github.com/facebookresearch/universal-brain" },
+    { kind: "Decoder", title: "Deep learning with convolutional neural networks for EEG decoding and visualization", by: "Schirrmeister et al., Hum. Brain Mapp., 2017", url: "https://doi.org/10.1002/hbm.23730" },
+    { kind: "Dataset", title: "HEROIC: a platform for remote collection of EEG data using consumer-grade brain wearables", by: "Sugden et al., BMC Bioinformatics, 2024 (dataset A)", url: "https://doi.org/10.1186/s12859-024-05865-9" },
+    { kind: "Dataset", title: "EEG dataset of consumer- and research-grade systems", by: "Lee et al., Sci. Data, 2026 (dataset B)", url: "https://doi.org/10.1038/s41597-026-06962-5" },
+    { kind: "Background", title: "Choosing MUSE: validation of a low-cost, portable EEG system for ERP research", by: "Krigolson et al., Front. Neurosci., 2017", url: "https://doi.org/10.3389/fnins.2017.00109" },
+    { kind: "Background", title: "EEG differences between eyes-closed and eyes-open resting conditions", by: "Barry et al., Clin. Neurophysiol., 2007", url: "https://doi.org/10.1016/j.clinph.2007.07.028" },
+    { kind: "Your pick", title: "Add another related work here", by: "Edit docs/content.js", url: "" },
+  ],
+
+  // One entry per person. Copy a whole { ... } block to add someone.
+  // photo:   put a square picture in docs/team/ and write "team/name.jpg". Without one, a pattern is drawn.
+  // details: add, rename, reorder or delete headings freely. Three kinds of value work:
+  //            "some text"                     a paragraph
+  //            ["first thing", "second thing"]  a list
+  //            { GitHub: "https://..." }        links (an email address works too)
+  //          Anything left empty shows as "To be added".
+  // "What I did" is drafted from the Git history. Please check and correct it.
+  team: [
+    {
+      name: "Nguyen Huong Giang", photo: "", role: "",
+      details: {
+        "About": "",
+        "What I did": ["Offline two-key benchmark on public Muse 2 data", "EEGNet and Universal Brain comparison", "Pilot analysis and the report"],
+        "Find me": { GitHub: "", Email: "" },
+      },
+    },
+    {
+      name: "Anatralmao", photo: "", role: "",
+      details: {
+        "About": "",
+        "What I did": ["Two-key arm control and headband reconnection", "Raspberry Pi arm server and its safety stops", "Volunteer recordings P01 to P04"],
+        "Find me": { GitHub: "", Email: "" },
+      },
+    },
+    {
+      name: "TsukishioKuusa", photo: "", role: "",
+      details: {
+        "About": "",
+        "What I did": ["First replay prototype from EEG to arm", "Noise-filtering pipeline", "Universal Brain in the pipeline"],
+        "Find me": { GitHub: "https://github.com/TsukishioKuusa", Email: "" },
+      },
+    },
+    {
+      name: "Trần Khoa Tùng", photo: "", role: "",
+      details: {
+        "About": "",
+        "What I did": ["Started the project repository"],
+        "Find me": { GitHub: "", Email: "" },
+      },
+    },
+  ],
+};

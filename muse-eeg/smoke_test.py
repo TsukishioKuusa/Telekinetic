@@ -28,6 +28,24 @@ for j,seq in enumerate([65534,65535,0,1,3,4,5]):
         m.accept(seq,c,np.full(12,seq),j*12/256)
 assert len(out)==8 and np.isnan(out[1][0][2]).all() and np.isnan(out[4][0]).all()
 assert m.lost.tolist()==[1,1,2,1]
+def packets(aux, handles):
+    """Raw Bluetooth packets through the handler; returns the published blocks and the headband."""
+    got=[]
+    h=AlignedMuse('test',callback_eeg=lambda a,t:got.append(a),time_func=lambda:now[0])
+    h.aux=aux;now=[0.0]
+    with patch.object(Muse,'start'):h.start()
+    for seq in range(40):
+        now[0]=seq*12/256
+        for handle in handles:h._handle_eeg(handle,seq.to_bytes(2,'big')+bytes([handle+seq])*18)
+    return got,h
+four=[41,38,32,35]
+got,h=packets(False,four);assert len(got)==40 and all(np.isnan(x[4]).all() for x in got)
+got,h=packets(True,four);assert len(got)==40 and 'KHÔNG' in h.aux_report()
+for handle in (44,47):  # the extra input arrives last, also under an unexpected handle
+    got,h=packets(True,four+[handle])
+    assert len(got)>=38 and sum(np.isfinite(x).all() for x in got)>=38 and 'CÓ dữ liệu' in h.aux_report()
+got,h=packets(False,four+[47]);assert all(np.isnan(x[4]).all() for x in got)
+assert 'chưa kết luận' in packets(True,[])[1].aux_report()
 print('PASS partial, whole packet loss, rollover, clipping, flatline, filtering')
 from lsl_live import Window, pg, pylsl,QtCore
 class Fake:

@@ -2,6 +2,7 @@
 from pathlib import Path
 import subprocess
 import sys
+import threading
 import argparse
 import numpy as np
 import pylsl
@@ -14,6 +15,9 @@ FS = 256
 IMU_FS = 52
 
 class AlignedMuse(Muse):
+    aux = False  # --aux: also accept the extra electrode input (Right AUX)
+    aux_packets = eeg_packets = 0
+
     def start(self):
         self.expected = self.anchor = None
         self.blocks = {}
@@ -24,10 +28,32 @@ class AlignedMuse(Muse):
         super().start()
 
     def _handle_eeg(self, handle, packet):
-        if handle not in (32,35,38,41,44) or len(packet)!=20:
+        if len(packet)!=20:
+            return
+        if handle in (32,35,38,41):
+            channel = (handle-32)//3
+            self.eeg_packets += 1
+        elif handle == 44 or self.aux:  # only the 5 EEG inputs are subscribed to this callback
+            channel = 4
+        else:
             return
         seq, data = self._unpack_eeg_channel(packet)
-        self.accept(seq, (handle-32)//3, data, self.time_func())
+        if channel == 4 and self.aux:
+            self.aux_packets += 1
+            self.aux_data = data if self.aux_packets == 1 else np.concatenate((self.aux_data, data))[-2*FS:]
+        self.accept(seq, channel, data, self.time_func())
+
+    def aux_report(self):
+        """What the extra input sent so far, in words."""
+        if not self.eeg_packets:
+            return 'AUX: chưa kết luận được, vì 4 kênh chính cũng chưa gửi dữ liệu.'
+        share = self.aux_packets / (self.eeg_packets/4)
+        if share < .5:
+            return (f'AUX: KHÔNG có dữ liệu (nhận {self.aux_packets} gói, 4 kênh chính '
+                    f'{self.eeg_packets} gói). Đừng mua điện cực phụ vội.')
+        flat = 'tín hiệu phẳng' if self.aux_data.std() < .5 else f'dao động {self.aux_data.std():.0f} µV'
+        return (f'AUX: CÓ dữ liệu ({share:.0%} so với một kênh chính, {flat}). '
+                'Chưa cắm điện cực thì đây chỉ là nhiễu, không phải sóng não.')
 
     def accept(self, seq, channel, data, now):
         if self.expected is None:
@@ -50,7 +76,7 @@ class AlignedMuse(Muse):
         # Wait at most two newer packet IDs for delayed electrodes.
         while True:
             group = self.blocks.get(self.expected, {})
-            if not all(i in group for i in range(4)) and delta < 2:
+            if not all(i in group for i in range(5 if self.aux_packets else 4)) and delta < 2:
                 break
             self.blocks.pop(self.expected, None)
             values = np.full((5,12), np.nan)
@@ -134,6 +160,8 @@ def main():
     parser = argparse.ArgumentParser(description="Muse 2 EEG and signal quality")
     parser.add_argument("--name", help="Exact BLE device name if multiple headsets are nearby")
     parser.add_argument("--measure", action="store_true", help="Save a 30 second QC report")
+    parser.add_argument("--aux", action="store_true",
+                        help="Test: ask the headband for its extra electrode input (preset 20)")
     args = parser.parse_args()
     print("Đang tìm Muse 2 qua Bluetooth...", flush=True)
     devices = backends._wait(BleakScanner.discover(timeout=10, return_adv=True))
@@ -154,9 +182,10 @@ def main():
     muse = AlignedMuse(device['address'], callback_eeg=lambda x, t: publish('EEG', x.T, t),
                        callback_acc=lambda x, t: publish('ACC', *imu_chunk(x, t)),
                        callback_gyro=lambda x, t: publish('GYRO', *imu_chunk(x, t)), backend='bleak',
-                       preset=21, name=name, time_func=pylsl.local_clock)
+                       preset=20 if args.aux else 21, name=name, time_func=pylsl.local_clock)
     outlets.update({d.name: build_outlet(d, device['address']) for d in muse.stream_descriptors()
                     if d.name in ('EEG', 'ACC', 'GYRO')})
+    muse.aux = args.aux
     if not muse.connect(retries=1):
         raise SystemExit("Không kết nối được Muse.")
     child = None
@@ -168,6 +197,11 @@ def main():
         if args.measure:
             subprocess.Popen([sys.executable,'-u',str(Path(__file__).with_name('compare_eeg.py')),
                                'Muse'+device['address']])
+        if args.aux:
+            for seconds in (10, 25):
+                timer = threading.Timer(seconds, lambda: print(muse.aux_report(), flush=True))
+                timer.daemon = True
+                timer.start()
         supervise(muse, lambda: child.poll() is None)
         print('Missing channel packets:',muse.lost,'late:',muse.stale,'duplicates:',muse.duplicates,
               'resync:',muse.resync,'reconnects:',muse.reconnects)
