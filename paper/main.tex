@@ -587,8 +587,8 @@ scalp in almost everyone \cite{berger1929,barry2007eyes}, and TP9 and TP10 are t
 nearest to it. The live score is a ratio of two powers in the same window, so it does not change
 with the gain of an electrode or amplifier. A rule with one number and no trained weights has
 nothing to carry over wrongly to a new person or device, which fits its first place in dataset B
-and in every pilot session. It fails where the rhythm itself is not visible, as in several
-unsupervised home sessions of dataset A.
+and in every pilot session. It fails where the rhythm itself is not visible, as for several
+people in dataset A, mostly home recordings.
 
 \textit{Few independent examples against many dimensions.} A calibration holds a handful of cues;
 windows cut from one cue overlap and are not independent examples. The \ubm{} head weighs
@@ -649,8 +649,9 @@ other laboratories and other software.
 \section{CONCLUSION}
 
 On public Muse~2 data, a frozen Universal Brain encoder with a logistic-regression head is a better
-eyes-closed detector than the raw-alpha threshold in unsupervised home recordings and for people it
-has not seen, equal to it after per-person calibration in laboratory recordings, and worse when
+eyes-closed detector than the raw-alpha threshold in dataset A, mostly home
+recordings, both on a new session and for people it has not seen, equal to it after per-person
+calibration in the laboratory recordings of dataset B, and worse when
 moved to a new dataset without calibration. Against EEGNet, the decoder of the current pipeline, it
 has the higher mean AUROC in every public design, including the two trained on the wearer's own
 data; but the differences are not significant after correction and the two perform alike in

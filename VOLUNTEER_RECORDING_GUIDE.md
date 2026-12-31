@@ -92,7 +92,7 @@ With closed eyes the volunteer cannot read, so the next beep always means "open 
 
 - Raw EEG: TP9, AF7, AF8, TP10, 256 Hz, microvolts, **unfiltered**. Filters are applied later; a recording filtered at capture cannot be re-analysed.
 - Motion: accelerometer (g) and gyroscope (deg/s), 52 Hz, on the same clock.
-- Timestamps for every sample, from the stream clock. Do not close gaps: a Bluetooth dropout must stay visible as a jump in time. In the public home recordings 42 of 61 sessions had at least one dropout.
+- Timestamps for every sample, from the stream clock. Do not close gaps: a Bluetooth dropout must stay visible as a jump in time. In public dataset A (mostly home recordings) 42 of 61 sessions had at least one dropout.
 - Cue list: label, start time, stop time, trial number, on the same clock.
 - Session notes: participant code, session number, date and time, age band, sex, glasses or hair notes, the contact-check values, block order, software commit, anything unusual.
 
