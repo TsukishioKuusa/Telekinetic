@@ -77,7 +77,7 @@ window.CONTENT = {
     {
       name: "Nguyen Huong Giang", photo: "", role: "",
       details: {
-        "About": "nerdy but cute girl",
+        "About": "Every time I press Enter, I cross my fingers and pray to the RNG god.",
         "What I did": ["Designed and proposed the two-key pipeline and model","Compared offline models","Offline two-key benchmark on public Muse 2 data", "Conducted experiment and test on team's recordings data", "Wrote and verified the paper", "Designed the recording guide for data recording","Searched for public datasets and references"],
         "Find me": { GitHub: "https://github.com/NguyenHuongGiang1610", Email: "", Roblox: "https://www.roblox.com/users/885384757/profile"},
       },
