@@ -64,9 +64,9 @@ window.CONTENT = {
   // rank:    a picture in docs/ to pin on the top left corner of the avatar. immortal.png is the Dota 2 Immortal badge (Valve's artwork).
   //          Up to four pictures work too, one per corner: ["a.png", "b.png"] (top left, top right, bottom left, bottom right).
   //          The pictures in docs/ranks/ are Riot Games' artwork (League of Legends and Valorant).
-  // fireworks: true sets off fireworks across the whole screen when a click opens the details.
-  // bigName: true shows the name across the whole screen with a glitch when a click opens the details.
-  // glitchSound: true plays a burst of electric static, timed to bigName, when a click opens the details.
+  // fireworks: true sets off fireworks across the whole screen each time the avatar is clicked.
+  // bigName: true shows the name across the whole screen with a glitch each time the avatar is clicked.
+  // glitchSound: true plays a burst of electric static, timed to bigName, each time the avatar is clicked.
   // details: add, rename, reorder or delete headings freely. Three kinds of value work:
   //            "some text"                     a paragraph
   //            ["first thing", "second thing"]  a list
@@ -75,7 +75,7 @@ window.CONTENT = {
   // "What I did" is drafted from the Git history. Please check and correct it.
   team: [
     {
-      name: "Nguyen Huong Giang", photo: "", role: "",
+      name: "Nguyen Huong Giang", photo: "", role: "Data Analyst",
       details: {
         "About": "Every time I press Enter, I cross my fingers and pray to the RNG god.",
         "What I did": ["Designed and proposed the two-key pipeline and model","Compared offline models","Offline two-key benchmark on public Muse 2 data", "Conducted experiment and test on team's recordings data", "Wrote and verified the paper", "Designed the recording guide for data recording","Searched for public datasets and references"],
@@ -83,33 +83,33 @@ window.CONTENT = {
       },
     },
     {
-      name: "Anatralmao", photo: "", role: "",
+      name: "Anatralmao", photo: "", role: "Robotics Specialist",
       details: {
-        "About": "",
+        "About": "Saburo Arasaka wannabe",
         "What I did": ["Two-key arm control and headband reconnection", "Raspberry Pi arm server and its safety stops", "Volunteer recordings P01 to P04"],
-        "Find me": { GitHub: "https://github.com/Anatralmao", Email: "" },
+        "Find me": { GitHub: "https://github.com/Anatralmao", Email: "vietha4327@gmail.com" },
       },
     },
     {
-      name: "TsukishioKuusa", photo: "", role: "",
+      name: "TsukishioKuusa", photo: "", role: "Project Coordinator",
       details: {
-        "About": "",
-        "What I did": ["First replay prototype from EEG to arm", "Noise-filtering pipeline", "Universal Brain in the pipeline"],
-        "Find me": { GitHub: "https://github.com/TsukishioKuusa", Email: "" },
+        "About": "Fan of everything, likes everything, can't do everything",
+        "What I did": ["Made sure everyone is on the same page", "Controlled the progress of each member", "First replay prototype from EEG to arm", "First implementation of Universal Brain in the pipeline"],
+        "Find me": { GitHub: "https://github.com/TsukishioKuusa", Email: "tungtran2237@gmail.com" },
       },
     },
     {
-      name: "biay3x", photo: "", role: "",
+      name: "biay3x", photo: "", role: "Model Optimisation Specialist",
       details: {
-        "About": "",
-        "What I did": [],
+        "About": "Third place in North Vietnam AI Olympic",
+        "What I did": ["Improved the latency of Muse 2 recording with Muse-LSL"],
         "Find me": { GitHub: "https://github.com/biay3x", Email: "" },
       },
     },
     {
       name: "Trần Công Minh", photo: "", role: "Sponsor & Mentor & Teacher", badge: "diamond", sparkle: true, rank: ["immortal.png", "ranks/thong-thao-7.png", "ranks/thach-dau.png", "ranks/radiant.png"], fireworks: true, bigName: true, glitchSound: true,
       details: {
-        "About": "TOAT",
+        "About": "TOAT, GOAT",
         "What I did": ["Bought every hardware equipment", "Suggested Universal Brain model", "Helped raise ideas among the students"],
         "Find me": { GitHub: "https://github.com/minhtcai", Email: "" },
       },
