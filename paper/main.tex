@@ -44,7 +44,8 @@ rest, and \BPeople{} people performing cued jaw clenches with the eyes closed, b
 On the first dataset \ubm{} separates eyes closed from eyes open better than raw alpha, both on a new
 session of a known person (AUROC \AucASesUbm{} vs.\ \AucASesAlpha) and on a person never seen
 (\AucASubUbm{} vs.\ \AucASubAlpha), where it also reports eye closure sooner (after
-\DelayASubUbm~s vs.\ \DelayASubAlpha~s on average). On the second dataset it matches raw alpha after a
+\DelayASubUbm~s vs.\ \DelayASubAlpha~s on average); only the new-person AUROC gain survives correction for
+multiple tests (Holm $p$\PHolmASubAlpha; new session $p$\PHolmASesAlpha). On the second dataset it matches raw alpha after a
 per-person calibration (\AucBCalUbm{} vs.\ \AucBCalAlpha) and is worse when trained on the first
 dataset only (\AucAToBUbm{} vs.\ \AucAToBAlpha). Against EEGNet, \ubm{} has the higher mean AUROC
 in all four designs, with and without data from the wearer (by \DiffASesEegnet{} to \DiffAToBEegnet), but no difference survives correction
@@ -658,7 +659,8 @@ other laboratories and other software.
 
 On public Muse~2 data, a frozen Universal Brain encoder with a logistic-regression head is a better
 eyes-closed detector than the raw-alpha threshold in dataset A, mostly home
-recordings, both on a new session and for people it has not seen, equal to it after per-person
+recordings, both on a new session and for people it has not seen (only the latter survives
+correction for multiple tests), equal to it after per-person
 calibration in the laboratory recordings of dataset B, and worse when
 moved to a new dataset without calibration. Against EEGNet, the decoder of the current pipeline, it
 has the higher mean AUROC in every public design, including the two trained on the wearer's own
