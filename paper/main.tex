@@ -203,7 +203,9 @@ free behaviour. These recordings are in the project repository.
 \section{METHOD}
 
 \subsection{Train/test designs}
-No design tests on a recording it trained on, and overlapping windows never fall on both sides.
+On the public datasets no design tests on a recording it trained on, and overlapping windows never
+fall on both sides. The pilot differs: its wearer-trained comparison splits within one session, as
+described below. The four public designs are:
 \begin{itemize}
 \item \textit{A: new session.} For each person, each session is held out in turn and Key~1 is trained
 on that person's other sessions.
@@ -222,7 +224,8 @@ are not scored at window level but remain in the simulated stream.
 decoder and its threshold are trained on all of dataset A, as in A$\rightarrow$B, and applied to
 each session. \emph{Trained on the wearer:} the project's own offline comparison trains EEGNet and
 the \ubm{} head on the eyes-closed and quiet eyes-open cues of four fifths of the session and tests on
-the rest, five times. Talking, chewing, yawning, head turns, blinks, clenches and free behaviour are
+the rest, five times. Training and test data thus come from the same recording; whole cues are held
+out, and training windows that overlap a test window are removed. Talking, chewing, yawning, head turns, blinks, clenches and free behaviour are
 never trained on; they only count for false questions. EEGNet sees 1~s windows, the \ubm{} head up to
 4~s. The pipeline's gates reject windows with muscle activity, head movement or a bad signal, in
 training and in test, equally for every decoder. Balanced accuracy is eyes closed against quiet
@@ -231,7 +234,7 @@ less than a quarter accepted counts as wrong (\PilotSegmentsRejected{} of \Pilot
 on 8--12~Hz power (Alpha+LDA). A \emph{false question} is a proposal that passes the same gates and
 the live averaging rule while no command is cued. \emph{Both keys:} raw alpha with the 95th percentile
 of the eyes-open rest in the wearer's first block as threshold, then the clench detector, with and without the
-pipeline's motion veto. With so few sessions the pilot is reported per session, without tests.
+pipeline's motion veto; the whole session is scored, including that block. With so few sessions the pilot is reported per session, without tests.
 
 \subsection{Measures}
 \textit{Key~1.} The area under the ROC curve (AUROC) for eyes closed against eyes open does not depend on
