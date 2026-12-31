@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Telekinetic</title>
+<meta name="description" content="Controlling a robot arm from a four-electrode EEG headband with two keys: close your eyes to propose, clench your jaw to confirm.">
+<meta name="theme-color" content="#17122e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f5e642' d='M0 0h32v24l-8 8H0z'/%3E%3Cpath fill='none' stroke='%2317122e' stroke-width='3' d='M4 17h6l3-8 5 15 3-7h7'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#abstract">Skip to content</a>
+
+<header class="nav">
+  <a class="mark" href="#top">Telekinetic</a>
+  <nav aria-label="Sections">
+    <a href="#abstract">Abstract</a><a href="#pipeline">Pipeline</a><a href="#steps">Each step</a><a href="#results">Results</a><a href="#links">Links</a><a href="#team">Contributors</a>
+  </nav>
+  <button id="motion" class="quiet" aria-pressed="false">Pause motion</button>
+</header>
+
+<main id="top">
+
+<section class="hero" id="hero">
+  <div class="sky" aria-hidden="true">
+    <svg id="moon" viewBox="0 0 700 700"></svg>
+    <svg id="city" viewBox="0 0 1600 420" preserveAspectRatio="xMidYMax slice"></svg>
+    <canvas id="trace"></canvas>
+    <svg id="heroArm" viewBox="0 0 700 700"></svg>
+  </div>
+  <div class="hero-text">
+    <h1>Telekinetic</h1>
+    <p class="lead">Moving a robot arm from a four-electrode headband. Closing your eyes proposes a command, clenching your jaw confirms it, and the arm needs both.</p>
+    <p class="authors" id="authors"></p>
+    <p class="row"><a class="btn solid" id="goPaper" href="#links">Read the paper</a><a class="btn" id="goCode" href="#links">Code</a><a class="btn" href="#pipeline">See the pipeline</a></p>
+    <div class="try">
+      <div class="row">
+        <button class="key k1" id="heroEyes" aria-pressed="false"><b>Key 1</b><span>Close your eyes</span></button>
+        <button class="key k2" id="heroJaw"><b>Key 2</b><span>Clench your jaw</span></button>
+      </div>
+      <p id="heroSay" role="status">Try it: press Key 1, wait for the ring around the moon, then press Key 2.</p>
+      <p class="fine">Simulated signal, slowed down.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band abstract" id="abstract">
+  <div class="slab">
+    <h2>A headband that costs little also reads your brain poorly. How do you stop noise from moving a robot?</h2>
+    <p>Ask twice, in two different ways. A disturbance that fakes one key rarely fakes the other.</p>
+  </div>
+  <div class="prose">
+    <h2>Abstract</h2>
+    <p>The Muse 2 headband has four dry electrodes, and eye, jaw and head movements often drown out the brain activity we want. Our system therefore uses two independent keys. <b>Key 1</b> is neural: closing the eyes raises the 8–13 Hz alpha rhythm. <b>Key 2</b> is deliberate: a jaw clench within three seconds.</p>
+    <p>We then ask whether a large pretrained EEG model, Meta’s <b>Universal Brain</b>, reads Key 1 better than <b>EEGNet</b>, a small network trained from scratch, with a hand-written alpha rule as reference. We test on two public Muse 2 datasets (13 and 27 people) and five sessions with our own headband.</p>
+    <p>Two keys remove many of the unintended commands a clench detector alone would issue. Universal Brain has the higher average score where there is no data from the wearer, but that lead is not statistically secured. Once the wearer has been recorded, EEGNet does better on our headband. The simple alpha rule beat both there.</p>
+  </div>
+  <dl class="facts">
+    <div><dt>fewer unintended commands with both keys than with a clench alone (alpha rule, eyes open)</dt><dd>82%</dd></div>
+    <div><dt>cued commands carried out in our own pilot, four people, alpha rule</dt><dd>55 of 60</dd></div>
+    <div><dt>commands carried out by Universal Brain and by EEGNet, of 520, on public data</dt><dd>340 vs 335</dd></div>
+  </dl>
+</section>
+
+<section class="band pipeline" id="pipeline">
+  <div class="head">
+    <h2>The pipeline, running</h2>
+    <p>One headband feeds three paths. The arm moves only when Key 1 and Key 2 agree and the head is still. Pick a situation and watch which path stops it. Select any block to jump to its details.</p>
+  </div>
+  <div class="tabs" id="scenes" role="group" aria-label="Situation"></div>
+  <div class="stage">
+    <div class="flow" id="flow"><canvas id="wires" aria-hidden="true"></canvas></div>
+    <div class="scope">
+      <canvas id="scope" role="img" aria-label="Simulated alpha score, jaw power and head movement over twelve seconds"></canvas>
+      <input type="range" id="scrub" min="0" max="12" step="0.05" value="0" aria-label="Time in the simulation, in seconds">
+      <div class="controls">
+        <button id="play" class="btn solid">Pause</button><button id="next" class="btn">Next event</button><button id="again" class="btn">Replay</button>
+        <p id="say"></p>
+      </div>
+    </div>
+  </div>
+  <div class="swap">
+    <p>Only one block changes between the systems we compare. Key 1 is read by:</p>
+    <div class="tabs" id="swap" role="group" aria-label="Key 1 decoder"></div>
+  </div>
+  <p class="fine">Signals here are simulated. The rules are the project’s: alpha score against a personal threshold, jaw power at eight times its resting level for two checks, three seconds to confirm.</p>
+</section>
+
+<section class="band steps" id="steps">
+  <div class="head"><h2>Each step in detail</h2><p>From four electrodes to one checked movement. Every figure below can be played with.</p></div>
+  <div class="split">
+    <nav class="rail" id="rail" aria-label="Pipeline steps"></nav>
+    <div class="list">
+
+      <article class="step" id="step-1"><h3>Record from the headband</h3>
+        <div class="say"><p>A Muse 2 sends four EEG channels over Bluetooth, 256 samples a second, together with its accelerometer and gyroscope. The laptop publishes them as one live stream and marks lost packets as gaps, so a dropout is never mistaken for a flat signal.</p>
+        <p id="siteSay"></p></div>
+        <figure><div class="headrow"><svg id="scalp" viewBox="0 0 300 320" role="group" aria-label="Electrode positions seen from above"></svg><canvas id="four" role="img" aria-label="Simulated traces of the four channels"></canvas></div>
+        <figcaption>Select an electrode. Simulated traces.</figcaption></figure></article>
+
+      <article class="step" id="step-2"><h3>Clean the signal</h3>
+        <div class="say"><p>Slow drift and mains hum are larger than the brain rhythm, so each learned decoder gets a filtered copy. All filters are causal: they use only the past, as a live system must.</p><p id="filterSay"></p></div>
+        <figure><div class="tabs" id="filters" role="group" aria-label="Filter for decoder"></div><canvas id="clean" role="img" aria-label="Raw signal on the left, filtered signal on the right of a movable divider"></canvas>
+        <label class="slide">Divider<input type="range" id="wipe" min="0" max="100" value="45"></label><figcaption>Raw on the left, filtered on the right. Simulated signal, filtered in your browser.</figcaption></figure></article>
+
+      <article class="step" id="step-3"><h3>Cut it into windows</h3>
+        <div class="say"><p>A decoder never sees the whole recording. It scores a short window and gets a new one every half second. Longer windows give a steadier answer but react later. We use two seconds.</p><p>For someone the decoder has never met, all three improve with length:</p><div id="lengthDots"></div></div>
+        <figure><div class="tabs" id="lengths" role="group" aria-label="Window length"></div><canvas id="windows" role="img" aria-label="A window sliding over the signal in half-second steps"></canvas>
+        <figcaption>The window moves on every 0.5 s. Simulated signal; the scores beside it are measured.</figcaption></figure></article>
+
+      <article class="step" id="step-4"><h3>Key 1: are the eyes closed?</h3>
+        <div class="say" id="decoderSay"></div>
+        <figure><div class="tabs" id="decoders" role="group" aria-label="Decoder"></div><div id="decoderFig"></div></figure></article>
+
+      <article class="step" id="step-5"><h3>Set a personal threshold</h3>
+        <div class="say"><p>A score becomes a yes only above a threshold. We take scores from the person’s eyes-open time and put the line at the 95th percentile, so one open-eyed calibration window in twenty would still pass.</p><p>Raising the line blocks more accidents and loses more real commands. Move it to see the measured trade.</p><div id="tradeRead" class="read"></div></div>
+        <figure><div class="tabs" id="tradeTabs" role="group" aria-label="Training data"></div><div class="chart" id="trade"></div>
+        <label class="slide">Threshold <output id="tradeOut"></output><input type="range" id="tradeAt" min="0" max="9" value="6"></label><figcaption>Both keys together, dataset B. Up and to the left is better.</figcaption></figure></article>
+
+      <article class="step" id="step-6"><h3>Key 2: a jaw clench</h3>
+        <div class="say"><p>Jaw muscles are loud above 25 Hz, right where the ear electrodes sit. No learning here: the detector compares 25–100 Hz power with a slowly adapting resting level and fires when it is eight times higher for two checks in a row, 125 ms apart.</p>
+        <p>It works almost perfectly or hardly at all. It found at least 90% of clenches for 17 of 26 people and at most 20% for 7. Noisy ear contact at rest tells you which.</p></div>
+        <figure><canvas id="jaw" role="img" aria-label="Simulated jaw muscle power against the eight-times line"></canvas><div class="row"><button class="btn solid" id="jawBtn">Clench</button><span id="jawSay" class="fine" role="status">Simulated power. Press to add a clench.</span></div>
+        <div class="chart" id="clenchDots"></div><figcaption>Measured: each dot is one person in dataset B.</figcaption></figure></article>
+
+      <article class="step" id="step-7"><h3>Hold still, then match the keys</h3>
+        <div class="say"><p>A head turn disturbs both keys at once, which is the case two keys handle worst. The headband’s motion sensors catch it: while the head moves, both keys are ignored.</p>
+        <p>If the head is still, a Key 1 “yes” opens a three-second window. A clench inside it is a command. A clench outside it, or a window with no clench, is nothing.</p>
+        <p>The public datasets have no motion data, so this check is measured only on our own four sessions, which include talking, chewing, yawning and head turns.</p></div>
+        <figure><div class="tabs" id="vetoTabs" role="group" aria-label="Head movement check"></div><div class="chart" id="veto"></div><figcaption>Unintended commands in 46 minutes of our own recordings. Alpha was set on the wearer; the other two were trained on public data only.</figcaption></figure></article>
+
+      <article class="step" id="step-8"><h3>Move the arm, carefully</h3>
+        <div class="say"><p>The laptop sends only the name of a movement. The Raspberry Pi inside the myCobot 280 holds the poses and has the last word: it checks every joint limit, allows at most 60° per step measured from the arm’s real position, refuses commands while a movement runs, and stops when the link drops.</p>
+        <p>This server has not yet run on a real arm, and no arm moved in the study. The benchmark was done offline, on recordings.</p></div>
+        <figure><div class="armrow"><svg id="arm" viewBox="0 0 360 330" role="img" aria-label="Side view of the robot arm"></svg><pre id="log" aria-live="polite"></pre></div>
+        <div class="row"><button class="btn solid" id="send">Send a command</button><button class="btn" id="cut">Cut the link</button></div><figcaption>An illustration of the message protocol. Send twice quickly to see a refusal.</figcaption></figure></article>
+    </div>
+  </div>
+</section>
+
+<section class="band results" id="results">
+  <div class="head"><h2>Which decoder reads Key 1 best? It depends on what it has seen</h2><p>AUROC measures how well a decoder separates closed from open eyes: 0.5 is a coin flip, 1 is perfect. Two-second windows, averaged over people. Band powers is a plain reference: the power in five frequency bands with a small trained model.</p></div>
+  <div class="two">
+    <div>
+      <div class="tabs" id="designs" role="group" aria-label="Test design"></div>
+      <div id="auroc"></div>
+      <p id="designSay" class="note"></p>
+    </div>
+    <div>
+      <h3>With both keys, the two learned decoders are level</h3>
+      <div class="chart" id="both"></div>
+      <p class="fine">Dataset B, calibrated per person. Counts over 520 cued commands and 73 eyes-open minutes.</p>
+    </div>
+  </div>
+  <div class="ends">
+    <div><h3>What the data support</h3><ul>
+      <li>Two keys are worth it: they removed 44% to 82% of the unintended commands a clench alone would issue after calibration.</li>
+      <li>Universal Brain leads EEGNet in all four public tests, by 0.02 to 0.07, but no difference survives correction for twelve tests.</li>
+      <li>Trained on the wearer, EEGNet was more accurate than Universal Brain in 4 of our 5 sessions (0.85 against 0.76 balanced accuracy).</li>
+      <li>The alpha rule scored highest in all 5 of our sessions (0.94) when no decoder had seen the wearer. It was written for exactly this task, so this does not rank the decoders in general.</li></ul></div>
+    <div><h3>What they cannot show</h3><ul>
+      <li>Everything ran offline. No robot moved.</li>
+      <li>Our pilot is five people, one session each: too few for a statistical test.</li>
+      <li>The public recordings have no motion data, so their head-turn errors are an upper bound.</li>
+      <li>Only the smallest Universal Brain was tried, and EEGNet was not tuned.</li></ul></div>
+  </div>
+  <details><summary>All Key 1 scores as a table</summary><div class="scroll"><table id="table"></table></div></details>
+</section>
+
+<section class="band links" id="links">
+  <div class="head"><h2>Paper, code and related work</h2></div>
+  <div class="own" id="own"></div>
+  <h3>Built on</h3>
+  <ul class="works" id="works"></ul>
+  <div class="cite"><div class="row"><h3>Cite this project</h3><button class="btn" id="copy">Copy BibTeX</button></div>
+<pre id="bib">@misc{telekinetic2026,
+  title  = {A Frozen EEG Foundation Model as the First Key of a Two-Key
+            Brain--Robot Interface: An Offline Benchmark on Public Muse 2 Recordings},
+  author = {{Telekinetic Project Team}},
+  year   = {2026},
+  url    = {https://github.com/TsukishioKuusa/Telekinetic}
+}</pre></div>
+</section>
+
+<section class="band team" id="team">
+  <div class="head"><h2>Contributors</h2><p>Select a person to see what they worked on and how to reach them.</p></div>
+  <div class="people" id="people"></div>
+</section>
+</main>
+
+<footer class="band"><p><b>Telekinetic</b> Muse 2 headband to myCobot 280 Pi.</p><a href="#top">Back to top</a></footer>
+
+<dialog id="person" aria-labelledby="pName"></dialog>
+<div id="tip" role="tooltip" hidden></div>
+<noscript><p class="band">The figures on this page need JavaScript. The full results are in the paper, in the project repository.</p></noscript>
+
+<script src="content.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="steps.js"></script>
+</body>
+</html>
