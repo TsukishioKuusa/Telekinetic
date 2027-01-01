@@ -77,15 +77,15 @@ window.CONTENT = {
     {
       name: "Nguyen Huong Giang", photo: "", role: "Data Analyst",
       details: {
-        "About": "Every time I press Enter, I cross my fingers and pray to the RNG god.",
-        "What I did": ["Designed and proposed the two-key pipeline and model","Compared offline models","Offline two-key benchmark on public Muse 2 data", "Conducted experiment and test on team's recordings data", "Wrote and verified the paper", "Designed the recording guide for data recording","Searched for public datasets and references"],
+        "About me": "Every time I press Enter, I cross my fingers and pray to the RNG god.",
+        "What I did": ["Designed and proposed the two-key pipeline and models","Compared offline models","Offline two-key benchmark on public Muse 2 data", "Conducted experiment and test on team's recordings data", "Wrote and verified the paper", "Designed the recording guide for data recording","Searched for public datasets and references"],
         "Find me": { GitHub: "https://github.com/NguyenHuongGiang1610", Email: "9thich@gmail.com", Roblox: "https://www.roblox.com/users/885384757/profile"},
       },
     },
     {
       name: "Anatralmao", photo: "", role: "Robotics Specialist",
       details: {
-        "About": "Saburo Arasaka wannabe",
+        "About me": "Saburo Arasaka wannabe",
         "What I did": ["Two-key arm control and headband reconnection", "Raspberry Pi arm server and its safety stops", "Volunteer recordings P01 to P04"],
         "Find me": { GitHub: "https://github.com/Anatralmao", Email: "vietha4327@gmail.com" },
       },
@@ -93,7 +93,7 @@ window.CONTENT = {
     {
       name: "TsukishioKuusa", photo: "", role: "Project Coordinator",
       details: {
-        "About": "Fan of everything, likes everything, can't do everything",
+        "About me": "Fan of everything, likes everything, can't do everything",
         "What I did": ["Made sure everyone is on the same page", "Controlled the progress of each member", "First replay prototype from EEG to arm", "First implementation of Universal Brain in the pipeline"],
         "Find me": { GitHub: "https://github.com/TsukishioKuusa", Email: "tungtran2237@gmail.com" },
       },
@@ -101,7 +101,7 @@ window.CONTENT = {
     {
       name: "biay3x", photo: "", role: "Model Optimisation Specialist",
       details: {
-        "About": "I'm a student interested in machine learning, applied mathematics, and signal processing. Third-place winner at the Northern Vietnam AI Olympiad.",
+        "About me": "I'm a student interested in machine learning, applied mathematics, and signal processing. Third-place winner at the Northern Vietnam AI Olympiad.",
         "What I did": ["Set up real-time EEG data acquisition from Muse 2 using Muse-LSL and reduced recording script latency",
   "Implemented noise reduction and signal filtering to reject false responses"],
         "Find me": { GitHub: "https://github.com/biay3x", Email: "" },
@@ -110,7 +110,7 @@ window.CONTENT = {
     {
       name: "Trần Công Minh", photo: "", role: "Sponsor & Mentor & Teacher", badge: "diamond", sparkle: true, rank: ["immortal.png", "ranks/thong-thao-7.png", "ranks/thach-dau.png", "ranks/radiant.png"], fireworks: true, bigName: true, glitchSound: true,
       details: {
-        "About": "TOAT, GOAT",
+        "About me": "TOAT, GOAT",
         "What I did": ["Bought crucial hardware equipment", "Suggested Universal Brain model", "Helped raise ideas among the students"],
         "Find me": { GitHub: "https://github.com/minhtcai", Email: "" },
       },
